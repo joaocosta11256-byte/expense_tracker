@@ -1,6 +1,19 @@
+require "csv"
+
 class Entry < ApplicationRecord
   belongs_to :category
   validates :amount, presence: true, numericality: { greater_than: 0 }
   validates :date, presence: true
   validates :description, presence: true
+
+  CSV_HEADERS = %w[date description category kind amount].freeze
+
+  def self.to_csv(entries)
+    CSV.generate(headers: true) do |csv|
+      csv << CSV_HEADERS
+      entries.includes(:category).find_each do |entry|
+        csv << [ entry.date.iso8601, entry.description, entry.category.name, entry.category.kind, entry.amount.to_s("F") ]
+      end
+    end
+  end
 end
