@@ -1,0 +1,9 @@
+<div class="max-w-4xl mx-auto mt-10">
+  <h1 class="text-3xl font-bold mb-6 text-gray-800">Dashboard de Despesas</h1>
+
+  <div class="bg-white p-6 rounded-lg shadow border border-gray-200">
+    <h2 class="text-xl font-semibold mb-4 text-gray-700">Despesas por Categoria</h2>
+    
+    <%= pie_chart @expenses_by_category, prefix: "€" %>
+  </div>
+</div>
