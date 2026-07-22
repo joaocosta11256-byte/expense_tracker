@@ -1,13 +1,11 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+groceries:
+  amount: 25.50
+  date: <%= Date.current %>
+  description: Groceries
+  category: food
 
-one:
-  amount: 9.99
-  date: 2026-07-22
-  description: MyString
-  category: one
-
-two:
-  amount: 9.99
-  date: 2026-07-22
-  description: MyString
-  category: two
+paycheck:
+  amount: 1500.00
+  date: <%= 1.month.ago.to_date %>
+  description: Paycheck
+  category: salary

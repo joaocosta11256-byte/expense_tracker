@@ -1,9 +1,7 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+food:
+  name: Food
+  kind: expense
 
-one:
-  name: MyString
-  kind: MyString
-
-two:
-  name: MyString
-  kind: MyString
+salary:
+  name: Salary
+  kind: income
