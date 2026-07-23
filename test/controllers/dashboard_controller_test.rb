@@ -6,6 +6,11 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "layout links the compiled tailwind stylesheet" do
+    get root_url
+    assert_select "head link[rel=stylesheet][href*=?]", "tailwind"
+  end
+
   test "index defaults to current month" do
     get root_url
     # a entry de despesa do mês atual (Groceries/Food) entra no gráfico
