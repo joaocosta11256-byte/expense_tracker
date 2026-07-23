@@ -11,7 +11,7 @@ class Entry < ApplicationRecord
   def self.to_csv(entries)
     CSV.generate(headers: true) do |csv|
       csv << CSV_HEADERS
-      entries.includes(:category).find_each do |entry|
+      entries.includes(:category).each do |entry|
         csv << [ entry.date.iso8601, entry.description, entry.category.name, entry.category.kind, entry.amount.to_s("F") ]
       end
     end
