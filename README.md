@@ -1,103 +1,104 @@
-# Gestor de Despesas
+# Expense Tracker
 
-Uma aplicação pessoal de gestão financeira construída com Rails 8.1, com suporte para exportação CSV, orçamentos mensais, filtragem de despesas e um design futurista com paleta natural.
+A personal finance management application built with Rails 8.1, featuring CSV export, monthly budgets, expense filtering, and a futuristic design with an earthy palette.
 
-## Funcionalidades
+## Features
 
-- [x] **Exportação CSV:** Exportar despesas filtradas para CSV com suporte para arquivos mensais (`entries.csv` / `entries-YYYY-MM.csv`)
-- [x] **Filtragem Mensal:** Filtrar despesas por mês na listagem de Entries e no Dashboard (Dashboard utiliza mês atual por predefinição)
-- [x] **Relatórios Mensais:** Gerar relatórios mensais de despesas com gráficos de desagregação diária
-- [x] **Alertas de Orçamento:** Definir e monitorizar limites de orçamento mensais por categoria de despesa com barras de progresso (verde <80%, âmbar 80-99%, vermelho ≥100%)
-- [x] **Gráfico de Despesas Diárias:** Desagregação visual de despesas diárias usando gráficos de colunas
-- [x] **Formatação EUR:** Exibição adequada de moeda ("25.50 €")
-- [ ] **Integração Bancária:** Conectar a contas bancárias para importação automática de transações
-- [ ] **Despesas Recorrentes:** Configurar e rastrear categorias de despesa recorrentes
+- [x] **CSV Export:** Export filtered entries to CSV with monthly archive support (`entries.csv` / `entries-YYYY-MM.csv`)
+- [x] **Monthly Filtering:** Filter entries by month on the Entries listing and the Dashboard (Dashboard defaults to the current month)
+- [x] **Monthly Reports:** Monthly expense overviews with daily breakdown charts
+- [x] **Budget Alerts:** Set and track monthly budget limits per expense category with progress bars (green <80%, amber 80-99%, red ≥100%)
+- [x] **Daily Expenses Chart:** Visual daily spending breakdown using column charts
+- [x] **EUR Formatting:** Proper currency display ("25.50 €")
+- [ ] **Bank Integration:** Connect to bank accounts for automatic transaction import
+- [ ] **Recurring Expenses:** Set up and track recurring expense categories
 
-## Stack Tecnológico
+## Tech Stack
 
 - **Backend:** Ruby 3.3.5, Rails 8.1.3
-- **Base de Dados:** SQLite
-- **Frontend:** Tailwind CSS (via tailwindcss-rails), Hotwire (Turbo + Stimulus), importmap
-- **Testes:** Minitest com fixtures
-- **Design:** Paleta natural futurista (bege, verde, castanho) com navbar glass e cartões 3D
+- **Database:** SQLite
+- **Frontend:** Tailwind CSS v4 (via tailwindcss-rails), Hotwire (Turbo), importmap
+- **Testing:** Minitest with fixtures
+- **Design:** Futuristic earthy palette (beige, dark green, dark brown) with a glass navbar and 3D cards
 
-## Competências Demonstradas
+## Skills Demonstrated
 
-- [x] **Rails Full-Stack:** Modelos, Controladores, Vistas, Routing, ORM Active Record
-- [x] **Design de Base de Dados:** Design de esquema com relacionamentos e restrições adequadas
-- [x] **CSS/Design Responsivo:** Tailwind CSS v4 com layouts responsivos e componentes personalizados
-- [x] **JavaScript/Interatividade:** Hotwire (Turbo) para navegação dinâmica sem JavaScript custom
-- [x] **Visualização de Dados:** Chartkick para gráficos de despesas diárias e análise de tendências
-- [x] **Processamento CSV:** Exportação e formatação de dados
-- [x] **Testes:** Testes de modelos, controladores e helpers com minitest e fixtures (TDD)
+- [x] **Full-Stack Rails:** Models, Controllers, Views, Routing, Active Record ORM
+- [x] **Database Design:** Schema design with proper relationships and constraints
+- [x] **CSS/Responsive Design:** Tailwind CSS v4 with responsive layouts and custom design tokens
+- [x] **JavaScript/Interactivity:** Hotwire (Turbo) for dynamic navigation without custom JavaScript
+- [x] **Data Visualization:** Chartkick charts for daily expenses and trend analysis
+- [x] **CSV Processing:** Data export and formatting
+- [x] **Testing:** Model, controller, and helper tests with minitest and fixtures (TDD)
 
-## Estado Atual
+## Current State
 
-A aplicação inclui:
-* Modelo Entry com associações a categorias
-* Orçamentação de categorias com limites mensais e indicadores visuais de progresso
-* Filtros mensais, exportação CSV, orçamentos por categoria e redesign visual (paleta bege/verde/castanho) implementados com TDD
-* Suite de testes completa com 31 testes (0 falhas)
-* Dashboard responsivo com visão geral de despesas e rastreamento de orçamento
+The application includes:
 
-## Começar
+* Entry model with category associations
+* Category budgeting with monthly limits and visual progress indicators
+* Monthly filters, CSV export, per-category budgets, and a visual redesign (beige/green/brown palette), all implemented with TDD
+* Full test suite with 32 tests (0 failures)
+* Responsive dashboard with spending overview and budget tracking
 
-### Pré-requisitos
+## Getting Started
+
+### Prerequisites
 
 - Ruby 3.3.5
 - SQLite
 
-### Configuração
+### Setup
 
-1. Clonar o repositório
+1. Clone the repository
 ```bash
 git clone <repository-url>
 cd expense_tracker
 ```
 
-2. Instalar dependências
+2. Install dependencies
 ```bash
 bundle install
 ```
 
-3. Configurar a base de dados
+3. Set up the database
 ```bash
 bin/rails db:create
 bin/rails db:migrate
 bin/rails db:seed
 ```
 
-4. Iniciar o servidor de desenvolvimento
+4. Start the development server
 ```bash
 ./bin/dev
 ```
 
-A aplicação estará disponível em `http://localhost:3000`
+The application will be available at `http://localhost:3000`
 
-### Executar Testes
+### Running Tests
 
-Executar a suite de testes completa:
+Run the full test suite:
 ```bash
 bin/rails test
 ```
 
-## Estrutura do Projeto
+## Project Structure
 
-- `app/models/` - Modelos Active Record (Entry, Category)
-- `app/controllers/` - Controladores de Ação para Entries e Categories
-- `app/views/` - Templates ERB com estilos Tailwind
-- `app/javascript/` - Entry point JavaScript (Turbo + Chart.js via importmap)
-- `test/` - Testes unitários e de integração Minitest com fixtures
-- `db/` - Migrações de base de dados e dados de seed
+- `app/models/` - Active Record models (Entry, Category)
+- `app/controllers/` - Action controllers for Entries and Categories
+- `app/views/` - ERB templates styled with Tailwind
+- `app/javascript/` - JavaScript entry point (Turbo + Chart.js via importmap)
+- `test/` - Minitest unit and integration tests with fixtures
+- `db/` - Database migrations and seed data
 
-## Próximos Passos
+## Next Steps
 
-- [ ] Autenticação de utilizador e suporte para múltiplos utilizadores
-- [ ] Versão de aplicação móvel (React Native ou similar)
-- [ ] Análise avançada e tendências de gastos
-- [ ] Exportação para relatórios PDF
-- [ ] Endpoints de API para integrações de terceiros
+- [ ] User authentication and multi-user support
+- [ ] Mobile app version (React Native or similar)
+- [ ] Advanced analytics and spending trends
+- [ ] PDF report export
+- [ ] API endpoints for third-party integrations
 
-## Licença
+## License
 
-Este projeto é um projeto pessoal de portefólio.
+This is a personal portfolio project.
