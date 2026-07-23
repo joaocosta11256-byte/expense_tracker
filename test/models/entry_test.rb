@@ -23,4 +23,16 @@ class EntryTest < ActiveSupport::TestCase
     assert_match "Paycheck", lines[2]
     assert_equal 3, lines.size
   end
+
+  test "in_month filters entries to the given month" do
+    month = Date.current.strftime("%Y-%m")
+    assert_includes Entry.in_month(month), entries(:groceries)
+    refute_includes Entry.in_month(month), entries(:paycheck)
+  end
+
+  test "in_month returns all entries for blank or invalid param" do
+    assert_equal Entry.count, Entry.in_month(nil).count
+    assert_equal Entry.count, Entry.in_month("").count
+    assert_equal Entry.count, Entry.in_month("not-a-month").count
+  end
 end

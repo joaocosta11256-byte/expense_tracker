@@ -6,6 +6,15 @@ class Entry < ApplicationRecord
   validates :date, presence: true
   validates :description, presence: true
 
+  scope :in_month, ->(month_param) {
+    date = begin
+      Date.strptime(month_param.to_s, "%Y-%m")
+    rescue Date::Error
+      nil
+    end
+    date ? where(date: date.beginning_of_month..date.end_of_month) : all
+  }
+
   CSV_HEADERS = %w[date description category kind amount].freeze
 
   def self.to_csv(entries)
