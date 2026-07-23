@@ -1,5 +1,3 @@
-require "csv"
-
 class Entry < ApplicationRecord
   belongs_to :category
   validates :amount, presence: true, numericality: { greater_than: 0 }
