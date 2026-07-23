@@ -45,4 +45,14 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to entries_url
   end
+
+  test "index responds to csv with all entries" do
+    get entries_url(format: :csv)
+    assert_response :success
+    assert_equal "text/csv", response.media_type
+    assert_includes response.headers["Content-Disposition"], "entries.csv"
+    assert_match "date,description,category,kind,amount", response.body
+    assert_match "Groceries", response.body
+    assert_match "Paycheck", response.body
+  end
 end

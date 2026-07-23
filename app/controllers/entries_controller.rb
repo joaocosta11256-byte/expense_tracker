@@ -1,9 +1,17 @@
 class EntriesController < ApplicationController
   before_action :set_entry, only: %i[ show edit update destroy ]
 
-  # GET /entries or /entries.json
+  # GET /entries or /entries.json or /entries.csv
   def index
-    @entries = Entry.all
+    @entries = Entry.includes(:category).order(date: :desc)
+
+    respond_to do |format|
+      format.html
+      format.json
+      format.csv do
+        send_data Entry.to_csv(@entries), filename: "entries.csv", type: "text/csv"
+      end
+    end
   end
 
   # GET /entries/1 or /entries/1.json
