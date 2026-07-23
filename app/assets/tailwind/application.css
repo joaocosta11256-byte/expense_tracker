@@ -1,1 +1,20 @@
 @import "tailwindcss";
+
+@theme {
+  /* Bege — superfícies e fundo */
+  --color-sand-50: #FAF7F0;
+  --color-sand-100: #F1EBDD;
+  --color-sand-200: #E4D9C3;
+  --color-sand-300: #D2C2A0;
+
+  /* Verde escuro — cor primária */
+  --color-pine-300: #7FA98D;
+  --color-pine-500: #3F6B52;
+  --color-pine-700: #27503A;
+  --color-pine-900: #16301F;
+
+  /* Castanho escuro — acentos e texto */
+  --color-bark-400: #8A6A52;
+  --color-bark-600: #5C4433;
+  --color-bark-800: #3A2A20;
+}

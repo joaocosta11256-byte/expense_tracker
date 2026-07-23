@@ -1,0 +1,16 @@
+<nav class="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-pine-900/90 text-sand-50 shadow-lg shadow-bark-800/30">
+  <div class="container mx-auto px-5 flex items-center justify-between h-16">
+    <%= link_to root_path, class: "font-bold text-lg tracking-wide flex items-center gap-2" do %>
+      <span class="inline-block w-2.5 h-2.5 rounded-full bg-pine-300 shadow-[0_0_10px_2px_rgba(127,169,141,0.8)]"></span>
+      Expense Tracker
+    <% end %>
+    <div class="flex gap-1">
+      <% [ [ "Dashboard", root_path ], [ "Entries", entries_path ], [ "Categories", categories_path ] ].each do |label, path| %>
+        <%= link_to label, path, class: [
+              "rounded-full px-4 py-2 font-medium transition-all duration-200 hover:bg-pine-700 hover:-translate-y-0.5",
+              current_page?(path) ? "bg-pine-500 shadow-inner" : ""
+            ] %>
+      <% end %>
+    </div>
+  </div>
+</nav>
