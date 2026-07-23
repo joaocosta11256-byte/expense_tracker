@@ -26,7 +26,7 @@ Uma aplicação pessoal de gestão financeira construída com Rails 8.1, com sup
 - [x] **Rails Full-Stack:** Modelos, Controladores, Vistas, Routing, ORM Active Record
 - [x] **Design de Base de Dados:** Design de esquema com relacionamentos e restrições adequadas
 - [x] **CSS/Design Responsivo:** Tailwind CSS v4 com layouts responsivos e componentes personalizados
-- [x] **JavaScript/Interatividade:** Controladores Stimulus para interações dinâmicas de interface
+- [x] **JavaScript/Interatividade:** Hotwire (Turbo) para navegação dinâmica sem JavaScript custom
 - [x] **Visualização de Dados:** Chartkick para gráficos de despesas diárias e análise de tendências
 - [x] **Processamento CSV:** Exportação e formatação de dados
 - [x] **Testes:** Testes de modelos, controladores e helpers com minitest e fixtures (TDD)
@@ -86,7 +86,7 @@ bin/rails test
 - `app/models/` - Modelos Active Record (Entry, Category)
 - `app/controllers/` - Controladores de Ação para Entries e Categories
 - `app/views/` - Templates ERB com estilos Tailwind
-- `app/javascript/` - Controladores Stimulus
+- `app/javascript/` - Entry point JavaScript (Turbo + Chart.js via importmap)
 - `test/` - Testes unitários e de integração Minitest com fixtures
 - `db/` - Migrações de base de dados e dados de seed
 
