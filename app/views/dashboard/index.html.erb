@@ -13,4 +13,29 @@
     <h2 class="text-xl font-semibold mb-4 text-gray-700">Despesas por Dia</h2>
     <%= column_chart @expenses_by_day, prefix: "€" %>
   </div>
+
+  <% if @budget_categories.any? %>
+    <div class="bg-white p-6 rounded-lg shadow border border-gray-200 mt-6">
+      <h2 class="text-xl font-semibold mb-4 text-gray-700">Orçamentos</h2>
+      <div class="space-y-4">
+        <% @budget_categories.each do |category| %>
+          <% pct = category.budget_percentage(@month) %>
+          <div>
+            <div class="flex justify-between text-sm font-medium mb-1">
+              <span><%= category.name %></span>
+              <span><%= format_currency(category.spent_in(@month)) %> / <%= format_currency(category.budget_limit) %> — <%= pct %>%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+              <div class="h-3 rounded-full <%= pct >= 100 ? "bg-red-600" : pct >= 80 ? "bg-amber-500" : "bg-green-600" %>" style="width: <%= [ pct, 100 ].min %>%"></div>
+            </div>
+            <% if pct >= 100 %>
+              <p class="mt-1 text-sm font-medium text-red-600">Orçamento excedido!</p>
+            <% elsif pct >= 80 %>
+              <p class="mt-1 text-sm font-medium text-amber-600">Perto do limite do orçamento.</p>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
 </div>

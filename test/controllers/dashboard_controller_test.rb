@@ -18,4 +18,12 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     # no mês anterior não há despesas (só a receita Paycheck) — gráfico sem "Food"
     refute_match "Food", response.body
   end
+
+  test "index shows budget progress for categories with a limit" do
+    categories(:food).update!(budget_limit: 100)
+    get root_url
+    assert_response :success
+    assert_match "Orçamentos", response.body
+    assert_match "26%", response.body
+  end
 end
