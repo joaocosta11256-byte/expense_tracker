@@ -71,4 +71,10 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
     refute_match "Groceries", response.body
     assert_includes response.headers["Content-Disposition"], "entries-#{month}.csv"
   end
+
+  test "index shows formatted currency and category name" do
+    get entries_url
+    assert_match "25.50 €", response.body
+    assert_match "Food", response.body
+  end
 end
