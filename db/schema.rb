@@ -10,8 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_22_115819) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_23_093205) do
   create_table "categories", force: :cascade do |t|
+    t.decimal "budget_limit", precision: 10, scale: 2
     t.datetime "created_at", null: false
     t.string "kind"
     t.string "name"

@@ -1,5 +1,15 @@
 class Category < ApplicationRecord
-    has_many :entries, dependent: :destroy
-    validates :name, presence: true
-    validates :kind, inclusion: {in: %w[expense income], message: "%{value} is not a valid kind"}
+  has_many :entries, dependent: :destroy
+  validates :name, presence: true
+  validates :kind, inclusion: { in: %w[expense income], message: "%{value} is not a valid kind" }
+  validates :budget_limit, numericality: { greater_than: 0 }, allow_nil: true
+
+  def spent_in(month_param)
+    entries.in_month(month_param).sum(:amount)
+  end
+
+  def budget_percentage(month_param)
+    return nil if budget_limit.blank?
+    (spent_in(month_param) / budget_limit * 100).round
+  end
 end
