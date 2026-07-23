@@ -55,4 +55,20 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
     assert_match "Groceries", response.body
     assert_match "Paycheck", response.body
   end
+
+  test "index filters entries by month param" do
+    get entries_url(month: 1.month.ago.strftime("%Y-%m"))
+    assert_response :success
+    assert_match "Paycheck", response.body
+    refute_match "Groceries", response.body
+  end
+
+  test "csv export respects month filter and names file after month" do
+    month = 1.month.ago.strftime("%Y-%m")
+    get entries_url(format: :csv, month: month)
+    assert_response :success
+    assert_match "Paycheck", response.body
+    refute_match "Groceries", response.body
+    assert_includes response.headers["Content-Disposition"], "entries-#{month}.csv"
+  end
 end

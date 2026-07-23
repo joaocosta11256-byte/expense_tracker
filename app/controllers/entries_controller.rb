@@ -3,13 +3,14 @@ class EntriesController < ApplicationController
 
   # GET /entries or /entries.json or /entries.csv
   def index
-    @entries = Entry.includes(:category).order(date: :desc)
+    @entries = Entry.in_month(params[:month]).includes(:category).order(date: :desc)
 
     respond_to do |format|
       format.html
       format.json
       format.csv do
-        send_data Entry.to_csv(@entries), filename: "entries.csv", type: "text/csv"
+        filename = params[:month].present? ? "entries-#{params[:month]}.csv" : "entries.csv"
+        send_data Entry.to_csv(@entries), filename: filename, type: "text/csv"
       end
     end
   end
