@@ -1,4 +1,7 @@
 Rails.application.routes.draw do
+  resource :session, only: %i[ new create destroy ]
+  resource :registration, only: %i[ new create ]
+  resources :passwords, param: :token, only: %i[ new create edit update ]
   get "dashboard/index"
   resources :entries
   resources :categories
@@ -15,4 +18,6 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
   root "dashboard#index"
+
+  mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
 end

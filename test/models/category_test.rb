@@ -2,10 +2,10 @@ require "test_helper"
 
 class CategoryTest < ActiveSupport::TestCase
   test "budget_limit must be positive when present" do
-    refute Category.new(name: "X", kind: "expense", budget_limit: -5).valid?
-    refute Category.new(name: "X", kind: "expense", budget_limit: 0).valid?
-    assert Category.new(name: "X", kind: "expense", budget_limit: 50).valid?
-    assert Category.new(name: "X", kind: "expense").valid?
+    refute users(:one).categories.new(name: "X", kind: "expense", budget_limit: -5).valid?
+    refute users(:one).categories.new(name: "X", kind: "expense", budget_limit: 0).valid?
+    assert users(:one).categories.new(name: "X", kind: "expense", budget_limit: 50).valid?
+    assert users(:one).categories.new(name: "X", kind: "expense").valid?
   end
 
   test "spent_in sums the category entries of the month" do

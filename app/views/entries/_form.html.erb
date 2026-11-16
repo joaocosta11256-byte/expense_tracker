@@ -28,7 +28,7 @@
 
   <div class="my-5">
     <%= form.label :category_id, style: "display: block" %>
-    <%= form.collection_select :category_id, Category.all, :id, :name, { prompt: "Escolhe uma categoria" }, { class: "block shadow rounded-md border border-gray-400 outline-none px-3 py-2 mt-2 w-full" } %>
+    <%= form.collection_select :category_id, Current.user.categories.order(:name), :id, :name, { prompt: "Escolhe uma categoria" }, { class: "block shadow rounded-md border border-gray-400 outline-none px-3 py-2 mt-2 w-full" } %>
   </div>
 
   <div class="inline">

@@ -3,6 +3,7 @@ require "test_helper"
 class EntriesControllerTest < ActionDispatch::IntegrationTest
   setup do
     @entry = entries(:groceries)
+    sign_in_as users(:one)
   end
 
   test "should get index" do
@@ -76,5 +77,71 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
     get entries_url
     assert_match "25.50 €", response.body
     assert_match "Food", response.body
+  end
+
+  test "redirects to sign in when not authenticated" do
+    sign_out
+    get entries_url
+    assert_redirected_to new_session_url
+  end
+
+  test "index and csv only include the current user's entries" do
+    get entries_url
+    refute_match "Landlord", response.body
+
+    get entries_url(format: :csv)
+    refute_match "Landlord", response.body
+  end
+
+  test "another user's entry is not found" do
+    other = entries(:landlord)
+
+    get entry_url(other)
+    assert_response :not_found
+
+    get edit_entry_url(other)
+    assert_response :not_found
+
+    patch entry_url(other), params: { entry: { description: "Hijacked" } }
+    assert_response :not_found
+    assert_equal "Landlord", other.reload.description
+
+    assert_no_difference("Entry.count") { delete entry_url(other) }
+    assert_response :not_found
+  end
+
+  test "cannot create an entry in another user's category" do
+    assert_no_difference("Entry.count") do
+      post entries_url, params: { entry: { amount: 10, date: Date.current, description: "Sneaky", category_id: categories(:rent).id } }
+    end
+    assert_response :unprocessable_content
+  end
+
+  test "cannot move an entry into another user's category" do
+    patch entry_url(@entry), params: { entry: { category_id: categories(:rent).id } }
+    assert_response :unprocessable_content
+    assert_equal categories(:food), @entry.reload.category
+  end
+
+  test "update without category_id keeps the current category" do
+    patch entry_url(@entry), params: { entry: { description: "Weekly shop" } }
+    assert_redirected_to entry_url(@entry)
+    assert_equal categories(:food), @entry.reload.category
+  end
+
+  test "new entry form only lists the current user's categories" do
+    get new_entry_url
+    assert_select "select#entry_category_id option", text: "Food"
+    assert_select "select#entry_category_id option", text: "Rent", count: 0
+  end
+
+  test "JSON requests are scoped to the current user" do
+    get entry_url(entries(:landlord), format: :json)
+    assert_response :not_found
+
+    assert_no_difference("Entry.count") do
+      post entries_url(format: :json), params: { entry: { amount: 10, date: Date.current, description: "Sneaky", category_id: categories(:rent).id } }
+    end
+    assert_response :unprocessable_content
   end
 end

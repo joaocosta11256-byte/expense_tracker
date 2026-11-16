@@ -3,7 +3,7 @@ class EntriesController < ApplicationController
 
   # GET /entries or /entries.json or /entries.csv
   def index
-    @entries = Entry.in_month(params[:month]).includes(:category).order(date: :desc)
+    @entries = Current.user.entries.in_month(params[:month]).includes(:category).order(date: :desc)
 
     respond_to do |format|
       format.html
@@ -69,11 +69,14 @@ class EntriesController < ApplicationController
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_entry
-      @entry = Entry.find(params.expect(:id))
+      @entry = Current.user.entries.find(params.expect(:id))
     end
 
     # Only allow a list of trusted parameters through.
+    # A category_id that isn't the user's resolves to nil, so the entry fails validation instead of leaking into another account.
     def entry_params
-      params.expect(entry: [ :amount, :date, :description, :category_id ])
+      params.expect(entry: [ :amount, :date, :description, :category_id ]).tap do |attrs|
+        attrs[:category] = Current.user.categories.find_by(id: attrs.delete(:category_id)) if attrs.key?(:category_id)
+      end
     end
 end

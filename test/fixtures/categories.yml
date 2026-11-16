@@ -1,7 +1,14 @@
 food:
   name: Food
   kind: expense
+  user: one
 
 salary:
   name: Salary
   kind: income
+  user: one
+
+rent:
+  name: Rent
+  kind: expense
+  user: two

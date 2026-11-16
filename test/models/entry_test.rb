@@ -13,7 +13,7 @@ class EntryTest < ActiveSupport::TestCase
 
   test "to_csv respects the relation's ordering" do
     # Order by date descending: groceries (today) should come before paycheck (1 month ago)
-    csv = Entry.to_csv(Entry.order(date: :desc))
+    csv = Entry.to_csv(users(:one).entries.order(date: :desc))
     lines = csv.split("\n")
 
     assert_equal "date,description,category,kind,amount", lines.first

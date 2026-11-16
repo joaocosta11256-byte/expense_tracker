@@ -1,8 +1,12 @@
 require "application_system_test_case"
 
 class EntriesTest < ApplicationSystemTestCase
-  test "creating an entry from the entries list" do
+  test "signing in and creating an entry from the entries list" do
     visit root_url
+    fill_in "Email address", with: users(:one).email_address
+    fill_in "Password", with: "password"
+    click_on "Sign in"
+
     click_on "Entries"
     click_on "New entry"
 
