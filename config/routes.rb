@@ -11,6 +11,7 @@ Rails.application.routes.draw do
   resource :recovery_codes, only: %i[ show create ]
   get "dashboard/index"
   resources :entries
+  resource :quick_entry, only: :create
   resources :categories
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

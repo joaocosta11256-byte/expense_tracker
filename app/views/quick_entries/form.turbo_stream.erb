@@ -1,0 +1,3 @@
+<%# Clears a success notice left by an earlier quick entry %>
+<%= turbo_stream.update "flash", "" %>
+<%= turbo_stream.replace "quick_entry_form", partial: "quick_entries/form", locals: { entry: @entry, month: @dashboard.month } %>

@@ -1,0 +1,18 @@
+<div class="w-full sm:w-auto my-5 space-y-5">
+  <div>
+    <strong class="block font-medium mb-1 text-bark-600">Amount:</strong>
+    <span class="font-semibold text-pine-900"><%= format_currency(entry.amount) %></span>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1 text-bark-600">Date:</strong>
+    <%= entry.date %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1 text-bark-600">Description:</strong>
+    <%= entry.description %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1 text-bark-600">Category:</strong>
+    <%= entry.category.name %>
+  </div>
+</div>

@@ -3,7 +3,15 @@
 <div class="md:w-2/3 w-full">
   <h1 class="font-bold text-4xl">Editing entry</h1>
 
-  <%= render "form", entry: @entry %>
+  <%# Only the list's inline edit gets a frame: inside one, Turbo would submit the full page's form as a frame request too %>
+  <% if turbo_frame_request? %>
+    <%= turbo_frame_tag @entry, class: "block py-5" do %>
+      <%= render "form", entry: @entry %>
+      <%= link_to "Cancel", entry_path(@entry), class: "ml-2 text-sm text-bark-600 underline hover:no-underline" %>
+    <% end %>
+  <% else %>
+    <%= render "form", entry: @entry %>
+  <% end %>
 
   <%= link_to "Show this entry", @entry, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
   <%= link_to "Back to entries", entries_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>

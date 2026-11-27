@@ -16,14 +16,14 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
   test "index defaults to current month" do
     get root_url
     # This month's expense entry (Groceries/Food) shows up in the chart
-    assert_match "Food", response.body
+    assert_select "#dashboard_charts script", text: /Food/
   end
 
   test "index filters by month param" do
     get root_url(month: 1.month.ago.strftime("%Y-%m"))
     assert_response :success
     # Last month only has income (Paycheck), so the chart has no "Food"
-    refute_match "Food", response.body
+    assert_select "#dashboard_charts script", text: /Food/, count: 0
   end
 
   test "index shows the chart and budget headings in English" do
@@ -57,6 +57,19 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     categories(:rent).update!(budget_limit: 1000)
     get root_url
     refute_match "Rent", response.body
+  end
+
+  test "index has a quick entry dialog posting to quick_entry with the shown month" do
+    month = 1.month.ago.strftime("%Y-%m")
+    get root_url(month: month)
+    assert_select "dialog#quick_entry_dialog form[action=?]", quick_entry_path do
+      assert_select "input[type=hidden][name=month][value=?]", month
+      assert_select "select#entry_category_id option", text: "Rent", count: 0
+    end
+    assert_select "#month", count: 1
+    assert_select "#budgets"
+    assert_select "#dashboard_charts"
+    assert_select "#flash"
   end
 
   test "redirects to sign in when not authenticated" do

@@ -30,4 +30,38 @@ class DashboardTest < ApplicationSystemTestCase
     assert_text "No data", count: 2
     assert_no_text "Loading..."
   end
+
+  test "quick entry updates the budget bars and charts without a page load" do
+    categories(:food).update!(budget_limit: 100)
+    sign_in_through_form(users(:one))
+    assert_text "25.50 € / 100.00 € — 26%"
+    mark_page
+
+    click_on "Quick entry"
+    within("dialog#quick_entry_dialog") do
+      fill_in "Amount", with: "60"
+      fill_in "Description", with: "Big shop"
+      select "Food", from: "Category"
+      click_on "Add entry"
+    end
+
+    assert_no_selector "dialog#quick_entry_dialog[open]"
+    assert_text "Entry was successfully created."
+    assert_text "85.50 € / 100.00 € — 86%"
+    assert_text "Close to the budget limit."
+    assert_selector "canvas", count: 2
+    assert page_not_reloaded?
+  end
+
+  test "quick entry keeps the dialog open and shows errors when invalid" do
+    sign_in_through_form(users(:one))
+
+    click_on "Quick entry"
+    within("dialog#quick_entry_dialog") do
+      fill_in "Amount", with: ""
+      click_on "Add entry"
+      assert_selector "#error_explanation"
+    end
+    assert_selector "dialog#quick_entry_dialog[open]"
+  end
 end

@@ -35,6 +35,15 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       click_on "Verify"
     end
 
+    # A full page load wipes window state, so a surviving marker proves Turbo updated the page in place
+    def mark_page
+      execute_script("window.pageMarker = true")
+    end
+
+    def page_not_reloaded?
+      evaluate_script("window.pageMarker") == true
+    end
+
     # Plays the authenticator app: reads the key shown on the setup page
     def set_up_two_factor
       assert_selector "h1", text: "Set up two-factor authentication"

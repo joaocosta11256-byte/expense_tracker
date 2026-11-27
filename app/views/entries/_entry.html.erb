@@ -1,18 +1,11 @@
-<div id="<%= dom_id entry %>" class="w-full sm:w-auto my-5 space-y-5">
-  <div>
-    <strong class="block font-medium mb-1 text-bark-600">Amount:</strong>
-    <span class="font-semibold text-pine-900"><%= format_currency(entry.amount) %></span>
+<%# One row of the entries list. Its frame is what Edit, Cancel and Destroy swap in place. %>
+<%= turbo_frame_tag entry, class: "block" do %>
+  <div class="flex flex-col sm:flex-row justify-between items-center pb-5 sm:pb-0">
+    <%= render "entries/details", entry: entry %>
+    <div class="w-full sm:w-auto flex flex-col sm:flex-row space-x-2 space-y-2">
+      <%= link_to "Show", entry, data: { turbo_frame: "_top" }, class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 inline-block font-medium" %>
+      <%= link_to "Edit", edit_entry_path(entry), class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 inline-block font-medium" %>
+      <%= button_to "Destroy", entry, method: :delete, class: "w-full sm:w-auto rounded-full px-3.5 py-2.5 text-white bg-red-800 hover:bg-red-700 font-medium cursor-pointer", data: { turbo_confirm: "Are you sure?" } %>
+    </div>
   </div>
-  <div>
-    <strong class="block font-medium mb-1 text-bark-600">Date:</strong>
-    <%= entry.date %>
-  </div>
-  <div>
-    <strong class="block font-medium mb-1 text-bark-600">Description:</strong>
-    <%= entry.description %>
-  </div>
-  <div>
-    <strong class="block font-medium mb-1 text-bark-600">Category:</strong>
-    <%= entry.category.name %>
-  </div>
-</div>
+<% end %>

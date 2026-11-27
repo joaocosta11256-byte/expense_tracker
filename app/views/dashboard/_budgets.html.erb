@@ -1,0 +1,28 @@
+<%# Always rendered, even when empty, so a quick entry stream has a target to replace %>
+<div id="budgets">
+  <% categories = dashboard.budget_categories.to_a %>
+  <% if categories.any? %>
+    <div class="bg-sand-50/80 backdrop-blur rounded-2xl p-6 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] mt-6">
+      <h2 class="text-xl font-semibold mb-4 text-bark-600">Budgets</h2>
+      <div class="space-y-4">
+        <% categories.each do |category| %>
+          <% pct = category.budget_percentage(dashboard.month) %>
+          <div>
+            <div class="flex justify-between text-sm font-medium mb-1 text-bark-800">
+              <span><%= category.name %></span>
+              <span><%= format_currency(category.spent_in(dashboard.month)) %> / <%= format_currency(category.budget_limit) %> — <%= pct %>%</span>
+            </div>
+            <div class="w-full bg-sand-200 rounded-full h-3 overflow-hidden shadow-inner">
+              <div class="h-3 rounded-full transition-all <%= pct >= 100 ? "bg-red-700" : pct >= 80 ? "bg-amber-600" : "bg-pine-500" %>" style="width: <%= [ pct, 100 ].min %>%"></div>
+            </div>
+            <% if pct >= 100 %>
+              <p class="mt-1 text-sm font-medium text-red-700">Over budget!</p>
+            <% elsif pct >= 80 %>
+              <p class="mt-1 text-sm font-medium text-amber-700">Close to the budget limit.</p>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

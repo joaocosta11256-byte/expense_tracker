@@ -1,6 +1,8 @@
 require "test_helper"
 
 class EntriesControllerTest < ActionDispatch::IntegrationTest
+  include ActionView::RecordIdentifier
+
   setup do
     @entry = entries(:groceries)
     sign_in_as users(:one)
@@ -145,4 +147,74 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_response :unprocessable_content
   end
+
+  test "index renders each entry in its own turbo frame" do
+    get entries_url
+    assert_select "turbo-frame##{dom_id(@entry)}", text: /Groceries/
+  end
+
+  test "edit inside the entry's frame renders the form and a cancel link in that frame" do
+    get edit_entry_url(@entry), headers: frame_header(@entry)
+    assert_response :success
+    assert_select "turbo-frame##{dom_id(@entry)} form[action=?]", entry_path(@entry)
+    assert_select "turbo-frame##{dom_id(@entry)} a[href=?]", entry_path(@entry), text: "Cancel"
+  end
+
+  test "edit as a full page has no frame, so saving redirects instead of rendering a row" do
+    get edit_entry_url(@entry)
+    assert_select "turbo-frame##{dom_id(@entry)}", count: 0
+    assert_select "a", text: "Cancel", count: 0
+  end
+
+  test "show inside the entry's frame returns just the row" do
+    get entry_url(@entry), headers: frame_header(@entry)
+    assert_response :success
+    assert_select "turbo-frame##{dom_id(@entry)}", text: /Groceries/
+    assert_select "nav", count: 0
+  end
+
+  test "update inside the entry's frame renders the updated row" do
+    patch entry_url(@entry), params: { entry: { description: "Weekly shop" } }, headers: frame_header(@entry)
+    assert_response :success
+    assert_select "turbo-frame##{dom_id(@entry)}", text: /Weekly shop/
+    assert_equal "Weekly shop", @entry.reload.description
+  end
+
+  test "invalid update inside the entry's frame re-renders the form with errors" do
+    patch entry_url(@entry), params: { entry: { amount: -1 } }, headers: frame_header(@entry)
+    assert_response :unprocessable_content
+    assert_select "turbo-frame##{dom_id(@entry)} #error_explanation"
+  end
+
+  test "destroy inside the entry's frame removes the row with a turbo stream" do
+    assert_difference("Entry.count", -1) do
+      delete entry_url(@entry), headers: frame_header(@entry).merge("Accept" => "text/vnd.turbo-stream.html, text/html")
+    end
+    assert_response :success
+    assert_turbo_stream action: "remove", target: dom_id(@entry)
+  end
+
+  test "destroy from the show page still redirects even when turbo streams are accepted" do
+    delete entry_url(@entry), headers: { "Accept" => "text/vnd.turbo-stream.html, text/html" }
+    assert_redirected_to entries_url
+  end
+
+  test "another user's entry is not found inside a frame either" do
+    other = entries(:landlord)
+
+    get edit_entry_url(other), headers: frame_header(other)
+    assert_response :not_found
+
+    patch entry_url(other), params: { entry: { description: "Hijacked" } }, headers: frame_header(other)
+    assert_response :not_found
+    assert_equal "Landlord", other.reload.description
+
+    assert_no_difference("Entry.count") { delete entry_url(other), headers: frame_header(other) }
+    assert_response :not_found
+  end
+
+  private
+    def frame_header(entry)
+      { "Turbo-Frame" => dom_id(entry) }
+    end
 end

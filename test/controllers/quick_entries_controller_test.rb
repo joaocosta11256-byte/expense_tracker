@@ -1,0 +1,76 @@
+require "test_helper"
+
+class QuickEntriesControllerTest < ActionDispatch::IntegrationTest
+  STREAM = { "Accept" => "text/vnd.turbo-stream.html, text/html" }.freeze
+
+  setup do
+    sign_in_as users(:one)
+    categories(:food).update!(budget_limit: 100)
+  end
+
+  test "creating an entry refreshes the budgets, charts, form and flash with turbo streams" do
+    assert_difference("Entry.count") do
+      post quick_entry_url, params: quick_params(amount: 24.50), headers: STREAM
+    end
+
+    assert_response :success
+    assert_turbo_stream action: "replace", target: "budgets" do
+      assert_select "span", text: /50%/
+    end
+    assert_turbo_stream action: "replace", target: "dashboard_charts"
+    assert_turbo_stream action: "replace", target: "quick_entry_form" do
+      assert_select "#error_explanation", count: 0
+      assert_select "input#entry_description:not([value])"
+    end
+    assert_turbo_stream action: "update", target: "flash" do
+      assert_select "#notice", text: "Entry was successfully created."
+    end
+  end
+
+  test "budgets in the response follow the month shown on the dashboard" do
+    last_month = 1.month.ago.to_date
+    post quick_entry_url, params: quick_params(amount: 10, date: last_month, month: last_month.strftime("%Y-%m")), headers: STREAM
+
+    assert_turbo_stream action: "replace", target: "budgets" do
+      assert_select "span", text: /10%/
+    end
+  end
+
+  test "an invalid entry re-renders the form with errors and saves nothing" do
+    assert_no_difference("Entry.count") do
+      post quick_entry_url, params: quick_params(amount: ""), headers: STREAM
+    end
+
+    assert_response :unprocessable_content
+    assert_turbo_stream action: "replace", target: "quick_entry_form", status: :unprocessable_content do
+      assert_select "#error_explanation"
+    end
+    assert_no_turbo_stream action: "replace", target: "budgets", status: :unprocessable_content
+    assert_turbo_stream action: "update", target: "flash", status: :unprocessable_content
+  end
+
+  test "cannot create an entry in another user's category" do
+    assert_no_difference("Entry.count") do
+      post quick_entry_url, params: quick_params(category_id: categories(:rent).id), headers: STREAM
+    end
+    assert_response :unprocessable_content
+  end
+
+  test "without turbo streams it falls back to redirecting to the dashboard" do
+    post quick_entry_url, params: quick_params(amount: 5)
+    assert_redirected_to root_url(month: Date.current.strftime("%Y-%m"))
+  end
+
+  test "requires authentication" do
+    sign_out
+    assert_no_difference("Entry.count") do
+      post quick_entry_url, params: quick_params, headers: STREAM
+    end
+    assert_redirected_to new_session_url
+  end
+
+  private
+    def quick_params(amount: 12, date: Date.current, category_id: categories(:food).id, month: Date.current.strftime("%Y-%m"))
+      { month: month, entry: { amount: amount, date: date, description: "Coffee beans", category_id: category_id } }
+    end
+end

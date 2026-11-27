@@ -1,4 +1,6 @@
 class EntriesController < ApplicationController
+  include EntryParams
+
   before_action :set_entry, only: %i[ show edit update destroy ]
 
   # GET /entries or /entries.json or /entries.csv
@@ -17,6 +19,8 @@ class EntriesController < ApplicationController
 
   # GET /entries/1 or /entries/1.json
   def show
+    # Cancelling an inline edit loads the entry back into its row's frame
+    render @entry if turbo_frame_request?
   end
 
   # GET /entries/new
@@ -47,7 +51,13 @@ class EntriesController < ApplicationController
   def update
     respond_to do |format|
       if @entry.update(entry_params)
-        format.html { redirect_to @entry, notice: "Entry was successfully updated.", status: :see_other }
+        format.html do
+          if turbo_frame_request?
+            render @entry
+          else
+            redirect_to @entry, notice: "Entry was successfully updated.", status: :see_other
+          end
+        end
         format.json { render :show, status: :ok, location: @entry }
       else
         format.html { render :edit, status: :unprocessable_content }
@@ -60,6 +70,12 @@ class EntriesController < ApplicationController
   def destroy
     @entry.destroy!
 
+    # Only the list's rows sit in a frame, so the show page's delete button still redirects
+    if turbo_frame_request?
+      render turbo_stream: turbo_stream.remove(@entry)
+      return
+    end
+
     respond_to do |format|
       format.html { redirect_to entries_path, notice: "Entry was successfully destroyed.", status: :see_other }
       format.json { head :no_content }
@@ -70,13 +86,5 @@ class EntriesController < ApplicationController
     # Use callbacks to share common setup or constraints between actions.
     def set_entry
       @entry = Current.user.entries.find(params.expect(:id))
-    end
-
-    # Only allow a list of trusted parameters through.
-    # A category_id that isn't the user's resolves to nil, so the entry fails validation instead of leaking into another account.
-    def entry_params
-      params.expect(entry: [ :amount, :date, :description, :category_id ]).tap do |attrs|
-        attrs[:category] = Current.user.categories.find_by(id: attrs.delete(:category_id)) if attrs.key?(:category_id)
-      end
     end
 end
