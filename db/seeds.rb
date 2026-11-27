@@ -1,13 +1,4 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
-
+# Idempotent demo data, loaded with bin/rails db:seed (or db:setup / db:reset).
 # Local demo account, documented in the README. Development only, so a known password never reaches a real deployment.
 return unless Rails.env.development?
 
@@ -18,16 +9,22 @@ end
 # Reset only the demo user's data so re-running the seeds doesn't duplicate it
 demo.categories.destroy_all
 
-# Create Categories
-income_category = demo.categories.create!(name: "Salário", kind: "income")
-expense_category = demo.categories.create!(name: "Supermercado", kind: "expense")
+# Clamped to the 1st so every demo entry lands in the current month and the budget bars show on the dashboard
+days_ago = ->(days) { [ Date.current - days, Date.current.beginning_of_month ].max }
 
-# Create Entries for Income
-Entry.create!(amount: 2500.00, date: Date.today.beginning_of_month, description: "Ordenado Mensal", category: income_category)
+salary = demo.categories.create!(name: "Salary", kind: "income")
+groceries = demo.categories.create!(name: "Groceries", kind: "expense", budget_limit: 800)
+rent = demo.categories.create!(name: "Rent", kind: "expense", budget_limit: 900)
+transport = demo.categories.create!(name: "Transport", kind: "expense", budget_limit: 60)
 
-# Create Entries for Expenses
-Entry.create!(amount: 150.50, date: Date.today - 2.days, description: "Continente", category: expense_category)
-Entry.create!(amount: 45.90, date: Date.today - 1.day, description: "Pingo Doce", category: expense_category)
-Entry.create!(amount: 320.00, date: Date.today, description: "Auchan", category: expense_category)
+salary.entries.create!(amount: 2500.00, date: Date.current.beginning_of_month, description: "Monthly salary")
+
+# Budgets end up green (Groceries ~65%), amber (Rent ~94%) and red (Transport ~125%)
+groceries.entries.create!(amount: 150.50, date: days_ago.(2), description: "Farmers market")
+groceries.entries.create!(amount: 45.90, date: days_ago.(1), description: "Bakery")
+groceries.entries.create!(amount: 320.00, date: days_ago.(0), description: "Supermarket")
+rent.entries.create!(amount: 850.00, date: Date.current.beginning_of_month, description: "Monthly rent")
+transport.entries.create!(amount: 45.00, date: days_ago.(5), description: "Monthly transit pass")
+transport.entries.create!(amount: 30.00, date: days_ago.(3), description: "Taxi")
 
 puts "Seeded demo user demo@example.com (password: sunny-ledger-garden) with categories and entries"

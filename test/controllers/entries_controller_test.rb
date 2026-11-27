@@ -14,6 +14,7 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
   test "should get new" do
     get new_entry_url
     assert_response :success
+    assert_select "select#entry_category_id option[value='']", "Choose a category"
   end
 
   test "should create entry" do
