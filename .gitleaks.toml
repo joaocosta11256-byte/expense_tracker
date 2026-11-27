@@ -1,0 +1,7 @@
+# Secret scanning config (https://github.com/gitleaks/gitleaks). Extends the default rules.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Password of the test fixture users: a test-only value, not a credential"
+regexes = ['''fixture-passphrase-42''']
