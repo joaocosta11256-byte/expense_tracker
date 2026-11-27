@@ -1,0 +1,30 @@
+<% content_for :title, "Set up two-factor authentication" %>
+
+<div class="w-full max-w-md mx-auto bg-sand-50/80 backdrop-blur rounded-2xl p-8 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
+  <%= render "shared/flash" %>
+
+  <h1 class="font-bold text-3xl text-pine-900 tracking-tight">Set up two-factor authentication</h1>
+  <p class="mt-2 text-bark-600">
+    Every sign in needs a code from an authenticator app (Google Authenticator, 1Password, Authy...).
+    Scan this QR code with it:
+  </p>
+
+  <%# A data: image instead of inline SVG, so no markup has to be marked html_safe %>
+  <div class="mt-5 mx-auto w-48 rounded-xl bg-white p-3 border border-sand-200">
+    <%= image_tag "data:image/svg+xml;base64,#{Base64.strict_encode64(@qr_code.as_svg(module_size: 4, standalone: true, use_path: true, viewbox: true))}",
+          alt: "QR code for your authenticator app", class: "w-full" %>
+  </div>
+
+  <p class="mt-4 text-sm text-bark-600">Can't scan it? Enter this key in the app instead:</p>
+  <p id="otp_secret" class="mt-1 font-mono text-sm tracking-wider text-bark-800 break-all select-all"><%= @secret.scan(/.{1,4}/).join(" ") %></p>
+
+  <%# Full page load: completing sign in rotates the CSP nonce %>
+  <%= form_with url: two_factor_setup_path, class: "contents", data: { turbo: false } do |form| %>
+    <div class="my-5">
+      <%= form.label :code, "Code from the app", class: "font-medium" %>
+      <%= form.text_field :code, required: true, autocomplete: "one-time-code", inputmode: "numeric", maxlength: 7, class: "block w-full rounded-xl border border-sand-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-pine-500 font-mono tracking-widest" %>
+    </div>
+
+    <%= form.submit "Turn on two-factor authentication", class: "rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+  <% end %>
+</div>

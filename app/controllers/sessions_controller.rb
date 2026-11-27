@@ -1,4 +1,6 @@
 class SessionsController < ApplicationController
+  include PendingTwoFactor
+
   # After this many failed sign ins for one account (from any IP), a correct password no longer
   # signs in directly: the owner gets a one-time link by email instead of being locked out.
   FAILED_ATTEMPTS_LIMIT = 10
@@ -22,8 +24,7 @@ class SessionsController < ApplicationController
       SignInLinkMailer.with(user: user).sign_in_link.deliver_later
       redirect_to new_session_path, notice: "For your security, we've emailed a sign-in link to this account's address if the password was correct."
     elsif user
-      start_new_session_for user
-      redirect_to after_authentication_url
+      begin_two_factor_for user
     else
       record_failed_attempt
       redirect_to new_session_path, alert: "Try another email address or password."

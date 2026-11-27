@@ -9,9 +9,11 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "create with valid credentials" do
-    post session_path, params: { email_address: @user.email_address, password: "fixture-passphrase-42" }
+    post session_path, params: { email_address: @user.email_address, password: FIXTURE_PASSWORD }
+    assert_redirected_to new_two_factor_challenge_path
 
-    assert_redirected_to root_path
+    complete_two_factor(@user)
+    assert_redirected_to root_url
     assert cookies[:session_id]
   end
 
@@ -51,27 +53,28 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     get entries_path
     assert_redirected_to new_session_path
 
-    post session_path, params: { email_address: @user.email_address, password: "fixture-passphrase-42" }
+    post session_path, params: { email_address: @user.email_address, password: FIXTURE_PASSWORD }
+    complete_two_factor(@user)
     assert_redirected_to entries_url
   end
 
   test "too many attempts from one IP are rate limited" do
     10.times { post session_path, params: { email_address: "nobody-#{rand(1000)}@example.com", password: "wrong" } }
 
-    post session_path, params: { email_address: @user.email_address, password: "fixture-passphrase-42" }
+    post session_path, params: { email_address: @user.email_address, password: FIXTURE_PASSWORD }
     assert_redirected_to new_session_path
     assert_equal "Try again later.", flash[:alert]
     assert_nil cookies[:session_id].presence
   end
 
   test "an array email address is rejected instead of dodging the per-account limit" do
-    post session_path, params: { email_address: [ users(:one).email_address, "x@nowhere.test" ], password: "fixture-passphrase-42" }
+    post session_path, params: { email_address: [ users(:one).email_address, "x@nowhere.test" ], password: FIXTURE_PASSWORD }
     assert_response :bad_request
     assert_nil cookies[:session_id].presence
   end
 
   test "a hash email address is a bad request" do
-    post session_path, params: { email_address: { x: "1" }, password: "fixture-passphrase-42" }
+    post session_path, params: { email_address: { x: "1" }, password: FIXTURE_PASSWORD }
     assert_response :bad_request
   end
 
@@ -79,7 +82,8 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     get new_session_path
     before = csp_nonce
 
-    post session_path, params: { email_address: users(:one).email_address, password: "fixture-passphrase-42" }
+    post session_path, params: { email_address: users(:one).email_address, password: FIXTURE_PASSWORD }
+    complete_two_factor(users(:one))
     get root_path
     signed_in = csp_nonce
     assert_not_equal before, signed_in

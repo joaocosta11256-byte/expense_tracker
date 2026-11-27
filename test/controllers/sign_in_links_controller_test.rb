@@ -7,7 +7,7 @@ class SignInLinksControllerTest < ActionDispatch::IntegrationTest
     fail_sign_in_from_many_ips(@user, 10)
 
     assert_enqueued_email_with SignInLinkMailer, :sign_in_link, params: { user: @user } do
-      post session_path, params: { email_address: @user.email_address, password: "fixture-passphrase-42" }, env: { "REMOTE_ADDR" => "198.51.100.1" }
+      post session_path, params: { email_address: @user.email_address, password: FIXTURE_PASSWORD }, env: { "REMOTE_ADDR" => "198.51.100.1" }
     end
     assert_redirected_to new_session_path
     assert_nil cookies[:session_id].presence
@@ -29,22 +29,23 @@ class SignInLinksControllerTest < ActionDispatch::IntegrationTest
 
   test "successful sign ins don't count towards the limit" do
     11.times do |i|
-      post session_path, params: { email_address: @user.email_address, password: "fixture-passphrase-42" }, env: { "REMOTE_ADDR" => "203.0.113.#{i}" }
+      post session_path, params: { email_address: @user.email_address, password: FIXTURE_PASSWORD }, env: { "REMOTE_ADDR" => "203.0.113.#{i}" }
+      complete_two_factor(@user, env: { "REMOTE_ADDR" => "203.0.113.#{i}" })
       delete session_path
     end
 
-    post session_path, params: { email_address: @user.email_address, password: "fixture-passphrase-42" }, env: { "REMOTE_ADDR" => "198.51.100.1" }
-    assert_redirected_to root_path
+    post session_path, params: { email_address: @user.email_address, password: FIXTURE_PASSWORD }, env: { "REMOTE_ADDR" => "198.51.100.1" }
+    assert_redirected_to new_two_factor_challenge_path
   end
 
   test "other accounts keep signing in normally" do
     fail_sign_in_from_many_ips(@user, 10)
 
-    post session_path, params: { email_address: users(:two).email_address, password: "fixture-passphrase-42" }, env: { "REMOTE_ADDR" => "198.51.100.1" }
-    assert_redirected_to root_path
+    post session_path, params: { email_address: users(:two).email_address, password: FIXTURE_PASSWORD }, env: { "REMOTE_ADDR" => "198.51.100.1" }
+    assert_redirected_to new_two_factor_challenge_path
   end
 
-  test "the link shows a confirmation page and only the button signs in" do
+  test "the link shows a confirmation page and only the button moves on to the second factor" do
     token = @user.generate_token_for(:email_sign_in)
 
     get sign_in_link_path(token)
@@ -52,13 +53,15 @@ class SignInLinksControllerTest < ActionDispatch::IntegrationTest
     assert_nil cookies[:session_id].presence
 
     post sign_in_link_path(token)
-    assert_redirected_to root_path
+    assert_redirected_to new_two_factor_challenge_path
+    complete_two_factor(@user)
     assert cookies[:session_id].present?
   end
 
   test "a link works only once" do
     token = @user.generate_token_for(:email_sign_in)
     post sign_in_link_path(token)
+    complete_two_factor(@user)
     delete session_path
 
     post sign_in_link_path(token)
@@ -92,13 +95,14 @@ class SignInLinksControllerTest < ActionDispatch::IntegrationTest
   test "the link inside the email signs in" do
     fail_sign_in_from_many_ips(@user, 10)
     perform_enqueued_jobs do
-      post session_path, params: { email_address: @user.email_address, password: "fixture-passphrase-42" }, env: { "REMOTE_ADDR" => "198.51.100.1" }
+      post session_path, params: { email_address: @user.email_address, password: FIXTURE_PASSWORD }, env: { "REMOTE_ADDR" => "198.51.100.1" }
     end
 
     path = ActionMailer::Base.deliveries.last.text_part.body.to_s[%r{/sign_in_links/[A-Za-z0-9=_-]+}]
 
     post path
-    assert_redirected_to root_path
+    assert_redirected_to new_two_factor_challenge_path
+    complete_two_factor(@user)
     assert cookies[:session_id].present?
   end
 
@@ -116,8 +120,8 @@ class SignInLinksControllerTest < ActionDispatch::IntegrationTest
     fail_sign_in_from_many_ips(@user, 10)
     travel 16.minutes
 
-    post session_path, params: { email_address: @user.email_address, password: "fixture-passphrase-42" }
-    assert_redirected_to root_path
+    post session_path, params: { email_address: @user.email_address, password: FIXTURE_PASSWORD }
+    assert_redirected_to new_two_factor_challenge_path
   end
 
   test "guessing link tokens is rate limited" do
@@ -133,7 +137,7 @@ class SignInLinksControllerTest < ActionDispatch::IntegrationTest
     previous = Current.session
 
     post sign_in_link_path(@user.generate_token_for(:email_sign_in))
-    assert_redirected_to root_path
+    assert_redirected_to new_two_factor_challenge_path
     assert_not Session.exists?(previous.id)
   end
 

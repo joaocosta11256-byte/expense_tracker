@@ -36,13 +36,15 @@ class SessionExpiryTest < ActionDispatch::IntegrationTest
     stale = users(:one).sessions.create!
     stale.update_columns(updated_at: 8.days.ago)
 
-    post session_path, params: { email_address: users(:one).email_address, password: "fixture-passphrase-42" }
+    post session_path, params: { email_address: users(:one).email_address, password: FIXTURE_PASSWORD }
+    complete_two_factor(users(:one))
     assert_not Session.exists?(stale.id)
   end
 
   test "the session cookie expires with the absolute limit instead of being permanent" do
     sign_out
-    post session_path, params: { email_address: users(:one).email_address, password: "fixture-passphrase-42" }
+    post session_path, params: { email_address: users(:one).email_address, password: FIXTURE_PASSWORD }
+    complete_two_factor(users(:one))
 
     cookie = response.headers["Set-Cookie"].then { |c| Array(c).join("\n") }[/session_id=[^\n]*/]
     expires = Time.httpdate(cookie[/expires=([^;]+)/i, 1])

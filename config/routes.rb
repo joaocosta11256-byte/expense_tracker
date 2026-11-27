@@ -4,6 +4,11 @@ Rails.application.routes.draw do
   resources :passwords, param: :token, only: %i[ new create edit update ]
   get "sign_in_links/:token", to: "sign_in_links#show", as: :sign_in_link
   post "sign_in_links/:token", to: "sign_in_links#create"
+  namespace :two_factor do
+    resource :challenge, only: %i[ new create ]
+    resource :setup, only: %i[ new create ]
+  end
+  resource :recovery_codes, only: %i[ show create ]
   get "dashboard/index"
   resources :entries
   resources :categories

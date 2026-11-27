@@ -6,13 +6,13 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "create signs the new user in" do
+  test "create sends the new user to two-factor setup" do
     assert_difference("User.count") do
       post registration_path, params: { user: { email_address: "new@example.com", password: "a-long-passphrase", password_confirmation: "a-long-passphrase" } }
     end
 
-    assert_redirected_to root_path
-    assert cookies[:session_id].present?
+    assert_redirected_to new_two_factor_setup_path
+    assert_nil cookies[:session_id].presence
   end
 
   test "create with invalid data re-renders the form" do

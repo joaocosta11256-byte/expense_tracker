@@ -1,23 +1,34 @@
 require "application_system_test_case"
 
 class AuthenticationTest < ApplicationSystemTestCase
-  test "signing up, signing out and signing back in" do
+  test "signing up sets up two-factor, then signing back in asks for a code" do
     visit new_registration_url
-    fill_in "Email address", with: "newcomer@example.com"
+    fill_in "Email address", with: "brand-new@example.com"
     fill_in "Password", with: "a-long-passphrase"
     fill_in "Confirm password", with: "a-long-passphrase"
     click_on "Create account"
 
-    assert_text "Welcome! Your account has been created."
-    assert_text "newcomer@example.com"
+    set_up_two_factor
+    assert_selector "h1", text: "Dashboard"
+    assert_text "brand-new@example.com"
 
     click_on "Sign out"
     assert_selector "h1", text: "Sign in"
 
-    fill_in "Email address", with: "newcomer@example.com"
-    fill_in "Password", with: "a-long-passphrase"
-    click_on "Sign in"
+    sign_in_through_form(User.find_by!(email_address: "brand-new@example.com"), password: "a-long-passphrase")
     assert_selector "h1", text: "Dashboard"
+  end
+
+  test "a wrong authentication code keeps the user out" do
+    visit new_session_url
+    fill_in "Email address", with: users(:one).email_address
+    fill_in "Password", with: FIXTURE_PASSWORD
+    click_on "Sign in"
+
+    fill_in "Authentication code", with: "000000"
+    click_on "Verify"
+    assert_text "That code didn't work"
+    assert_no_selector "h1", text: "Dashboard"
   end
 
   test "wrong password keeps the user on the sign in page" do

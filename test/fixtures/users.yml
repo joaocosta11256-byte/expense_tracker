@@ -1,9 +1,16 @@
-<% password_digest = BCrypt::Password.create("fixture-passphrase-42") %>
+<% password_digest = BCrypt::Password.create(FIXTURE_PASSWORD) %>
 
 one:
   email_address: one@example.com
   password_digest: <%= password_digest %>
+  otp_secret: <%= ROTP::Base32.random %>
 
 two:
   email_address: two@example.com
+  password_digest: <%= password_digest %>
+  otp_secret: <%= ROTP::Base32.random %>
+
+# Signed up but hasn't set up two-factor authentication yet
+newcomer:
+  email_address: newcomer@example.com
   password_digest: <%= password_digest %>

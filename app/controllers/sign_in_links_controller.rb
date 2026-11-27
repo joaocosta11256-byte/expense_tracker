@@ -1,4 +1,6 @@
 class SignInLinksController < ApplicationController
+  include PendingTwoFactor
+
   allow_unauthenticated_access
   # Declared first so requests with bad tokens are counted too
   rate_limit to: 10, within: 3.minutes, with: -> { redirect_to new_session_path, alert: "Try again later." }
@@ -11,8 +13,7 @@ class SignInLinksController < ApplicationController
   def create
     if claim_link
       terminate_session if authenticated?
-      start_new_session_for @user
-      redirect_to root_path, notice: "Signed in."
+      begin_two_factor_for @user
     else
       redirect_to new_session_path, alert: "Sign-in link is invalid or has expired."
     end

@@ -1,0 +1,22 @@
+<% content_for :title, "Two-factor authentication" %>
+
+<div class="w-full max-w-md mx-auto bg-sand-50/80 backdrop-blur rounded-2xl p-8 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
+  <%= render "shared/flash" %>
+
+  <h1 class="font-bold text-3xl text-pine-900 tracking-tight">Enter your code</h1>
+  <p class="mt-2 text-bark-600">Open your authenticator app and type the 6-digit code for Expense Tracker.</p>
+
+  <%# Full page load: completing sign in rotates the CSP nonce %>
+  <%= form_with url: two_factor_challenge_path, class: "contents", data: { turbo: false } do |form| %>
+    <div class="my-5">
+      <%= form.label :code, "Authentication code", class: "font-medium" %>
+      <%= form.text_field :code, required: true, autofocus: true, autocomplete: "one-time-code", maxlength: 11, class: "block w-full rounded-xl border border-sand-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-pine-500 font-mono tracking-widest" %>
+      <p class="mt-1 text-sm text-bark-400">Lost your phone? Enter one of your recovery codes instead.</p>
+    </div>
+
+    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+      <%= form.submit "Verify", class: "rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+      <%= link_to "Use a different account", new_session_path, class: "text-sm text-bark-600 underline hover:no-underline" %>
+    </div>
+  <% end %>
+</div>

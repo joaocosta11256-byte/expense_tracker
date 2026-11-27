@@ -1,5 +1,6 @@
 class User < ApplicationRecord
   include PasswordPolicy
+  include TwoFactor
 
   has_secure_password
   has_many :sessions, dependent: :destroy

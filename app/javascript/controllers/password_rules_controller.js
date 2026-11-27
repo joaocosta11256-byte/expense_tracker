@@ -17,7 +17,7 @@ export default class extends Controller {
 
     const results = {
       length: password.length >= this.minLengthValue,
-      email: !(emailName.length >= 4 && password.toLowerCase().includes(emailName)),
+      email: password.length > 0 && !(emailName.length >= 4 && password.toLowerCase().includes(emailName)),
       match: password.length > 0 && password === confirmation
     }
 

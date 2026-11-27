@@ -29,7 +29,8 @@ module Authentication
       session = Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
       return unless session
 
-      if session.expired?
+      # 2FA is mandatory: a session from before it was set up (or required) doesn't count
+      if session.expired? || !session.user.two_factor_enabled?
         session.destroy
         cookies.delete(:session_id)
         nil

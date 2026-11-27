@@ -8,7 +8,7 @@ module ApplicationCable
 
     private
       def set_current_user
-        if (session = Session.find_by(id: cookies.signed[:session_id])) && !session.expired?
+        if (session = Session.find_by(id: cookies.signed[:session_id])) && !session.expired? && session.user.two_factor_enabled?
           self.current_user = session.user
         end
       end
