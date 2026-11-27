@@ -1,0 +1,7 @@
+There were several failed attempts to sign in to your account, so we need to confirm it's you.
+
+Finish signing in: <%= sign_in_link_url(@token) %>
+
+This link works once and expires in <%= distance_of_time_in_words(0, User::SIGN_IN_LINK_EXPIRY) %>.
+
+If you didn't just try to sign in, someone else may know your password: change it as soon as you can.

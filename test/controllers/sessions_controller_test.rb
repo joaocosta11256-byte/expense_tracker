@@ -9,7 +9,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "create with valid credentials" do
-    post session_path, params: { email_address: @user.email_address, password: "password" }
+    post session_path, params: { email_address: @user.email_address, password: "fixture-passphrase-42" }
 
     assert_redirected_to root_path
     assert cookies[:session_id]
@@ -51,7 +51,46 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     get entries_path
     assert_redirected_to new_session_path
 
-    post session_path, params: { email_address: @user.email_address, password: "password" }
+    post session_path, params: { email_address: @user.email_address, password: "fixture-passphrase-42" }
     assert_redirected_to entries_url
   end
+
+  test "too many attempts from one IP are rate limited" do
+    10.times { post session_path, params: { email_address: "nobody-#{rand(1000)}@example.com", password: "wrong" } }
+
+    post session_path, params: { email_address: @user.email_address, password: "fixture-passphrase-42" }
+    assert_redirected_to new_session_path
+    assert_equal "Try again later.", flash[:alert]
+    assert_nil cookies[:session_id].presence
+  end
+
+  test "an array email address is rejected instead of dodging the per-account limit" do
+    post session_path, params: { email_address: [ users(:one).email_address, "x@nowhere.test" ], password: "fixture-passphrase-42" }
+    assert_response :bad_request
+    assert_nil cookies[:session_id].presence
+  end
+
+  test "a hash email address is a bad request" do
+    post session_path, params: { email_address: { x: "1" }, password: "fixture-passphrase-42" }
+    assert_response :bad_request
+  end
+
+  test "signing in and out rotates the CSP nonce" do
+    get new_session_path
+    before = csp_nonce
+
+    post session_path, params: { email_address: users(:one).email_address, password: "fixture-passphrase-42" }
+    get root_path
+    signed_in = csp_nonce
+    assert_not_equal before, signed_in
+
+    delete session_path
+    get new_session_path
+    assert_not_equal signed_in, csp_nonce
+  end
+
+  private
+    def csp_nonce
+      response.headers["Content-Security-Policy"][/'nonce-([^']+)'/, 1]
+    end
 end

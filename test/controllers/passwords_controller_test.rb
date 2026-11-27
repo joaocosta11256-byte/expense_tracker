@@ -95,6 +95,34 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_password_path
   end
 
+  test "reset emails for one account are rate limited across IPs" do
+    5.times do |i|
+      post passwords_path, params: { email_address: @user.email_address }, env: { "REMOTE_ADDR" => "203.0.113.#{i}" }
+    end
+
+    assert_no_enqueued_emails do
+      post passwords_path, params: { email_address: @user.email_address }, env: { "REMOTE_ADDR" => "198.51.100.1" }
+    end
+    assert_equal "Try again later.", flash[:alert]
+  end
+
+  test "an array email address is rejected and sends no mail" do
+    assert_no_enqueued_emails do
+      post passwords_path, params: { email_address: [ @user.email_address, "x@nowhere.test" ] }
+    end
+    assert_response :bad_request
+  end
+
+  test "update applies the full password policy" do
+    token = @user.password_reset_token
+    put password_path(token), params: { password: "password12345", password_confirmation: "password12345" }
+    assert_redirected_to edit_password_path(token)
+
+    follow_redirect!
+    assert_notice "too common"
+  end
+
+
   private
     def assert_notice(text)
       assert_select "div", /#{text}/

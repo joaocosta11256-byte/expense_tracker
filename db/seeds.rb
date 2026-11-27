@@ -12,7 +12,7 @@
 return unless Rails.env.development?
 
 demo = User.find_or_create_by!(email_address: "demo@example.com") do |user|
-  user.password = "password123"
+  user.password = "sunny-ledger-garden"
 end
 
 # Reset only the demo user's data so re-running the seeds doesn't duplicate it
@@ -30,4 +30,4 @@ Entry.create!(amount: 150.50, date: Date.today - 2.days, description: "Continent
 Entry.create!(amount: 45.90, date: Date.today - 1.day, description: "Pingo Doce", category: expense_category)
 Entry.create!(amount: 320.00, date: Date.today, description: "Auchan", category: expense_category)
 
-puts "Seeded demo user demo@example.com (password: password123) with categories and entries"
+puts "Seeded demo user demo@example.com (password: sunny-ledger-garden) with categories and entries"

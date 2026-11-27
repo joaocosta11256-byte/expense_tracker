@@ -2,12 +2,15 @@ class PasswordsController < ApplicationController
   allow_unauthenticated_access
   before_action :set_user_by_token, only: %i[ edit update ]
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_password_path, alert: "Try again later." }
+  # Stops anyone from flooding one person's inbox with reset emails.
+  rate_limit to: 5, within: 15.minutes, only: :create, name: "per-account", by: -> { normalized_email_param },
+    with: -> { redirect_to new_password_path, alert: "Try again later." }
 
   def new
   end
 
   def create
-    if user = User.find_by(email_address: params[:email_address])
+    if user = User.find_by(email_address: params.expect(:email_address))
       PasswordsMailer.reset(user).deliver_later
     end
 

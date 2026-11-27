@@ -1,11 +1,20 @@
 class User < ApplicationRecord
+  include PasswordPolicy
+
   has_secure_password
   has_many :sessions, dependent: :destroy
   has_many :categories, dependent: :destroy
   has_many :entries, through: :categories
 
+  SIGN_IN_LINK_EXPIRY = 15.minutes
+
+  # Tied to the last sign in (which only moves forward, so using the link uses it up)
+  # and to the password, so a reset kills any link already sent
+  generates_token_for :email_sign_in, expires_in: SIGN_IN_LINK_EXPIRY do
+    [ last_signed_in_at&.to_f, password_salt.last(10) ]
+  end
+
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
-  validates :password, length: { minimum: 8 }, allow_nil: true
 end

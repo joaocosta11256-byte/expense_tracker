@@ -11,6 +11,7 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    # Rate limit counters live in the cache; start every test from zero
+    setup { Rails.cache.clear }
   end
 end

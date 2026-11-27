@@ -2,6 +2,8 @@ Rails.application.routes.draw do
   resource :session, only: %i[ new create destroy ]
   resource :registration, only: %i[ new create ]
   resources :passwords, param: :token, only: %i[ new create edit update ]
+  get "sign_in_links/:token", to: "sign_in_links#show", as: :sign_in_link
+  post "sign_in_links/:token", to: "sign_in_links#create"
   get "dashboard/index"
   resources :entries
   resources :categories

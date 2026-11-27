@@ -5,7 +5,8 @@
 
   <h1 class="font-bold text-3xl text-pine-900 tracking-tight">Sign in</h1>
 
-  <%= form_with url: session_url, class: "contents" do |form| %>
+  <%# Full page load: signing in rotates the CSP nonce, which a Turbo visit would keep stale %>
+  <%= form_with url: session_url, class: "contents", data: { turbo: false } do |form| %>
     <div class="my-5">
       <%= form.label :email_address, "Email address", class: "font-medium" %>
       <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address], class: "block w-full rounded-xl border border-sand-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-pine-500" %>
