@@ -1,4 +1,4 @@
-<%= form_with url: url, method: :get, class: "flex items-center gap-2" do |form| %>
-  <%= form.month_field :month, value: month, onchange: "this.form.requestSubmit()",
+<%= form_with url: url, method: :get, class: "flex items-center gap-2", data: { controller: "auto-submit" } do |form| %>
+  <%= form.month_field :month, value: month, data: { action: "change->auto-submit#submit" },
         class: "rounded-md border border-gray-400 px-3 py-2 shadow-sm bg-white" %>
 <% end %>

@@ -38,6 +38,8 @@ Rails.application.configure do
   config.action_mailer.perform_caching = false
 
   config.action_mailer.delivery_method = :letter_opener_web
+  # The mail viewer's own pages rely on inline scripts; it only exists in development.
+  config.to_prepare { LetterOpenerWeb::ApplicationController.content_security_policy(false) }
 
   # Set localhost to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
