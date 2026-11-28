@@ -13,6 +13,7 @@ class DashboardTest < ApplicationSystemTestCase
     assert_selector "canvas", count: 2
 
     click_on "Sign out"
+    assert_selector "h1", text: "Sign in"
     sign_in_through_form(users(:one))
     assert_selector "canvas", count: 2
   end
