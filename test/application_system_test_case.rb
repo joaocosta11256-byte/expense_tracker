@@ -1,19 +1,5 @@
 require "test_helper"
-require "capybara/selenium/driver_specializations/chrome_driver"
-
-# Capybara 3.40 clears browser data between tests with Storage.clearDataForOrigin("*"), which
-# Chrome 158+ rejects (teamcapybara/capybara#2865). Fall back to clearing cookies, which is all
-# this app keeps (it doesn't use localStorage). Remove once a fixed Capybara is released.
-module ChromeResetOriginWorkaround
-  def reset!
-    super
-  rescue Selenium::WebDriver::Error::InvalidArgumentError => error
-    raise unless error.message.include?("is not a valid URL")
-
-    execute_cdp("Network.clearBrowserCookies")
-  end
-end
-Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetOriginWorkaround)
+require_relative "support/chrome_workarounds"
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ]
