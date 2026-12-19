@@ -32,4 +32,9 @@ month_start = Date.current.beginning_of_month
 salary.recurring_entries.create!(amount: 2500.00, description: "Monthly salary", frequency: "monthly", starts_on: month_start.prev_month)
 rent.recurring_entries.create!(amount: 850.00, description: "Monthly rent", frequency: "monthly", starts_on: month_start.prev_month)
 
-puts "Seeded demo user demo@example.com (password: sunny-ledger-garden) with categories, entries and recurring entries"
+demo.savings_goals.destroy_all
+holiday = demo.savings_goals.create!(name: "Summer holiday", target_amount: 1500, starting_amount: 200, target_date: Date.current + 10.months)
+3.times { |n| holiday.contributions.create!(amount: 120, date: Date.current << n) }
+demo.savings_goals.create!(name: "Emergency fund", target_amount: 5000, starting_amount: 1800)
+
+puts "Seeded demo user demo@example.com (password: sunny-ledger-garden) with categories, entries, recurring entries and savings goals"

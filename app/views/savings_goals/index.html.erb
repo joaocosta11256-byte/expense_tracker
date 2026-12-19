@@ -1,0 +1,25 @@
+<% content_for :title, "Savings goals" %>
+
+<div class="w-full">
+  <% if notice.present? %>
+    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
+  <% end %>
+
+  <div class="flex justify-between items-center">
+    <h1 class="font-bold text-4xl text-pine-900 tracking-tight">Savings goals</h1>
+    <%= link_to "New goal", new_savings_goal_path, class: "rounded-full px-3.5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium block" %>
+  </div>
+
+  <% if @savings_goals.any? %>
+    <div id="savings_goals" class="grid md:grid-cols-2 gap-6 mt-6">
+      <% @savings_goals.each do |savings_goal| %>
+        <div class="bg-sand-50/80 backdrop-blur rounded-2xl p-6 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
+          <h2 class="text-xl font-semibold mb-4 text-bark-600"><%= link_to savings_goal.name, savings_goal, class: "hover:underline" %></h2>
+          <%= render "progress", projection: SavingsProjection.new(savings_goal) %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-center mt-6 bg-sand-50/80 backdrop-blur rounded-2xl p-6 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">No savings goals yet.</p>
+  <% end %>
+</div>

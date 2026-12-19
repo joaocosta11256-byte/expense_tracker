@@ -1,0 +1,28 @@
+<%= form_with(model: savings_goal, class: "contents") do |form| %>
+  <%= render "errors", record: savings_goal, label: "goal" %>
+
+  <div class="my-5">
+    <%= form.label :name, class: "font-medium" %>
+    <%= form.text_field :name, class: entry_field_class(savings_goal, :name) %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :target_amount, class: "font-medium" %>
+    <%= form.text_field :target_amount, inputmode: "decimal", class: entry_field_class(savings_goal, :target_amount) %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :starting_amount, class: "font-medium" %>
+    <%= form.text_field :starting_amount, inputmode: "decimal", class: entry_field_class(savings_goal, :starting_amount), aria: { describedby: "starting_amount_hint" } %>
+    <p id="starting_amount_hint" class="mt-1 text-sm text-bark-600">What you already had saved. It counts towards the goal but not towards your monthly pace.</p>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :target_date, "Target date (optional)", class: "font-medium" %>
+    <%= form.date_field :target_date, class: entry_field_class(savings_goal, :target_date) %>
+  </div>
+
+  <div class="inline">
+    <%= form.submit class: "w-full sm:w-auto rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+  </div>
+<% end %>

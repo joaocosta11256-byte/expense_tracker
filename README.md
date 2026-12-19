@@ -15,6 +15,7 @@ A personal finance management application built with Rails 8.1, featuring user a
 - [x] **EUR Formatting:** Proper currency display ("25.50 €")
 - [ ] **Bank Statement Import:** Import CSV bank statements with automatic categorization rules
 - [x] **Recurring Entries:** Monthly or yearly expenses and income (rent, salary, subscriptions) posted automatically by a Solid Queue job, with pause and resume
+- [x] **Savings Goals:** Deposits and withdrawals per goal, with a projected date from the pace of the last three months and the monthly amount a target date needs
 
 ## Tech Stack
 
@@ -45,7 +46,7 @@ The application includes:
 * Entry model with category associations, scoped per user
 * Category budgeting with monthly limits and visual progress indicators
 * Monthly filters, CSV export, per-category budgets, and a visual redesign (beige/green/brown palette), all implemented with TDD
-* Full test suite with 208 tests and 16 system tests (0 failures)
+* Full test suite with 246 tests and 17 system tests (0 failures)
 * Responsive dashboard with spending overview and budget tracking
 
 ## Getting Started
@@ -104,7 +105,7 @@ bin/rails test:system
 
 ## Project Structure
 
-- `app/models/` - Active Record models (User, Session, Category, Entry, RecurringEntry, RecoveryCode) and the password policy and two-factor concerns
+- `app/models/` - Active Record models (User, Session, Category, Entry, RecurringEntry, SavingsGoal, SavingsContribution, RecoveryCode), plain Ruby objects (Dashboard, SavingsProjection) and the password policy and two-factor concerns
 - `app/controllers/` - Controllers for entries, categories and the dashboard, plus sign in, sign up, password reset, emailed sign-in links and two-factor authentication
 - `app/jobs/` - Background jobs; `config/recurring.yml` has their schedule
 - `app/views/` - ERB templates styled with Tailwind
@@ -118,7 +119,7 @@ bin/rails test:system
 - [x] Recurring entries with background jobs
 - [ ] Bank statement (CSV) import with categorization rules
 - [ ] Receipt attachments
-- [ ] Savings goals
+- [x] Savings goals
 - [ ] Spending insights
 
 ## License

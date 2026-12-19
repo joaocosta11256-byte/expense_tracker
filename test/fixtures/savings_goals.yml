@@ -1,0 +1,10 @@
+holiday:
+  user: one
+  name: Holiday
+  target_amount: 1000
+  starting_amount: 100
+
+car:
+  user: two
+  name: Car
+  target_amount: 5000

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_160000) do
   create_table "categories", force: :cascade do |t|
     t.decimal "budget_limit", precision: 10, scale: 2
     t.datetime "created_at", null: false
@@ -59,6 +59,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
     t.index ["category_id"], name: "index_recurring_entries_on_category_id"
   end
 
+  create_table "savings_contributions", force: :cascade do |t|
+    t.integer "savings_goal_id", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.date "date", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["savings_goal_id"], name: "index_savings_contributions_on_savings_goal_id"
+  end
+
+  create_table "savings_goals", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "name", null: false
+    t.decimal "target_amount", precision: 10, scale: 2, null: false
+    t.decimal "starting_amount", precision: 10, scale: 2, default: "0.0", null: false
+    t.date "target_date"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_savings_goals_on_user_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"
@@ -84,5 +104,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
   add_foreign_key "entries", "recurring_entries", on_delete: :nullify
   add_foreign_key "recovery_codes", "users"
   add_foreign_key "recurring_entries", "categories"
+  add_foreign_key "savings_contributions", "savings_goals"
+  add_foreign_key "savings_goals", "users"
   add_foreign_key "sessions", "users"
 end

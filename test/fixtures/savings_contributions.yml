@@ -1,0 +1,9 @@
+holiday_first:
+  savings_goal: holiday
+  amount: 50
+  date: <%= Date.current %>
+
+car_first:
+  savings_goal: car
+  amount: 75
+  date: <%= Date.current %>

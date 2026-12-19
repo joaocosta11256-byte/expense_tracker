@@ -13,6 +13,9 @@ Rails.application.routes.draw do
   resources :entries
   resource :quick_entry, only: :create
   resources :recurring_entries, except: :show
+  resources :savings_goals do
+    resources :contributions, only: %i[ create destroy ], controller: "savings_contributions"
+  end
   resources :categories
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

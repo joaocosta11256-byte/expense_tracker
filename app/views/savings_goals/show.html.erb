@@ -1,0 +1,59 @@
+<% content_for :title, @savings_goal.name %>
+
+<div class="md:w-2/3 w-full">
+  <% if notice.present? %>
+    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
+  <% end %>
+  <% if alert.present? %>
+    <p class="py-2 px-3 bg-red-50 mb-5 text-red-700 font-medium rounded-md inline-block" id="alert"><%= alert %></p>
+  <% end %>
+
+  <h1 class="font-bold text-4xl text-pine-900 tracking-tight break-words"><%= @savings_goal.name %></h1>
+
+  <div class="bg-sand-50/80 backdrop-blur rounded-2xl p-6 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] mt-6">
+    <%= render "savings_goals/progress", projection: SavingsProjection.new(@savings_goal) %>
+  </div>
+
+  <div class="bg-sand-50/80 backdrop-blur rounded-2xl p-6 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] mt-6">
+    <h2 class="text-xl font-semibold text-bark-600">Add or withdraw money</h2>
+    <%= form_with(model: @contribution, url: savings_goal_contributions_path(@savings_goal), class: "contents") do |form| %>
+      <%= render "savings_goals/errors", record: @contribution, label: "contribution" %>
+
+      <div class="grid sm:grid-cols-2 gap-4 my-4">
+        <div>
+          <%= form.label :amount, class: "font-medium" %>
+          <%= form.text_field :amount, inputmode: "decimal", class: entry_field_class(@contribution, :amount) %>
+        </div>
+        <div>
+          <%= form.label :date, class: "font-medium" %>
+          <%= form.date_field :date, max: Date.current, class: entry_field_class(@contribution, :date) %>
+        </div>
+      </div>
+
+      <%= form.button "Add money", class: "rounded-full px-3.5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+      <%= form.button "Withdraw", name: "withdraw", value: "1", class: "rounded-full px-3.5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 inline-block font-medium cursor-pointer" %>
+    <% end %>
+  </div>
+
+  <% contributions = @savings_goal.contributions.select(&:persisted?).sort_by { |contribution| [ contribution.date, contribution.id ] }.reverse %>
+  <% if contributions.any? %>
+    <div class="bg-sand-50/80 backdrop-blur rounded-2xl p-6 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] mt-6">
+      <h2 class="text-xl font-semibold mb-2 text-bark-600">History</h2>
+      <ul class="divide-y divide-sand-200">
+        <% contributions.each do |contribution| %>
+          <li id="<%= dom_id contribution %>" class="flex items-center justify-between gap-4 py-3">
+            <span class="text-sm text-bark-600"><%= contribution.date %></span>
+            <span class="ml-auto font-semibold <%= contribution.amount.negative? ? "text-red-700" : "text-pine-900" %>"><%= format_currency(contribution.amount) %></span>
+            <%= button_to "Delete", savings_goal_contribution_path(@savings_goal, contribution), method: :delete, aria: { label: "Delete #{format_currency(contribution.amount)} from #{contribution.date}" }, class: "text-sm text-bark-600 underline hover:no-underline cursor-pointer", data: { turbo_confirm: "Are you sure?" } %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="flex flex-wrap gap-2 mt-6">
+    <%= link_to "Edit this goal", edit_savings_goal_path(@savings_goal), class: "rounded-full px-3.5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 inline-block font-medium" %>
+    <%= link_to "Back to goals", savings_goals_path, class: "rounded-full px-3.5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 inline-block font-medium" %>
+    <%= button_to "Delete this goal", @savings_goal, method: :delete, class: "rounded-full px-3.5 py-2.5 text-white bg-red-800 hover:bg-red-700 font-medium cursor-pointer", data: { turbo_confirm: "Delete this goal and its history?" } %>
+  </div>
+</div>
