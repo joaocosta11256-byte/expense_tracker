@@ -1,6 +1,7 @@
 class Entry < ApplicationRecord
   belongs_to :category
   belongs_to :recurring_entry, optional: true
+  accepts_decimal_comma :amount
   validates :amount, presence: true, numericality: { greater_than: 0, less_than: AMOUNT_LIMIT }
   validates :date, presence: true
   validates :description, presence: true

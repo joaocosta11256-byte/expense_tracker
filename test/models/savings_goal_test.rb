@@ -37,7 +37,7 @@ class SavingsGoalTest < ActiveSupport::TestCase
   end
 
   test "a contribution needs a positive amount that fits its column and a date that isn't in the future" do
-    [ "", "0", "0.001", "-5", "12,50", "1e400" ].each do |amount|
+    [ "", "0", "0.001", "-5", "1,000", "1e400" ].each do |amount|
       assert_not SavingsContribution.new(savings_goal: @goal, amount: amount, date: Date.current).valid?, "#{amount.inspect} should be rejected"
     end
     assert_not SavingsContribution.new(savings_goal: @goal, amount: 5, date: Date.tomorrow).valid?

@@ -18,7 +18,7 @@ class SavingsContributionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an amount that isn't a positive number is rejected by both buttons and shown as typed" do
-    [ "12,50", "1,000", "25abc", "-25" ].product([ nil, "1" ]).each do |amount, withdraw|
+    [ "1,000", "25abc", "-25" ].product([ nil, "1" ]).each do |amount, withdraw|
       assert_no_difference("SavingsContribution.count") { contribute(amount: amount, withdraw: withdraw) }
       assert_response :unprocessable_content
       assert_select "input[name='savings_contribution[amount]'][value='#{amount}']"

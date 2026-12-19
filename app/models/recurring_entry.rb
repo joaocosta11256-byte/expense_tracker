@@ -5,6 +5,8 @@ class RecurringEntry < ApplicationRecord
   belongs_to :category
   has_many :entries, dependent: :nullify
 
+  accepts_decimal_comma :amount
+
   validates :amount, numericality: { greater_than: 0, less_than: AMOUNT_LIMIT }
   validates :description, :starts_on, presence: true
   validates :frequency, inclusion: { in: MONTHS_BETWEEN.keys }

@@ -22,7 +22,7 @@
 
   <div class="my-5">
     <%= form.label :budget_limit, "Budget limit (monthly, expenses only)" %>
-    <%= form.number_field :budget_limit, step: 0.01, min: 0.01,
+    <%= form.text_field :budget_limit, inputmode: "decimal",
           class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
   </div>
 

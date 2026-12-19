@@ -2,6 +2,8 @@ class SavingsGoal < ApplicationRecord
   belongs_to :user
   has_many :contributions, class_name: "SavingsContribution", dependent: :destroy
 
+  accepts_decimal_comma :target_amount, :starting_amount
+
   validates :name, presence: true
   validates :target_amount, numericality: { greater_than: 0, less_than: AMOUNT_LIMIT }
   validates :starting_amount, numericality: { greater_than_or_equal_to: 0, less_than: AMOUNT_LIMIT }

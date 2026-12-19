@@ -2,6 +2,8 @@
 class SavingsContribution < ApplicationRecord
   belongs_to :savings_goal, inverse_of: :contributions
 
+  accepts_decimal_comma :amount
+
   # The amount is always entered as a positive number; this says which way the money goes
   attribute :withdrawal, :boolean, default: false
 
