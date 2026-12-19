@@ -1,0 +1,15 @@
+gym:
+  category: food
+  amount: 30.00
+  description: Gym
+  frequency: monthly
+  starts_on: <%= Date.current + 10 %>
+  next_due_on: <%= Date.current + 10 %>
+
+office:
+  category: rent
+  amount: 200.00
+  description: Office
+  frequency: monthly
+  starts_on: <%= Date.current + 10 %>
+  next_due_on: <%= Date.current + 10 %>

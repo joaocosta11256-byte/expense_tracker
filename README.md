@@ -14,12 +14,13 @@ A personal finance management application built with Rails 8.1, featuring user a
 - [x] **Daily Expenses Chart:** Visual daily spending breakdown using column charts
 - [x] **EUR Formatting:** Proper currency display ("25.50 €")
 - [ ] **Bank Statement Import:** Import CSV bank statements with automatic categorization rules
-- [ ] **Recurring Expenses:** Set up and track recurring expense categories
+- [x] **Recurring Entries:** Monthly or yearly expenses and income (rent, salary, subscriptions) posted automatically by a Solid Queue job, with pause and resume
 
 ## Tech Stack
 
 - **Backend:** Ruby 3.3.14, Rails 8.1
 - **Database:** SQLite
+- **Background jobs:** Solid Queue with its own SQLite database, running inside Puma in development
 - **Frontend:** Tailwind CSS v4 (via tailwindcss-rails), Hotwire (Turbo + Stimulus), importmap
 - **Authentication:** Rails 8 authentication generator, TOTP via `rotp` and `rqrcode`, Active Record Encryption for 2FA secrets
 - **Testing:** Minitest with fixtures, system tests with headless Chrome
@@ -44,7 +45,7 @@ The application includes:
 * Entry model with category associations, scoped per user
 * Category budgeting with monthly limits and visual progress indicators
 * Monthly filters, CSV export, per-category budgets, and a visual redesign (beige/green/brown palette), all implemented with TDD
-* Full test suite with 150 tests and 9 system tests (0 failures)
+* Full test suite with 204 tests and 16 system tests (0 failures)
 * Responsive dashboard with spending overview and budget tracking
 
 ## Getting Started
@@ -103,8 +104,9 @@ bin/rails test:system
 
 ## Project Structure
 
-- `app/models/` - Active Record models (User, Session, Category, Entry, RecoveryCode) and the password policy and two-factor concerns
+- `app/models/` - Active Record models (User, Session, Category, Entry, RecurringEntry, RecoveryCode) and the password policy and two-factor concerns
 - `app/controllers/` - Controllers for entries, categories and the dashboard, plus sign in, sign up, password reset, emailed sign-in links and two-factor authentication
+- `app/jobs/` - Background jobs; `config/recurring.yml` has their schedule
 - `app/views/` - ERB templates styled with Tailwind
 - `app/javascript/` - JavaScript entry point (Turbo, Stimulus controllers and Chart.js via importmap)
 - `test/` - Minitest model, controller, integration and system tests with fixtures
@@ -113,7 +115,7 @@ bin/rails test:system
 ## Next Steps
 
 - [ ] Richer Hotwire interactions and an English-only interface
-- [ ] Recurring expenses with background jobs
+- [x] Recurring entries with background jobs
 - [ ] Bank statement (CSV) import with categorization rules
 - [ ] Receipt attachments
 - [ ] Savings goals

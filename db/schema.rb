@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_172243) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
   create_table "categories", force: :cascade do |t|
     t.decimal "budget_limit", precision: 10, scale: 2
     t.datetime "created_at", null: false
@@ -28,7 +28,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_172243) do
     t.date "date"
     t.string "description"
     t.datetime "updated_at", null: false
+    t.integer "recurring_entry_id"
+    t.date "recurring_on"
     t.index ["category_id"], name: "index_entries_on_category_id"
+    t.index ["recurring_entry_id", "recurring_on"], name: "index_entries_on_recurring_entry_id_and_recurring_on", unique: true
   end
 
   create_table "recovery_codes", force: :cascade do |t|
@@ -39,6 +42,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_172243) do
     t.datetime "updated_at", null: false
     t.index ["code_digest"], name: "index_recovery_codes_on_code_digest", unique: true
     t.index ["user_id"], name: "index_recovery_codes_on_user_id"
+  end
+
+  create_table "recurring_entries", force: :cascade do |t|
+    t.integer "category_id", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.string "description", null: false
+    t.string "frequency", null: false
+    t.date "starts_on", null: false
+    t.date "next_due_on", null: false
+    t.date "last_posted_on"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active", "next_due_on"], name: "index_recurring_entries_on_active_and_next_due_on"
+    t.index ["category_id"], name: "index_recurring_entries_on_category_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -63,6 +81,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_172243) do
 
   add_foreign_key "categories", "users"
   add_foreign_key "entries", "categories"
+  add_foreign_key "entries", "recurring_entries", on_delete: :nullify
   add_foreign_key "recovery_codes", "users"
+  add_foreign_key "recurring_entries", "categories"
   add_foreign_key "sessions", "users"
 end

@@ -1,0 +1,48 @@
+<%= form_with(model: recurring_entry, class: "contents") do |form| %>
+  <% if recurring_entry.errors.any? %>
+    <div id="error_explanation" class="bg-red-50 text-red-700 px-3 py-2 font-medium rounded-md mt-3">
+      <h2><%= pluralize(recurring_entry.errors.count, "error") %> prohibited this recurring entry from being saved:</h2>
+
+      <ul class="list-disc ml-6">
+        <% recurring_entry.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="my-5">
+    <%= form.label :amount, class: "font-medium" %>
+    <%= form.text_field :amount, inputmode: "decimal", class: entry_field_class(recurring_entry, :amount) %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :description, class: "font-medium" %>
+    <%= form.text_field :description, class: entry_field_class(recurring_entry, :description) %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :category_id, class: "font-medium" %>
+    <%= form.collection_select :category_id, Current.user.categories.order(:name), :id, :name, { prompt: "Choose a category" }, { class: entry_field_class(recurring_entry, :category) } %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :frequency, class: "font-medium" %>
+    <%= form.select :frequency, RecurringEntry::MONTHS_BETWEEN.keys.map { |frequency| [ frequency.capitalize, frequency ] }, {}, { class: entry_field_class(recurring_entry, :frequency) } %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :starts_on, class: "font-medium" %>
+    <%= form.date_field :starts_on, class: entry_field_class(recurring_entry, :starts_on), aria: { describedby: "starts_on_hint" } %>
+    <p id="starts_on_hint" class="mt-1 text-sm text-bark-600">It repeats on this day. With a past date, the first entry is posted on the next repeat.</p>
+  </div>
+
+  <div class="my-5 flex items-center gap-2">
+    <%= form.check_box :active, class: "size-4 accent-pine-700" %>
+    <%= form.label :active, class: "font-medium" %>
+  </div>
+
+  <div class="inline">
+    <%= form.submit class: "w-full sm:w-auto rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+  </div>
+<% end %>

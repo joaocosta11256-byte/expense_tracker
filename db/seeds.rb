@@ -27,4 +27,9 @@ rent.entries.create!(amount: 850.00, date: Date.current.beginning_of_month, desc
 transport.entries.create!(amount: 45.00, date: days_ago.(5), description: "Monthly transit pass")
 transport.entries.create!(amount: 30.00, date: days_ago.(3), description: "Taxi")
 
-puts "Seeded demo user demo@example.com (password: sunny-ledger-garden) with categories and entries"
+# Past start dates only set the day, so these post from next month on and don't duplicate the entries above
+month_start = Date.current.beginning_of_month
+salary.recurring_entries.create!(amount: 2500.00, description: "Monthly salary", frequency: "monthly", starts_on: month_start.prev_month)
+rent.recurring_entries.create!(amount: 850.00, description: "Monthly rent", frequency: "monthly", starts_on: month_start.prev_month)
+
+puts "Seeded demo user demo@example.com (password: sunny-ledger-garden) with categories, entries and recurring entries"

@@ -12,6 +12,7 @@ Rails.application.routes.draw do
   get "dashboard/index"
   resources :entries
   resource :quick_entry, only: :create
+  resources :recurring_entries, except: :show
   resources :categories
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
