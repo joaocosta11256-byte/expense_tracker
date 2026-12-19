@@ -45,7 +45,7 @@ The application includes:
 * Entry model with category associations, scoped per user
 * Category budgeting with monthly limits and visual progress indicators
 * Monthly filters, CSV export, per-category budgets, and a visual redesign (beige/green/brown palette), all implemented with TDD
-* Full test suite with 204 tests and 16 system tests (0 failures)
+* Full test suite with 208 tests and 16 system tests (0 failures)
 * Responsive dashboard with spending overview and budget tracking
 
 ## Getting Started

@@ -23,4 +23,10 @@ class CategoryTest < ActiveSupport::TestCase
     food.update!(budget_limit: 100)
     assert_equal 26, food.budget_percentage(Date.current.strftime("%Y-%m")) # 25.5% → 26
   end
+
+  test "budget_limit must fit its column" do
+    assert_not users(:one).categories.new(name: "X", kind: "expense", budget_limit: "1e400").valid?
+    assert_not users(:one).categories.new(name: "X", kind: "expense", budget_limit: 100_000_000).valid?
+    assert users(:one).categories.new(name: "X", kind: "expense", budget_limit: "99999999.99").valid?
+  end
 end

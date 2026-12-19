@@ -69,6 +69,16 @@ class QuickEntriesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_url
   end
 
+  test "an absurdly large amount is rejected, so the dashboard keeps working" do
+    assert_no_difference("Entry.count") do
+      post quick_entry_url, params: quick_params(amount: "1e400"), headers: STREAM
+    end
+    assert_response :unprocessable_content
+
+    get root_url
+    assert_response :success
+  end
+
   private
     def quick_params(amount: 12, date: Date.current, category_id: categories(:food).id, month: Date.current.strftime("%Y-%m"))
       { month: month, entry: { amount: amount, date: date, description: "Coffee beans", category_id: category_id } }

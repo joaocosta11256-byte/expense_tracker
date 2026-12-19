@@ -35,4 +35,16 @@ class EntryTest < ActiveSupport::TestCase
     assert_equal Entry.count, Entry.in_month("").count
     assert_equal Entry.count, Entry.in_month("not-a-month").count
   end
+
+  test "amount must be positive and fit a sensible maximum" do
+    entry = entries(:groceries)
+
+    [ "0", "-1", "100000000", "1e400" ].each do |amount|
+      entry.amount = amount
+      assert_not entry.valid?, "#{amount} should be rejected"
+    end
+
+    entry.amount = "99999999.99"
+    assert entry.valid?
+  end
 end

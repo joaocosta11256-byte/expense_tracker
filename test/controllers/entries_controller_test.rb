@@ -213,6 +213,17 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "an absurdly large amount is rejected when creating and when editing inline" do
+    assert_no_difference("Entry.count") do
+      post entries_url, params: { entry: { amount: "1e400", date: Date.current, description: "Typo", category_id: categories(:food).id } }
+    end
+    assert_response :unprocessable_content
+
+    patch entry_url(@entry), params: { entry: { amount: "1e400" } }, headers: frame_header(@entry)
+    assert_response :unprocessable_content
+    assert_select "#error_explanation"
+  end
+
   private
     def frame_header(entry)
       { "Turbo-Frame" => dom_id(entry) }
