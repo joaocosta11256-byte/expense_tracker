@@ -1,0 +1,56 @@
+<%= form_with(model: import, class: "contents") do |form| %>
+  <% if import.errors.any? %>
+    <div id="error_explanation" class="bg-red-50 text-red-700 px-3 py-2 font-medium rounded-md mt-3">
+      <h2><%= pluralize(import.errors.count, "problem") %> with these columns:</h2>
+      <ul class="list-disc ml-6">
+        <% import.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="bg-sand-50/80 rounded-2xl border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] p-6 mt-6">
+    <div class="my-3">
+      <%= form.label :header_row, "Header row", class: "font-medium" %>
+      <%= form.select :header_row, import_header_row_options(import), { selected: import.header_row }, class: import_field_class(import, :header_row) %>
+      <p class="mt-1 text-sm text-bark-600">The line with the column names. Changing it starts the columns over.</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-x-6">
+      <div class="my-3">
+        <%= form.label :date_column, "Date", class: "font-medium" %>
+        <%= form.select :date_column, import_column_options(import), { include_blank: "Choose a column" }, class: import_field_class(import, :date_column) %>
+      </div>
+      <div class="my-3">
+        <%= form.label :description_column, "Description", class: "font-medium" %>
+        <%= form.select :description_column, import_column_options(import), { include_blank: "Choose a column" }, class: import_field_class(import, :description_column) %>
+      </div>
+      <div class="my-3">
+        <%= form.label :amount_column, "Amount (one column, negative for expenses)", class: "font-medium" %>
+        <%= form.select :amount_column, import_column_options(import), { include_blank: "Not used" }, class: import_field_class(import, :amount_column) %>
+      </div>
+      <div class="my-3 text-bark-600 self-end pb-2">or two columns:</div>
+      <div class="my-3">
+        <%= form.label :debit_column, "Debit (money out)", class: "font-medium" %>
+        <%= form.select :debit_column, import_column_options(import), { include_blank: "Not used" }, class: import_field_class(import, :debit_column) %>
+      </div>
+      <div class="my-3">
+        <%= form.label :credit_column, "Credit (money in)", class: "font-medium" %>
+        <%= form.select :credit_column, import_column_options(import), { include_blank: "Not used" }, class: import_field_class(import, :credit_column) %>
+      </div>
+    </div>
+
+    <div class="my-3">
+      <%= form.label :number_format, "Number format", class: "font-medium" %>
+      <%= form.select :number_format, [ [ "1.234,56 (comma for decimals)", "eu" ], [ "1,234.56 (dot for decimals)", "us" ] ],
+            { include_blank: "Choose the format", selected: import_number_format(import) }, class: import_field_class(import, :number_format) %>
+      <% samples = import_amount_samples(import) %>
+      <% if import_number_format(import).nil? && samples.any? %>
+        <p class="mt-1 text-sm text-bark-600">I can't tell from the file which one it is. Values in it: <%= samples.map { |sample| sample.truncate(20) }.join(" · ") %></p>
+      <% end %>
+    </div>
+
+    <%= form.submit "Show preview", class: "w-full sm:w-auto rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+  </div>
+<% end %>

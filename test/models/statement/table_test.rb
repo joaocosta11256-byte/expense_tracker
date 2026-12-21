@@ -76,3 +76,27 @@ class Statement::TableInputTest < ActiveSupport::TestCase
     end
   end
 end
+
+class Statement::TableRecordsTest < ActiveSupport::TestCase
+  RECORDS = [ %w[Period 01/03 31/03], %w[Date Text Amount], %w[01/03 Shop 5,00], %w[02/03 Bar 6,00] ].freeze
+
+  test "parse keeps every record, preamble included" do
+    table = Statement::Table.parse("Period;01/03;31/03\nDate;Text;Amount\n01/03;Shop;5,00\n02/03;Bar;6,00\n")
+    assert_equal RECORDS, table.records
+  end
+
+  test "from_records picks the header row again without the text" do
+    table = Statement::Table.from_records(RECORDS, header_row: 1, delimiter: ";")
+    assert_equal %w[Date Text Amount], table.headers
+    assert_equal 2, table.rows.size
+    assert_equal ";", table.delimiter
+    assert_equal RECORDS, table.records
+  end
+
+  test "from_records applies the same checks as parse" do
+    assert_raises(Statement::Error) { Statement::Table.from_records([ %w[a b c], %w[1 2] ], header_row: 0, delimiter: ";") }
+    assert_raises(Statement::Error) { Statement::Table.from_records([], delimiter: ";") }
+    assert_raises(Statement::Error) { Statement::Table.from_records(RECORDS, header_row: 9, delimiter: ";") }
+    assert_raises(Statement::Error) { Statement::Table.from_records([ %w[only] ], header_row: 0, delimiter: ";") }
+  end
+end

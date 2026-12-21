@@ -25,6 +25,10 @@ module DeleteConfirmationHelper
       [ "Delete this rule?", %(Delete the rule for "#{rule.pattern}" (#{rule.category.name})? Rows already imported keep their category.) ]
     end
 
+    def import_confirmation(import)
+      [ "Discard this import?", "Discard the statement uploaded on #{import.created_at.to_date} (#{pluralize(import.row_count, 'row')})? Nothing has been added to your entries." ]
+    end
+
     def recurring_entry_confirmation(recurring_entry)
       [ "Delete this recurring entry?",
         %(Delete "#{recurring_entry.description}" (#{format_currency(recurring_entry.amount)}, #{recurring_entry.frequency})? Entries already posted are kept; no more will be posted.) ]

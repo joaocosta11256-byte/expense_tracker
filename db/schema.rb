@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_170000) do
   create_table "categories", force: :cascade do |t|
     t.decimal "budget_limit", precision: 10, scale: 2
     t.datetime "created_at", null: false
@@ -45,6 +45,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_150000) do
     t.date "recurring_on"
     t.index ["category_id"], name: "index_entries_on_category_id"
     t.index ["recurring_entry_id", "recurring_on"], name: "index_entries_on_recurring_entry_id_and_recurring_on", unique: true
+  end
+
+  create_table "import_rows", force: :cascade do |t|
+    t.integer "import_id", null: false
+    t.integer "position", null: false
+    t.text "cells", null: false
+    t.index ["import_id", "position"], name: "index_import_rows_on_import_id_and_position", unique: true
+  end
+
+  create_table "imports", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "delimiter"
+    t.integer "header_row", default: 0, null: false
+    t.integer "row_count", default: 0, null: false
+    t.text "headers"
+    t.string "signature"
+    t.string "number_format"
+    t.integer "date_column"
+    t.integer "description_column"
+    t.integer "amount_column"
+    t.integer "debit_column"
+    t.integer "credit_column"
+    t.datetime "mapped_at"
+    t.datetime "purged_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "signature", "mapped_at"], name: "index_imports_on_user_id_and_signature_and_mapped_at"
+    t.index ["user_id"], name: "index_imports_on_user_id"
   end
 
   create_table "recovery_codes", force: :cascade do |t|
@@ -117,6 +145,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_150000) do
   add_foreign_key "categorization_rules", "users"
   add_foreign_key "entries", "categories"
   add_foreign_key "entries", "recurring_entries", on_delete: :nullify
+  add_foreign_key "import_rows", "imports", on_delete: :cascade
+  add_foreign_key "imports", "users"
   add_foreign_key "recovery_codes", "users"
   add_foreign_key "recurring_entries", "categories"
   add_foreign_key "savings_contributions", "savings_goals"

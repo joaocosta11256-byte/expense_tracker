@@ -9,6 +9,7 @@ class User < ApplicationRecord
   has_many :recurring_entries, through: :categories
   has_many :savings_goals, dependent: :destroy
   has_many :categorization_rules, dependent: :destroy
+  has_many :imports, dependent: :destroy
 
   SIGN_IN_LINK_EXPIRY = 15.minutes
 

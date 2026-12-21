@@ -6,7 +6,7 @@
     <% end %>
     <% if authenticated? %>
       <div class="flex items-center gap-1 min-w-0 py-1 overflow-x-auto">
-        <% [ [ "Dashboard", root_path ], [ "Entries", entries_path ], [ "Recurring", recurring_entries_path ], [ "Goals", savings_goals_path ], [ "Categories", categories_path ], [ "Rules", categorization_rules_path ], [ "Security", recovery_codes_path ] ].each do |label, path| %>
+        <% [ [ "Dashboard", root_path ], [ "Entries", entries_path ], [ "Recurring", recurring_entries_path ], [ "Goals", savings_goals_path ], [ "Categories", categories_path ], [ "Rules", categorization_rules_path ], [ "Import", imports_path ], [ "Security", recovery_codes_path ] ].each do |label, path| %>
           <%= link_to label, path, class: [
                 "rounded-full px-4 py-2 font-medium transition-all duration-200 hover:bg-pine-700 hover:-translate-y-0.5",
                 current_page?(path) ? "bg-pine-500 shadow-inner" : ""

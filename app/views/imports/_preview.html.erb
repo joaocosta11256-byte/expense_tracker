@@ -1,0 +1,45 @@
+<% counts = preview.counts %>
+<section id="preview" class="mt-6">
+  <h2 class="font-bold text-2xl text-pine-900">Preview</h2>
+  <p id="preview_summary" class="mt-1 text-bark-600">
+    <%= counts[:ready] %> ready · <%= counts[:needs_category] %> need a category · <%= counts[:error] %> with errors.
+    Rows that need a category stay out until you choose one (a later step); rules are in <%= link_to "Rules", categorization_rules_path, class: "underline" %>.
+  </p>
+  <p class="mt-1 text-sm">
+    <% if problems_only %>
+      <%= link_to "Show all rows", import_path(import), class: "underline" %>
+    <% else %>
+      <%= link_to "Only rows with problems", import_path(import, only: "problems"), class: "underline" %>
+    <% end %>
+    · showing <%= shown.size %> of <%= problems_only ? preview.problems.size : preview.rows.size %>
+  </p>
+
+  <div class="overflow-x-auto bg-sand-50/80 rounded-2xl border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] mt-3">
+    <table class="min-w-full text-left">
+      <thead class="text-sm text-bark-600">
+        <tr><th class="px-4 py-2">#</th><th class="px-4 py-2">Date</th><th class="px-4 py-2">Description</th><th class="px-4 py-2 text-right">Amount</th><th class="px-4 py-2">Type</th><th class="px-4 py-2">Category</th><th class="px-4 py-2">Status</th></tr>
+      </thead>
+      <tbody class="divide-y divide-sand-200">
+        <% shown.each do |row| %>
+          <tr>
+            <td class="px-4 py-2"><%= row.number %></td>
+            <td class="px-4 py-2"><%= row.date %></td>
+            <td class="px-4 py-2"><%= truncate(row.description, length: 60) %></td>
+            <td class="px-4 py-2 text-right"><%= row.amount && number_with_precision(row.amount, precision: 2) %></td>
+            <td class="px-4 py-2"><%= row.kind %></td>
+            <td class="px-4 py-2"><%= row.category&.name %></td>
+            <td class="px-4 py-2">
+              <% if row.status == :ready %>
+                <span class="text-pine-700 font-medium">Ready</span>
+              <% elsif row.status == :needs_category %>
+                <span class="text-amber-700 font-medium">Needs a category</span>
+              <% else %>
+                <span class="text-red-700 font-medium"><%= row.error %></span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

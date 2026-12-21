@@ -9,7 +9,7 @@ module Statement
       data = bytes.b
       raise Error, "The statement contains NUL bytes." if data.include?("\0")
 
-      data = data.delete_prefix(BOM) while data.start_with?(BOM)
+      data = data.sub(/\A(?:\xEF\xBB\xBF)+/n, "")
       utf8 = data.dup.force_encoding(Encoding::UTF_8)
       return utf8 if utf8.valid_encoding?
 

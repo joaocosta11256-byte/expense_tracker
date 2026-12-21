@@ -3,13 +3,20 @@ module Statement
   class Table
     DELIMITERS = [ ";", ",", "\t" ].freeze
 
-    attr_reader :delimiter, :header_row, :headers, :rows
+    attr_reader :delimiter, :header_row, :headers, :rows, :records
 
     # Takes what Decoder returns. header_row is an index among the non-empty lines; by default it is the first line with the usual column count.
     def self.parse(text, header_row: nil)
       raise Error, "The statement is not text." unless Statement.text?(text) && !text.include?("\0")
 
       delimiter, records = detect(text)
+      from_records(records, header_row: header_row, delimiter: delimiter)
+    end
+
+    # The same choice and checks over records already split into cells (every non-empty line, preamble included).
+    def self.from_records(records, delimiter:, header_row: nil)
+      raise Error, "The statement has no columns." if records.empty?
+
       header_row = choose_header_row(records, header_row)
       width = records[header_row].size
       raise Error, "The header row has no columns." if width < 2
@@ -17,11 +24,11 @@ module Statement
       rows = records.drop(header_row + 1)
       raise Error, "A row has the wrong number of columns." unless rows.all? { |row| row.size == width }
 
-      new(delimiter, header_row, records[header_row], rows)
+      new(delimiter, header_row, records[header_row], rows, records)
     end
 
-    def initialize(delimiter, header_row, headers, rows)
-      @delimiter, @header_row, @headers, @rows = delimiter, header_row, headers, rows
+    def initialize(delimiter, header_row, headers, rows, records)
+      @delimiter, @header_row, @headers, @rows, @records = delimiter, header_row, headers, rows, records
     end
 
     def self.detect(text)

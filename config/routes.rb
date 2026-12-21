@@ -19,6 +19,7 @@ Rails.application.routes.draw do
   resources :categorization_rules, except: :show do
     resource :position, only: :update, controller: "categorization_rule_positions"
   end
+  resources :imports, only: %i[ index new create show update destroy ]
   resources :categories
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

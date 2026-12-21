@@ -2,6 +2,7 @@ ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
 require_relative "test_helpers/session_test_helper"
+require_relative "test_helpers/statement_upload_helper"
 
 # The fixture users' password (test-only value, allowlisted for secret scanners in .gitleaks.toml)
 FIXTURE_PASSWORD = "fixture-passphrase-42".freeze
