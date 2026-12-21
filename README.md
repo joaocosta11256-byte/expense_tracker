@@ -109,7 +109,7 @@ Upload a CSV file under Import, say which columns hold the date, description and
 
 - **Limits:** 1 MB, 2000 lines, 30 columns, 3 imports waiting and 10 uploads per 10 minutes per user. Descriptions of at most 255 characters. An unconfirmed statement can't be opened after 24 hours, and an hourly job deletes it.
 - **Formats:** `;`, `,` or tab as delimiter; UTF-8 or Windows-1252; dates as `yyyy-mm-dd` or day first (`dd/mm/yyyy`, `dd-mm-yyyy`, `dd.mm.yyyy`); `1.234,56` or `1,234.56`; one signed amount column or a debit and a credit column. These are common conventions chosen for this project, not checked against any bank's documentation.
-- **Left out by default:** rows already imported, and rows that look like something a recurring entry already posted (same amount and type, within 3 days). Either can be included by hand. Identical rows are counted, so two real purchases stay two.
+- **Left out by default:** rows already imported, and rows that look like something a recurring entry already posted (same amount and type, within 3 days). Either can be included by hand. Identical rows are counted, so two real purchases stay two. Entries you typed in by hand are not matched, so check the preview for purchases you have already recorded.
 
 ## Project Structure
 
