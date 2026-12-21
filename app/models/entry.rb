@@ -17,12 +17,21 @@ class Entry < ApplicationRecord
 
   CSV_HEADERS = %w[date description category kind amount].freeze
 
+  FORMULA_TRIGGERS = [ "=", "+", "-", "@", "\t", "\r" ].freeze
+
   def self.to_csv(entries)
     CSV.generate(headers: true) do |csv|
       csv << CSV_HEADERS
       entries.includes(:category).each do |entry|
-        csv << [ entry.date.iso8601, entry.description, entry.category.name, entry.category.kind, entry.amount.to_s("F") ]
+        csv << [ entry.date.iso8601, csv_safe(entry.description), csv_safe(entry.category.name), entry.category.kind, entry.amount.to_s("F") ]
       end
     end
   end
+
+  # A spreadsheet runs a cell starting with one of these as a formula; the quote makes it text.
+  def self.csv_safe(text)
+    text = text.to_s
+    text.start_with?(*FORMULA_TRIGGERS) ? "'#{text}" : text
+  end
+  private_class_method :csv_safe
 end

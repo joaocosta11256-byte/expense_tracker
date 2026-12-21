@@ -24,6 +24,51 @@ class EntryTest < ActiveSupport::TestCase
     assert_equal 3, lines.size
   end
 
+  FORMULA_STARTS = [ "=1+1", "+1", "-1", "@SUM(A1)", "\t=1", "\r=1" ].freeze
+
+  def csv_rows(relation)
+    CSV.parse(Entry.to_csv(relation), headers: true)
+  end
+
+  test "to_csv neutralises formulas in the description" do
+    entry = entries(:groceries)
+    FORMULA_STARTS.each do |text|
+      entry.update_columns(description: text)
+      cell = csv_rows(Entry.where(id: entry.id)).first["description"]
+      assert_equal "'#{text}", cell
+    end
+  end
+
+  test "to_csv neutralises formulas in the category name" do
+    entry = entries(:groceries)
+    FORMULA_STARTS.each do |text|
+      entry.category.update_columns(name: text)
+      cell = csv_rows(Entry.where(id: entry.id)).first["category"]
+      assert_equal "'#{text}", cell
+    end
+  end
+
+  test "to_csv neutralises a formula that needs CSV quoting" do
+    entry = entries(:groceries)
+    text = '=HYPERLINK("http://x","y")'
+    entry.update_columns(description: text)
+    assert_equal "'#{text}", csv_rows(Entry.where(id: entry.id)).first["description"]
+  end
+
+  test "to_csv leaves text that only contains a trigger character later" do
+    entry = entries(:groceries)
+    [ "a=b", "x-y", "mail@home", " =1", "'=1", "1+1" ].each do |text|
+      entry.update_columns(description: text)
+      assert_equal text, csv_rows(Entry.where(id: entry.id)).first["description"]
+    end
+  end
+
+  test "to_csv does not change the date, kind and amount columns" do
+    entry = entries(:groceries)
+    row = csv_rows(Entry.where(id: entry.id)).first
+    assert_equal [ entry.date.iso8601, "expense", "25.5" ], row.values_at("date", "kind", "amount")
+  end
+
   test "in_month filters entries to the given month" do
     month = Date.current.strftime("%Y-%m")
     assert_includes Entry.in_month(month), entries(:groceries)

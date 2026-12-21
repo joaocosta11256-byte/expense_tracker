@@ -60,6 +60,13 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
     assert_match "Paycheck", response.body
   end
 
+  test "csv export neutralises a formula in the description" do
+    entries(:groceries).update_columns(description: "=cmd|' /C calc'!A0")
+    get entries_url(format: :csv)
+    row = CSV.parse(response.body, headers: true).find { |r| r["description"].include?("cmd") }
+    assert_equal "'=cmd|' /C calc'!A0", row["description"]
+  end
+
   test "index filters entries by month param" do
     get entries_url(month: 1.month.ago.strftime("%Y-%m"))
     assert_response :success
