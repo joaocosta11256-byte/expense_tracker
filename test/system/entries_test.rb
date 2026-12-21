@@ -68,9 +68,8 @@ class EntriesTest < ApplicationSystemTestCase
     click_on "Entries"
     mark_page
 
-    accept_confirm do
-      within("turbo-frame#entry_#{entries(:groceries).id}") { click_on "Destroy" }
-    end
+    within("turbo-frame#entry_#{entries(:groceries).id}") { click_on "Destroy" }
+    within("dialog[open]") { click_on "Delete" }
 
     assert_no_selector "turbo-frame#entry_#{entries(:groceries).id}"
     assert_current_path entries_path

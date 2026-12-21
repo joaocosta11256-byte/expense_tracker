@@ -44,7 +44,7 @@
           <li id="<%= dom_id contribution %>" class="flex items-center justify-between gap-4 py-3">
             <span class="text-sm text-bark-600"><%= contribution.date %></span>
             <span class="ml-auto font-semibold <%= contribution.amount.negative? ? "text-red-700" : "text-pine-900" %>"><%= format_currency(contribution.amount) %></span>
-            <%= button_to "Delete", savings_goal_contribution_path(@savings_goal, contribution), method: :delete, aria: { label: "Delete #{format_currency(contribution.amount)} from #{contribution.date}" }, class: "text-sm text-bark-600 underline hover:no-underline cursor-pointer", data: { turbo_confirm: "Are you sure?" } %>
+            <%= button_to "Delete", savings_goal_contribution_path(@savings_goal, contribution), method: :delete, aria: { label: "Delete #{format_currency(contribution.amount)} from #{contribution.date}" }, class: "text-sm text-bark-600 underline hover:no-underline cursor-pointer", data: delete_confirmation_for(contribution) %>
           </li>
         <% end %>
       </ul>
@@ -54,6 +54,6 @@
   <div class="flex flex-wrap gap-2 mt-6">
     <%= link_to "Edit this goal", edit_savings_goal_path(@savings_goal), class: "rounded-full px-3.5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 inline-block font-medium" %>
     <%= link_to "Back to goals", savings_goals_path, class: "rounded-full px-3.5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 inline-block font-medium" %>
-    <%= button_to "Delete this goal", @savings_goal, method: :delete, class: "rounded-full px-3.5 py-2.5 text-white bg-red-800 hover:bg-red-700 font-medium cursor-pointer", data: { turbo_confirm: "Delete this goal and its history?" } %>
+    <%= button_to "Delete this goal", @savings_goal, method: :delete, class: "rounded-full px-3.5 py-2.5 text-white bg-red-800 hover:bg-red-700 font-medium cursor-pointer", data: delete_confirmation_for(@savings_goal) %>
   </div>
 </div>
