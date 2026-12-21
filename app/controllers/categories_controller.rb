@@ -6,6 +6,7 @@ class CategoriesController < ApplicationController
     @categories = Current.user.categories
     @entry_counts = Entry.where(category: @categories).group(:category_id).count
     @recurring_counts = RecurringEntry.where(category: @categories).group(:category_id).count
+    @rule_counts = CategorizationRule.where(category: @categories).group(:category_id).count
   end
 
   # GET /categories/1 or /categories/1.json

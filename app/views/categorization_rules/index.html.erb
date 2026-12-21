@@ -1,0 +1,23 @@
+<% content_for :title, "Rules" %>
+
+<div class="w-full">
+  <% if notice.present? %>
+    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
+  <% end %>
+
+  <div class="flex justify-between items-center">
+    <h1 class="font-bold text-4xl text-pine-900 tracking-tight">Rules</h1>
+    <%= link_to "New rule", new_categorization_rule_path, class: "rounded-full px-3.5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white block font-medium" %>
+  </div>
+  <p class="mt-2 text-bark-600">When a statement is imported, the first rule whose text appears in a description (ignoring case and accents) gives that row its category.</p>
+
+  <div id="categorization_rules" class="min-w-full divide-y divide-sand-200 bg-sand-50/80 backdrop-blur rounded-2xl border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] px-6 mt-6">
+    <% if @rules.any? %>
+      <% @rules.each_with_index do |rule, index| %>
+        <%= render "categorization_rule", rule: rule, first: index.zero?, last: index == @rules.size - 1 %>
+      <% end %>
+    <% else %>
+      <p class="text-center my-10">No rules yet. Add one, such as "supermarket" for Groceries, and imported rows will be categorised for you.</p>
+    <% end %>
+  </div>
+</div>

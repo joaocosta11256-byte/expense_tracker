@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_150000) do
   create_table "categories", force: :cascade do |t|
     t.decimal "budget_limit", precision: 10, scale: 2
     t.datetime "created_at", null: false
@@ -19,6 +19,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_160000) do
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.index ["user_id"], name: "index_categories_on_user_id"
+  end
+
+  create_table "categorization_rules", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "category_id", null: false
+    t.string "pattern", null: false
+    t.string "normalized_pattern", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_categorization_rules_on_category_id"
+    t.index ["user_id", "normalized_pattern"], name: "index_categorization_rules_on_user_id_and_normalized_pattern", unique: true
+    t.index ["user_id", "position"], name: "index_categorization_rules_on_user_id_and_position"
   end
 
   create_table "entries", force: :cascade do |t|
@@ -100,6 +113,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_160000) do
   end
 
   add_foreign_key "categories", "users"
+  add_foreign_key "categorization_rules", "categories"
+  add_foreign_key "categorization_rules", "users"
   add_foreign_key "entries", "categories"
   add_foreign_key "entries", "recurring_entries", on_delete: :nullify
   add_foreign_key "recovery_codes", "users"

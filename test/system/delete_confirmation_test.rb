@@ -55,7 +55,7 @@ class DeleteConfirmationTest < ApplicationSystemTestCase
 
     within "dialog[open]" do
       assert_text "Delete this category?"
-      assert_text %(Delete "Food"? This also deletes its 1 entry and 1 recurring entry. This can't be undone.)
+      assert_text %(Delete "Food"? This also deletes its 1 entry, 1 recurring entry, and 1 rule. This can't be undone.)
       click_on "Cancel"
     end
   end

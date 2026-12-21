@@ -16,6 +16,9 @@ Rails.application.routes.draw do
   resources :savings_goals do
     resources :contributions, only: %i[ create destroy ], controller: "savings_contributions"
   end
+  resources :categorization_rules, except: :show do
+    resource :position, only: :update, controller: "categorization_rule_positions"
+  end
   resources :categories
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

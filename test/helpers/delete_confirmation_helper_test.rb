@@ -11,23 +11,36 @@ class DeleteConfirmationHelperTest < ActionView::TestCase
     assert_equal %(Delete "Groceries" (25.50 €) from #{entry.date}? This can't be undone.), data[:turbo_confirm]
   end
 
-  test "category counts its entries and recurring entries" do
-    data = delete_confirmation_for(categories(:food), entries: 3, recurring_entries: 1)
+  test "category counts its entries, recurring entries and rules" do
+    data = delete_confirmation_for(categories(:food), entries: 3, recurring_entries: 1, rules: 2)
 
     assert_equal "Delete this category?", data[:confirm_title]
-    assert_equal %(Delete "Food"? This also deletes its 3 entries and 1 recurring entry. This can't be undone.), data[:turbo_confirm]
+    assert_equal %(Delete "Food"? This also deletes its 3 entries, 1 recurring entry, and 2 rules. This can't be undone.), data[:turbo_confirm]
   end
 
   test "category with nothing attached says so" do
-    data = delete_confirmation_for(categories(:food), entries: 0, recurring_entries: 0)
+    data = delete_confirmation_for(categories(:food), entries: 0, recurring_entries: 0, rules: 0)
 
-    assert_equal %(Delete "Food"? It has no entries or recurring entries. This can't be undone.), data[:turbo_confirm]
+    assert_equal %(Delete "Food"? It has no entries, recurring entries or rules. This can't be undone.), data[:turbo_confirm]
   end
 
   test "category with a single entry uses the singular" do
-    data = delete_confirmation_for(categories(:food), entries: 1, recurring_entries: 0)
+    data = delete_confirmation_for(categories(:food), entries: 1, recurring_entries: 0, rules: 0)
 
     assert_equal %(Delete "Food"? This also deletes its 1 entry. This can't be undone.), data[:turbo_confirm]
+  end
+
+  test "category counts its rules when none are passed in" do
+    data = delete_confirmation_for(categories(:food))
+
+    assert_equal %(Delete "Food"? This also deletes its 1 entry, 1 recurring entry, and 1 rule. This can't be undone.), data[:turbo_confirm]
+  end
+
+  test "rule names the text and the category" do
+    data = delete_confirmation_for(categorization_rules(:market))
+
+    assert_equal "Delete this rule?", data[:confirm_title]
+    assert_equal %(Delete the rule for "market" (Food)? Rows already imported keep their category.), data[:turbo_confirm]
   end
 
   test "recurring entry says posted entries are kept" do

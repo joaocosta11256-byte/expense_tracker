@@ -1,0 +1,20 @@
+market:
+  user: one
+  category: food
+  pattern: market
+  normalized_pattern: market
+  position: 1
+
+payroll:
+  user: one
+  category: salary
+  pattern: payroll
+  normalized_pattern: payroll
+  position: 2
+
+landlord:
+  user: two
+  category: rent
+  pattern: landlord
+  normalized_pattern: landlord
+  position: 1

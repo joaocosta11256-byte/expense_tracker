@@ -12,12 +12,17 @@ module DeleteConfirmationHelper
     end
 
     # Counts can be passed in, so a list of categories doesn't run two queries per row
-    def category_confirmation(category, entries: category.entries.count, recurring_entries: category.recurring_entries.count)
+    def category_confirmation(category, entries: category.entries.count, recurring_entries: category.recurring_entries.count, rules: category.categorization_rules.count)
       parts = []
       parts << pluralize(entries, "entry", "entries") if entries.positive?
       parts << pluralize(recurring_entries, "recurring entry", "recurring entries") if recurring_entries.positive?
-      effect = parts.any? ? "This also deletes its #{parts.to_sentence}." : "It has no entries or recurring entries."
+      parts << pluralize(rules, "rule") if rules.positive?
+      effect = parts.any? ? "This also deletes its #{parts.to_sentence}." : "It has no entries, recurring entries or rules."
       [ "Delete this category?", %(Delete "#{category.name}"? #{effect} This can't be undone.) ]
+    end
+
+    def categorization_rule_confirmation(rule)
+      [ "Delete this rule?", %(Delete the rule for "#{rule.pattern}" (#{rule.category.name})? Rows already imported keep their category.) ]
     end
 
     def recurring_entry_confirmation(recurring_entry)
