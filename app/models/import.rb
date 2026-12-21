@@ -86,16 +86,44 @@ class Import < ApplicationRecord
 
   def mapped? = mapped_at.present?
 
+  # The same test as the `live` scope, for a record that has just been reloaded
+  def live? = purged_at.nil? && created_at >= LIFETIME.ago
+
+  # Derived afresh on every call from the stored rows and the owner's current rules and categories
+  def preview
+    Preview.new(self, rules: user.categorization_rules.ordered.includes(:category).to_a, categories: user.categories.to_a)
+  end
+
   def records = @records ||= rows.map(&:cells)
+
+  # The rows below the header: the preamble and the header line are never entries
+  def data_rows = rows.where(position: (header_row + 1)..)
 
   def table = @table ||= Statement::Table.from_records(records, delimiter: delimiter, header_row: header_row)
 
+  # Changes whenever the columns are read differently, so a form opened before that can be told apart
+  def mapping_version = [ header_row, *MAPPING_FIELDS.map { |field| self[field] } ].join("-")
+
+  # The lock every write to an import or its rows takes, so none of them can interleave with a confirmation
+  def with_live_lock
+    with_lock do
+      raise ActiveRecord::RecordNotFound unless live?
+
+      yield
+    end
+  end
+
+  # Choices made on rows belong to the mapping they were made under, so another mapping clears them
   def update_mapping(attributes)
-    assign_attributes(attributes)
-    self.mapped_at = Time.current
-    saved = save(context: :mapping)
-    self.mapped_at = mapped_at_was unless saved
-    saved
+    with_live_lock do
+      assign_attributes(attributes)
+      remapped = MAPPING_FIELDS.any? { |field| attribute_changed?(field) }
+      self.mapped_at = Time.current
+      saved = save(context: :mapping)
+      self.mapped_at = mapped_at_was unless saved
+      clear_row_choices if saved && remapped
+      saved
+    end
   end
 
   # The stored rows are re-read with another header row; the mapping starts over from the guess.
@@ -103,9 +131,12 @@ class Import < ApplicationRecord
     new_table = Statement::Table.from_records(records, delimiter: delimiter, header_row: row) if row.is_a?(Integer)
     return errors.add(:header_row, "is not a valid header row for this file") && false unless new_table
 
-    use_header(new_table)
-    self.mapped_at = nil
-    save!
+    with_live_lock do
+      use_header(new_table)
+      self.mapped_at = nil
+      save!
+      clear_row_choices
+    end
     @table = new_table
     true
   rescue Statement::Error
@@ -132,6 +163,10 @@ class Import < ApplicationRecord
   end
 
   private
+    def clear_row_choices
+      rows.update_all(category_id: nil, skipped: false, correction: nil)
+    end
+
     # The last confirmed mapping for the same headers, else a guess from the header words.
     def suggest_mapping
       previous = user.imports.where(signature: signature).where.not(mapped_at: nil).where.not(id: id).order(mapped_at: :desc, id: :desc).first

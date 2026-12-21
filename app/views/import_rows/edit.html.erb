@@ -1,0 +1,42 @@
+<% content_for :title, "Correct a row" %>
+
+<div class="md:w-2/3 w-full">
+  <h1 class="font-bold text-4xl text-pine-900 tracking-tight">Correct row <%= @row.position - @import.header_row %></h1>
+  <p class="mt-2 text-bark-600">Expenses are negative, income positive. A blank field goes back to what the file says.</p>
+
+  <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 text-sm text-bark-600">
+    <% @import.headers.zip(@row.cells).each do |header, cell| %>
+      <dt class="font-medium"><%= header.truncate(40) %></dt>
+      <dd class="break-all"><%= cell.to_s.truncate(300) %></dd>
+    <% end %>
+  </dl>
+
+  <%= form_with model: @row, scope: :correction, url: import_row_path(@import, @row, preview_position), method: :patch, class: "contents" do |form| %>
+    <%= hidden_field_tag :mapping, @import.mapping_version %>
+    <% if @row.errors.any? %>
+      <div id="error_explanation" class="bg-red-50 text-red-700 px-3 py-2 font-medium rounded-md mt-3">
+        <ul class="list-disc ml-6">
+          <% @row.errors.each do |error| %>
+            <li><%= error.full_message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="my-5">
+      <%= form.label :date, class: "font-medium" %>
+      <%= form.date_field :date, class: entry_field_class(@row, :date) %>
+    </div>
+    <div class="my-5">
+      <%= form.label :amount, class: "font-medium" %>
+      <%= form.text_field :amount, inputmode: "decimal", class: entry_field_class(@row, :amount) %>
+    </div>
+    <div class="my-5">
+      <%= form.label :description, class: "font-medium" %>
+      <%= form.text_field :description, class: entry_field_class(@row, :description) %>
+    </div>
+
+    <%= form.submit "Save correction", class: "w-full sm:w-auto rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+    <%= link_to "Back to the preview", import_path(@import, preview_position), class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-full px-5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 inline-block font-medium" %>
+  <% end %>
+</div>

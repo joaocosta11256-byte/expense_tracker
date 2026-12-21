@@ -87,7 +87,10 @@ class ImportTest < ActiveSupport::TestCase
     upload("a,b\n" + "x" * 900_000 + ",y\n")
     import = upload("Date,Description,Amount\n2026-03-02,A,\"" + "\u00A0" * 300_000 + "x\"\n")
     assert import.update_mapping(number_format: "us", date_column: 0, description_column: 1, amount_column: 2)
-    assert_equal :error, Import::Preview.new(import, rules: []).rows.first.status
+    assert_equal :error, Import::Preview.new(import, rules: [], categories: []).rows.first.status
+    spaced = upload("Date,Description,Amount\n2026-03-02,a" + " " * 900_000 + "b,-1.00\n")
+    assert spaced.update_mapping(number_format: "us", date_column: 0, description_column: 1, amount_column: 2)
+    assert_equal :error, Import::Preview.new(spaced, rules: [], categories: []).rows.first.status
     assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 10
   end
 
@@ -242,5 +245,22 @@ class ImportTest < ActiveSupport::TestCase
 
   test "nothing is written to entries" do
     assert_no_difference("Entry.count") { mapped_import }
+  end
+  test "changing the mapping or the header row clears the choices made on rows, saving it again does not" do
+    import = mapped_import
+    choose = -> { Import.find(import.id).rows[1].update!(category: categories(:food), skipped: true, correction: { "amount" => "-9.00" }) }
+    state = -> { Import.find(import.id).rows[1].then { [ _1.category_id, _1.skipped, _1.correction ] } }
+    chosen = [ categories(:food).id, true, { "amount" => "-9.00" } ]
+
+    choose.()
+    assert Import.find(import.id).update_mapping(number_format: "us", date_column: "0", description_column: "1", amount_column: "2")
+    assert_equal chosen, state.()
+
+    assert Import.find(import.id).update_mapping(number_format: "eu", date_column: 0, description_column: 1, amount_column: 2)
+    assert_equal [ nil, false, nil ], state.()
+
+    choose.()
+    assert Import.find(import.id).change_header_row(1)
+    assert_equal [ nil, false, nil ], state.()
   end
 end

@@ -75,6 +75,40 @@ class ImportsTest < ApplicationSystemTestCase
     assert_equal 0, users(:one).imports.count
   end
 
+  test "choose, skip, correct and apply a category to the rest, then add the entries" do
+    food = categories(:food)
+    with_csv("Date,Description,Amount\n2026-03-02,Coffee,-3.50\n2026-03-03,Bus,-2.00\n2026-03-04,Broken,abc\n2026-03-05,Twice,-9.00\n") do |path|
+      click_on "Upload a statement"
+      attach_file "CSV file", path
+      click_on "Upload"
+      select "1,234.56 (dot for decimals)", from: "Number format"
+      click_on "Show preview"
+      assert_selector "#preview_summary", text: "0 ready · 3 need a category · 1 with errors"
+
+      find("select[aria-label='Category for row 1']").select("Food")
+      assert_selector "#preview_summary", text: "1 ready"
+
+      within("#preview tbody tr:nth-child(4)") { click_on "Skip" }
+      assert_selector "#preview_summary", text: "1 skipped"
+
+      within("#preview tbody tr:nth-child(3)") { click_on "Edit" }
+      fill_in "Amount", with: "-4,20"
+      click_on "Save correction"
+      assert_selector "#preview_summary", text: "2 need a category"
+
+      select food.name, from: "Category for the rows without one"
+      click_on "Apply to all uncategorised"
+      assert_text "Category applied to 2 rows."
+      assert_selector "#preview_summary", text: "3 ready"
+
+      click_on "Add 3 entries"
+      assert_text "3 entries added."
+    end
+
+    assert_equal [ BigDecimal("2"), BigDecimal("3.5"), BigDecimal("4.2") ], food.entries.where(description: %w[Coffee Bus Broken]).map(&:amount).sort
+    assert_not Entry.exists?(description: "Twice")
+  end
+
   private
     def with_csv(content)
       Tempfile.create([ "statement", ".csv" ]) do |file|

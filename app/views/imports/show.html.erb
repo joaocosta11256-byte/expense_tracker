@@ -1,4 +1,5 @@
 <% content_for :title, "Import" %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
 <div class="w-full">
   <%= render "shared/flash" %>
@@ -7,12 +8,12 @@
     <h1 class="font-bold text-4xl text-pine-900 tracking-tight">Check the columns</h1>
     <%= link_to "All imports", imports_path, class: "rounded-full px-3.5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 block font-medium" %>
   </div>
-  <p class="mt-2 text-bark-600">Uploaded <%= l @import.created_at, format: :short %> · <%= pluralize(@import.row_count, "row") %> · deleted after 24 hours. Nothing here is added to your entries.</p>
+  <p class="mt-2 text-bark-600">Uploaded <%= l @import.created_at, format: :short %> · <%= pluralize(@import.row_count, "row") %> · deleted after 24 hours. Nothing is added to your entries until you confirm.</p>
 
   <%= render "mapping_form", import: @import %>
 
   <% if @preview %>
-    <%= render "preview", import: @import, preview: @preview, shown: @shown, problems_only: @problems_only %>
+    <%= render "preview", import: @import, preview: @preview, shown: @shown %>
   <% else %>
     <p class="mt-6 text-bark-600">Choose the columns and the number format, then press "Show preview".</p>
   <% end %>

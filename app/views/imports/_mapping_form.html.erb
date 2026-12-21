@@ -14,7 +14,7 @@
     <div class="my-3">
       <%= form.label :header_row, "Header row", class: "font-medium" %>
       <%= form.select :header_row, import_header_row_options(import), { selected: import.header_row }, class: import_field_class(import, :header_row) %>
-      <p class="mt-1 text-sm text-bark-600">The line with the column names. Changing it starts the columns over.</p>
+      <p class="mt-1 text-sm text-bark-600">The line with the column names. Changing it starts the columns over. Changing any of these clears your choices and corrections.</p>
     </div>
 
     <div class="grid sm:grid-cols-2 gap-x-6">

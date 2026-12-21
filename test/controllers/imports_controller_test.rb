@@ -267,4 +267,65 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
     assert_equal({ "file" => "[FILTERED]", "cells" => "[FILTERED]", "headers" => "[FILTERED]" }, filter.filter({ "file" => "x", "cells" => "x", "headers" => "x" }))
   end
+  test "the preview offers categories of the row's kind, skip, edit and a confirm button with the count" do
+    import = create_import
+    patch import_path(import), params: mapping
+    get import_path(import)
+
+    assert_select "#preview tbody tr:nth-child(3) select[name='row[category_id]']" do
+      assert_select "option", text: "Food"
+      assert_select "option", text: "Salary", count: 0
+      assert_select "option", text: "Rent", count: 0
+    end
+    assert_select "#preview tbody tr:nth-child(1) option[selected]", text: "Rule: Food"
+    assert_select "#preview tbody tr button", text: "Skip", count: 3
+    assert_select "#preview tbody tr a", text: "Edit", count: 3
+    assert_select "form[action=?]", import_bulk_category_path(import)
+    assert_select "form[action=?]", import_confirmation_path(import) do
+      assert_select "input[name=digest][value=?]", Import.find(import.id).preview.digest
+      assert_select "button", text: "Add 2 entries"
+    end
+    assert_match "1 row will be left out", response.body
+  end
+
+  test "every row can be reached page by page, and a silly page number is clamped" do
+    rows = (1..150).map { |i| "2026-03-02,Local Market #{i},-1.00\n" }.join
+    import = create_import("Date,Description,Amount\n" + rows)
+    patch import_path(import), params: mapping
+
+    get import_path(import, page: 2)
+    assert_select "#preview tbody tr", count: 50
+    assert_select "#preview tbody tr:first-child td:first-child", text: "101"
+    assert_select "#preview form[action=?]", import_row_path(import, import.rows.find_by!(position: 101), page: 2)
+    assert_select "a", text: "Previous page"
+
+    { "0" => "1", "-3" => "1", "abc" => "1", "99" => "101" }.each do |page, first|
+      get import_path(import, page: page)
+      assert_select "#preview tbody tr:first-child td:first-child", text: first
+    end
+  end
+  test "a chosen category that no longer matches the row's sign stays selected, so it can be cleared" do
+    import = create_import
+    patch import_path(import), params: mapping
+    import.rows.find_by!(position: 3).update!(category: categories(:food), correction: { "amount" => "3.5" })
+    get import_path(import)
+    assert_select "#preview tbody tr:nth-child(3) select" do
+      assert_select "option[selected]", text: "Food (wrong type)"
+      assert_select "option[value='']", text: "Use the rules"
+    end
+  end
+
+  test "discarding cannot delete an import that was confirmed in the meantime" do
+    import = create_import
+    original = Import.instance_method(:lock!)
+    Import.define_method(:lock!) do |*args|
+      Import.where(id: id).update_all(confirmed_at: Time.current, purged_at: Time.current)
+      original.bind_call(self, *args)
+    end
+
+    assert_no_difference("Import.count") { delete import_path(import) }
+    assert_response :not_found
+  ensure
+    Import.remove_method(:lock!)
+  end
 end

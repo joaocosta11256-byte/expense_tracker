@@ -1,0 +1,32 @@
+# Shared by the controllers that review an import before it is confirmed
+module ImportReview
+  extend ActiveSupport::Concern
+
+  included do
+    before_action :set_import
+    helper_method :preview_position
+  end
+
+  private
+    def set_import
+      @import = Current.user.imports.live.find(params.expect(:import_id))
+    end
+
+    # Holds the import's lock. The mapping is checked inside it: another tab may have changed the header row.
+    def with_mapped_import
+      @import.with_live_lock do
+        next redirect_to(@import, alert: "Choose the columns first.", status: :see_other) unless @import.mapped?
+
+        yield
+      end
+    end
+
+    # Where the user was in the preview, so an action on a row doesn't send them back to the first page
+    def preview_position
+      { page: params[:page].to_s[/\A\d{1,4}\z/], only: (params[:only] if params[:only] == "problems") }.compact
+    end
+
+    def back_to_preview(**flash)
+      redirect_to import_path(@import, preview_position), status: :see_other, **flash
+    end
+end

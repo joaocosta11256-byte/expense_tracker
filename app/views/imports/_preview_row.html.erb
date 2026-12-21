@@ -1,0 +1,42 @@
+<tr id="<%= dom_id row.record %>" class="<%= "text-bark-600/70" if row.status == :skipped %>">
+  <td class="px-4 py-2"><%= row.number %></td>
+  <td class="px-4 py-2 whitespace-nowrap"><%= row.date %></td>
+  <td class="px-4 py-2"><%= truncate(row.description, length: 60) %></td>
+  <td class="px-4 py-2 text-right"><%= row.amount && number_with_precision(row.amount, precision: 2) %></td>
+  <td class="px-4 py-2"><%= row.kind %></td>
+  <td class="px-4 py-2">
+    <% if row.kind && row.status != :skipped %>
+      <% blank = row.record.category_id ? "Use the rules" : (row.category ? "Rule: #{row.category.name}" : "Choose a category") %>
+      <% options = @categories.select { _1.kind == row.kind }.map { [ _1.name, _1.id ] } %>
+      <% stale = @categories.find { _1.id == row.record.category_id && _1.kind != row.kind } %>
+      <% options << [ "#{stale.name} (wrong type)", stale.id ] if stale %>
+      <%= form_with url: import_row_path(import, row.record, position), method: :patch, data: { controller: "auto-submit" } do %>
+        <%= select_tag "row[category_id]",
+              options_for_select([ [ blank, "" ] ] + options, row.record.category_id.to_s),
+              id: dom_id(row.record, :category), aria: { label: "Category for row #{row.number}" }, data: { action: "change->auto-submit#submit" },
+              class: "rounded-xl border border-sand-300 bg-white px-2 py-1 shadow-sm" %>
+      <% end %>
+    <% else %>
+      <%= row.category&.name %>
+    <% end %>
+  </td>
+  <td class="px-4 py-2">
+    <% case row.status %>
+    <% when :ready %>
+      <span class="text-pine-700 font-medium">Ready</span>
+    <% when :needs_category %>
+      <span class="text-amber-700 font-medium">Needs a category</span>
+    <% when :skipped %>
+      <span class="font-medium">Skipped</span>
+    <% else %>
+      <span class="text-red-700 font-medium"><%= row.error %></span>
+    <% end %>
+  </td>
+  <td class="px-4 py-2 whitespace-nowrap">
+    <div class="flex items-center gap-3">
+      <%= button_to row.status == :skipped ? "Include" : "Skip", import_row_path(import, row.record, position), method: :patch,
+            params: { row: { skipped: row.status != :skipped } }, class: "underline cursor-pointer" %>
+      <%= link_to "Edit", edit_import_row_path(import, row.record, position), class: "underline" %>
+    </div>
+  </td>
+</tr>

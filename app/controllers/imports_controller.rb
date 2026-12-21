@@ -43,7 +43,7 @@ class ImportsController < ApplicationController
   end
 
   def destroy
-    @import.destroy!
+    @import.with_live_lock { @import.destroy! }
     redirect_to imports_path, notice: "Import discarded.", status: :see_other
   end
 
@@ -56,12 +56,17 @@ class ImportsController < ApplicationController
       params.expect(import: [ :header_row, :number_format, *Import::COLUMN_FIELDS ])
     end
 
-    # Only a saved, valid mapping gets a preview. The rules are loaded once for the whole file.
+    # Only a saved, valid mapping gets a preview
     def load_preview
       return unless @import.mapped? && @import.errors.empty?
 
-      @preview = Import::Preview.new(@import, rules: Current.user.categorization_rules.ordered.includes(:category).to_a)
+      @preview = @import.preview
       @problems_only = params[:only] == "problems"
-      @shown = @problems_only ? @preview.problems.first(PREVIEW_ROWS) : @preview.rows(limit: PREVIEW_ROWS)
+      matching = @problems_only ? @preview.problems : @preview.rows
+      @matching = matching.size
+      @pages = [ matching.size.fdiv(PREVIEW_ROWS).ceil, 1 ].max
+      @page = params[:page].to_s.to_i.clamp(1, @pages)
+      @shown = matching.slice((@page - 1) * PREVIEW_ROWS, PREVIEW_ROWS).to_a
+      @categories = Current.user.categories.order(:name).to_a
     end
 end

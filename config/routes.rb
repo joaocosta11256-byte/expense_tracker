@@ -19,7 +19,11 @@ Rails.application.routes.draw do
   resources :categorization_rules, except: :show do
     resource :position, only: :update, controller: "categorization_rule_positions"
   end
-  resources :imports, only: %i[ index new create show update destroy ]
+  resources :imports, only: %i[ index new create show update destroy ] do
+    resources :rows, only: %i[ edit update ], controller: "import_rows"
+    resource :bulk_category, only: :create, controller: "import_bulk_categories"
+    resource :confirmation, only: :create, controller: "import_confirmations"
+  end
   resources :categories
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
