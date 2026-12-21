@@ -109,6 +109,39 @@ class ImportsTest < ApplicationSystemTestCase
     assert_not Entry.exists?(description: "Twice")
   end
 
+  test "a statement uploaded again is flagged, and one row can still be added by hand" do
+    content = "Date,Description,Amount\n2026-03-02,Coffee,-3.50\n2026-03-03,Bus,-2.00\n"
+    with_csv(content) do |path|
+      2.times do |time|
+        click_on "Import" if time == 1
+        click_on "Upload a statement"
+        attach_file "CSV file", path
+        click_on "Upload"
+        select "1,234.56 (dot for decimals)", from: "Number format" if time == 0
+        click_on "Show preview"
+        next if time == 1
+
+        assert_selector "#preview_summary", text: "2 need a category"
+        select categories(:food).name, from: "Category for the rows without one"
+        click_on "Apply to all uncategorised"
+        click_on "Add 2 entries"
+        assert_text "2 entries added."
+      end
+
+      assert_selector "#preview_summary", text: "2 already imported"
+      within("#preview tbody tr:nth-child(1)") { click_on "Include anyway" }
+      within("#preview tbody tr:nth-child(1)") do
+        assert_button "Leave out"
+        find("select").select("Food")
+      end
+      click_on "Add 1 entry"
+      assert_text "1 entry added."
+    end
+
+    assert_equal 2, Entry.where(description: "Coffee").count
+    assert_equal 1, Entry.where(description: "Bus").count
+  end
+
   private
     def with_csv(content)
       Tempfile.create([ "statement", ".csv" ]) do |file|

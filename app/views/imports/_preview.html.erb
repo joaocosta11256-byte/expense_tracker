@@ -4,7 +4,7 @@
 <section id="preview" class="mt-6">
   <h2 class="font-bold text-2xl text-pine-900">Preview</h2>
   <p id="preview_summary" class="mt-1 text-bark-600">
-    <%= counts[:ready] %> ready · <%= counts[:needs_category] %> need a category · <%= counts[:error] %> with errors · <%= counts[:skipped] %> skipped.
+    <%= counts[:ready] %> ready · <%= counts[:needs_category] %> need a category · <%= counts[:error] %> with errors · <%= counts[:skipped] %> skipped<% if counts[:duplicate].positive? %> · <%= counts[:duplicate] %> already imported<% end %><% if counts[:recurring].positive? %> · <%= counts[:recurring] %> maybe posted by a recurring entry<% end %>.
     Rules are in <%= link_to "Rules", categorization_rules_path, class: "underline" %>.
   </p>
 

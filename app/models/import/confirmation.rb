@@ -25,7 +25,7 @@ class Import::Confirmation
   private
     def write(rows)
       rows.each do |row|
-        Entry.create!(category: row.category, date: row.date, amount: row.amount.abs, description: row.description)
+        Entry.create!(category: row.category, date: row.date, amount: row.amount.abs, description: row.description, import_key: row.import_key, import_occurrence: row.import_occurrence)
       end
       @import.update!(confirmed_at: Time.current, entries_count: rows.size)
       @import.purge!

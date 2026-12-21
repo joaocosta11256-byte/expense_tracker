@@ -28,7 +28,7 @@ class ImportRowsController < ApplicationController
     end
 
     def save_choice
-      choice = params.expect(row: [ :category_id, :skipped ])
+      choice = params.expect(row: [ :category_id, :skipped, :included_flag ])
       if choice.key?(:category_id)
         category = Current.user.categories.find(choice[:category_id]) if choice[:category_id].present?
         kind = @import.preview.row_for(@row).kind
@@ -37,6 +37,7 @@ class ImportRowsController < ApplicationController
         @row.category = category
       end
       @row.skipped = choice[:skipped] == "true" if choice.key?(:skipped)
+      @row.included_flag = choice[:included_flag].presence_in(%w[ duplicate recurring ]) if choice.key?(:included_flag)
       @row.save!
       back_to_preview
     end

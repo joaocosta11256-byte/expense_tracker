@@ -18,7 +18,7 @@ class Import::PreviewTest < ActiveSupport::TestCase
     assert_equal [ 1, Date.new(2026, 3, 2), "Local Market", BigDecimal("-45.30"), "expense", categories(:food), :ready, nil ],
                  [ market.number, market.date, market.description, market.amount, market.kind, market.category, market.status, market.error ]
     assert_equal [ "income", categories(:salary), :ready ], [ payroll.kind, payroll.category, payroll.status ]
-    assert_equal({ ready: 2, needs_category: 0, error: 0, skipped: 0 }, result.counts)
+    assert_equal({ ready: 2, needs_category: 0, error: 0, skipped: 0, duplicate: 0, recurring: 0 }, result.counts)
   end
 
   test "a row without a rule needs a category" do
@@ -39,7 +39,7 @@ class Import::PreviewTest < ActiveSupport::TestCase
     assert_equal [ "Unrecognised date.", "The description is empty.", "Unrecognised amount.", "The amount is zero.", "The amount is too large.", "Unrecognised amount." ],
                  result.rows.map(&:error)
     assert_equal [ :error ] * 6, result.rows.map(&:status)
-    assert_equal({ ready: 0, needs_category: 0, error: 6, skipped: 0 }, result.counts)
+    assert_equal({ ready: 0, needs_category: 0, error: 6, skipped: 0, duplicate: 0, recurring: 0 }, result.counts)
   end
 
   test "errors never carry the cell's text" do

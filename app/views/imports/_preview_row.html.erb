@@ -26,16 +26,28 @@
       <span class="text-pine-700 font-medium">Ready</span>
     <% when :needs_category %>
       <span class="text-amber-700 font-medium">Needs a category</span>
+    <% when :duplicate %>
+      <span class="text-amber-700 font-medium">Already imported</span>
+    <% when :recurring %>
+      <span class="text-amber-700 font-medium">Maybe posted by a recurring entry</span>
     <% when :skipped %>
       <span class="font-medium">Skipped</span>
     <% else %>
       <span class="text-red-700 font-medium"><%= row.error %></span>
+    <% end %>
+    <% if row.flag && row.status != row.flag %>
+      <span class="block text-sm text-amber-700"><%= row.flag == :duplicate ? "Already imported" : "Maybe posted by a recurring entry" %></span>
     <% end %>
   </td>
   <td class="px-4 py-2 whitespace-nowrap">
     <div class="flex items-center gap-3">
       <%= button_to row.status == :skipped ? "Include" : "Skip", import_row_path(import, row.record, position), method: :patch,
             params: { row: { skipped: row.status != :skipped } }, class: "underline cursor-pointer" %>
+      <% if row.flag && row.status != :skipped %>
+        <% included = row.record.included_flag == row.flag.to_s %>
+        <%= button_to included ? "Leave out" : "Include anyway", import_row_path(import, row.record, position), method: :patch,
+              params: { row: { included_flag: included ? "" : row.flag } }, class: "underline cursor-pointer" %>
+      <% end %>
       <%= link_to "Edit", edit_import_row_path(import, row.record, position), class: "underline" %>
     </div>
   </td>

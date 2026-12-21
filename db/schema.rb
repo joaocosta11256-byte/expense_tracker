@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_220000) do
   create_table "categories", force: :cascade do |t|
     t.decimal "budget_limit", precision: 10, scale: 2
     t.datetime "created_at", null: false
@@ -43,7 +43,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_190000) do
     t.datetime "updated_at", null: false
     t.integer "recurring_entry_id"
     t.date "recurring_on"
+    t.string "import_key"
+    t.integer "import_occurrence"
     t.index ["category_id"], name: "index_entries_on_category_id"
+    t.index ["import_key", "import_occurrence"], name: "index_entries_on_import_key_and_import_occurrence", unique: true
     t.index ["recurring_entry_id", "recurring_on"], name: "index_entries_on_recurring_entry_id_and_recurring_on", unique: true
   end
 
@@ -54,6 +57,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_190000) do
     t.integer "category_id"
     t.boolean "skipped", default: false, null: false
     t.text "correction"
+    t.string "included_flag"
     t.index ["category_id"], name: "index_import_rows_on_category_id"
     t.index ["import_id", "position"], name: "index_import_rows_on_import_id_and_position", unique: true
   end

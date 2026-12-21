@@ -126,4 +126,12 @@ class ImportRowsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "The columns changed since you opened that row. Correct it again.", flash[:alert]
     assert_nil row(1).correction
   end
+  test "a row left out by default can be included and left out again" do
+    choose 1, { included_flag: "duplicate" }
+    assert_equal "duplicate", row(1).included_flag
+    choose 1, { included_flag: "" }
+    assert_nil row(1).included_flag
+    choose 1, { included_flag: "anything" }
+    assert_nil row(1).included_flag
+  end
 end

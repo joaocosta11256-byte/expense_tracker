@@ -13,7 +13,7 @@ A personal finance management application built with Rails 8.1, featuring user a
 - [x] **Budget Alerts:** Set and track monthly budget limits per expense category with progress bars (green <80%, amber 80-99%, red ≥100%)
 - [x] **Daily Expenses Chart:** Visual daily spending breakdown using column charts
 - [x] **EUR Formatting:** Proper currency display ("25.50 €")
-- [ ] **Bank Statement Import:** Import CSV bank statements with automatic categorization rules
+- [x] **Bank Statement Import:** Import CSV bank statements with categorization rules, a preview to review every row, and duplicate detection
 - [x] **Recurring Entries:** Monthly or yearly expenses and income (rent, salary, subscriptions) posted automatically by a Solid Queue job, with pause and resume
 - [x] **Savings Goals:** Deposits and withdrawals per goal, with a projected date from the pace of the last three months and the monthly amount a target date needs
 
@@ -46,7 +46,7 @@ The application includes:
 * Entry model with category associations, scoped per user
 * Category budgeting with monthly limits and visual progress indicators
 * Monthly filters, CSV export, per-category budgets, and a visual redesign (beige/green/brown palette), all implemented with TDD
-* Full test suite with 248 tests and 18 system tests (0 failures)
+* Unit, integration and system tests (see Running Tests)
 * Responsive dashboard with spending overview and budget tracking
 
 ## Getting Started
@@ -103,9 +103,17 @@ Run the system tests (needs Chrome or Chromium):
 bin/rails test:system
 ```
 
+## Importing a bank statement
+
+Upload a CSV file under Import, say which columns hold the date, description and amount, review the rows and confirm. Try it with the invented [`docs/sample-statement.csv`](docs/sample-statement.csv).
+
+- **Limits:** 1 MB, 2000 lines, 30 columns, 3 imports waiting and 10 uploads per 10 minutes per user. Descriptions of at most 255 characters. An unconfirmed statement can't be opened after 24 hours, and an hourly job deletes it.
+- **Formats:** `;`, `,` or tab as delimiter; UTF-8 or Windows-1252; dates as `yyyy-mm-dd` or day first (`dd/mm/yyyy`, `dd-mm-yyyy`, `dd.mm.yyyy`); `1.234,56` or `1,234.56`; one signed amount column or a debit and a credit column. These are common conventions chosen for this project, not checked against any bank's documentation.
+- **Left out by default:** rows already imported, and rows that look like something a recurring entry already posted (same amount and type, within 3 days). Either can be included by hand. Identical rows are counted, so two real purchases stay two.
+
 ## Project Structure
 
-- `app/models/` - Active Record models (User, Session, Category, Entry, RecurringEntry, SavingsGoal, SavingsContribution, RecoveryCode), plain Ruby objects (Dashboard, SavingsProjection) and the password policy and two-factor concerns
+- `app/models/` - Active Record models (User, Session, Category, Entry, RecurringEntry, SavingsGoal, SavingsContribution, CategorizationRule, Import, ImportRow, RecoveryCode), plain Ruby objects (Dashboard, SavingsProjection, the `Statement` parsers, the import preview and confirmation) and the password policy and two-factor concerns
 - `app/controllers/` - Controllers for entries, categories and the dashboard, plus sign in, sign up, password reset, emailed sign-in links and two-factor authentication
 - `app/jobs/` - Background jobs; `config/recurring.yml` has their schedule
 - `app/views/` - ERB templates styled with Tailwind
@@ -117,7 +125,7 @@ bin/rails test:system
 
 - [ ] Richer Hotwire interactions and an English-only interface
 - [x] Recurring entries with background jobs
-- [ ] Bank statement (CSV) import with categorization rules
+- [x] Bank statement (CSV) import with categorization rules
 - [ ] Receipt attachments
 - [x] Savings goals
 - [ ] Spending insights

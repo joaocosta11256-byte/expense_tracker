@@ -328,4 +328,34 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
   ensure
     Import.remove_method(:lock!)
   end
+  test "the preview marks already imported and recurring rows and offers to include them" do
+    content = "Date,Description,Amount\n2026-03-02,Local Market,-45.30\n2026-03-10,Sports club,-19.99\n"
+    first = create_import("Date,Description,Amount\n2026-03-02,Local Market,-45.30\n")
+    patch import_path(first), params: mapping
+    post import_confirmation_path(first), params: { digest: Import.find(first.id).preview.digest }
+    recurring_entries(:gym).entries.create!(category: categories(:food), amount: 19.99, description: "Gym", date: Date.new(2026, 3, 10), recurring_on: Date.new(2026, 3, 10))
+
+    import = create_import(content)
+    patch import_path(import), params: mapping
+    get import_path(import)
+
+    assert_select "#preview_summary", text: /1 already imported · 1 maybe posted by a recurring entry/
+    assert_select "#preview tbody tr:nth-child(1)", text: /Already imported/
+    assert_select "#preview tbody tr:nth-child(2)", text: /Maybe posted by a recurring entry/
+    assert_select "#preview tbody tr button", text: "Include anyway", count: 2
+
+    import.rows.second.update!(included_flag: "duplicate")
+    get import_path(import)
+    assert_select "#preview tbody tr:nth-child(1)", text: /Already imported/
+    assert_select "#preview tbody tr:nth-child(1) button", text: "Leave out"
+  end
+  test "an included row that still needs a category keeps saying why it was flagged" do
+    recurring_entries(:gym).entries.create!(category: categories(:food), amount: 19.99, description: "Gym", date: Date.new(2026, 3, 10), recurring_on: Date.new(2026, 3, 10))
+    import = create_import("Date,Description,Amount\n2026-03-10,Sports club,-19.99\n")
+    patch import_path(import), params: mapping
+    import.rows.second.update!(included_flag: "recurring")
+    get import_path(import)
+
+    assert_select "#preview tbody tr:nth-child(1)", text: /Needs a category.*Maybe posted by a recurring entry/m
+  end
 end

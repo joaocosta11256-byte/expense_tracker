@@ -1,7 +1,11 @@
 # What each row of an import would become, worked out from the stored cells, the mapping, the user's choices
 # and rules each time it is shown. Nothing is stored here and nothing is written to entries.
 class Import::Preview
-  Row = Data.define(:record, :number, :date, :description, :amount, :kind, :category, :status, :error)
+  RECURRING_WINDOW = 3
+
+  Row = Data.define(:record, :number, :date, :description, :amount, :kind, :category, :status, :error, :import_key, :import_occurrence, :flag) do
+    def initialize(import_key: nil, import_occurrence: nil, flag: nil, **rest) = super(import_key:, import_occurrence:, flag:, **rest)
+  end
 
   # `rules` are the user's, ordered and loaded by the caller (see CategorizationRule.category_for).
   # `categories` are the user's too: a chosen category id only resolves among them.
@@ -10,7 +14,7 @@ class Import::Preview
   end
 
   def rows(limit: nil)
-    all = (@all ||= data_rows.each_with_index.map { |record, index| build(record, index + 1) })
+    all = (@all ||= number_entries(flag_recurring(flag_duplicates(data_rows.each_with_index.map { |record, index| build(record, index + 1) }))))
     limit ? all.first(limit) : all
   end
 
@@ -18,7 +22,7 @@ class Import::Preview
 
   # Changes with anything that confirming would write, so a confirmation of an outdated screen is noticed
   def digest
-    written = ready.map { |row| [ row.record.id, row.date.iso8601, row.amount.to_s("F"), row.description, row.category.id ] }
+    written = ready.map { |row| [ row.record.id, row.date.iso8601, row.amount.to_s("F"), row.description, row.category.id, row.import_key, row.import_occurrence ] }
     Digest::SHA256.hexdigest(written.to_json)
   end
 
@@ -32,11 +36,89 @@ class Import::Preview
       "description" => file_description(cells) }
   end
 
-  def problems = rows.select { |row| row.status.in?(%i[needs_category error]) }
+  def problems = rows.select { |row| row.status.in?(%i[needs_category error duplicate recurring]) }
 
-  def counts = { ready: 0, needs_category: 0, error: 0, skipped: 0 }.merge(rows.map(&:status).tally)
+  def counts = { ready: 0, needs_category: 0, error: 0, skipped: 0, duplicate: 0, recurring: 0 }.merge(rows.map(&:status).tally)
 
   private
+    # The key is what the file says, so correcting a row doesn't hide it from the next upload. A row the file
+    # doesn't give a date and amount for falls back to the corrected values. With n entries already under a
+    # key, the first n rows with it are duplicates, skipped or not.
+    def flag_duplicates(built)
+      keyed = built.map do |row|
+        base = identity(row)
+        base ? row.with(import_key: import_key(base)) : row
+      end
+
+      pairs = @import.user.entries.where(import_key: keyed.filter_map(&:import_key).uniq).pluck(:import_key, :import_occurrence)
+      @taken = pairs.group_by(&:first).transform_values { |found| found.map(&:last).to_set }
+      unmatched = @taken.transform_values(&:size)
+
+      keyed.map do |row|
+        next row unless unmatched.fetch(row.import_key, 0).positive?
+
+        unmatched[row.import_key] -= 1
+        flagged(row, :duplicate)
+      end
+    end
+
+    # Each entry to be written gets the lowest free number under its key
+    def number_entries(built)
+      used = @taken.transform_values(&:dup)
+
+      built.map do |row|
+        next row unless row.status == :ready && row.import_key
+
+        numbers = (used[row.import_key] ||= Set.new)
+        number = 1
+        number += 1 while numbers.include?(number)
+        numbers << number
+        row.with(import_occurrence: number)
+      end
+    end
+
+    # A soft warning: the same amount and kind, a few days from something a recurring entry posted
+    def flag_recurring(built)
+      dates = built.filter_map(&:date)
+      return built if dates.empty?
+
+      posted = @import.user.entries.where.not(recurring_entry_id: nil)
+                      .where(date: (dates.min - RECURRING_WINDOW)..(dates.max + RECURRING_WINDOW))
+                      .pluck(:date, :amount, "categories.kind")
+      near = posted_rows(built, posted)
+      built.map { |row| near.include?(row.number) && row.flag.nil? ? flagged(row, :recurring) : row }
+    end
+
+    # Each posting accounts for one row at most, the closest in date. Skipped and already imported rows still
+    # take theirs, so the warning doesn't move to a neighbour.
+    def posted_rows(built, posted)
+      open_rows = built.select { |row| row.date && row.amount }
+      posted.sort_by(&:first).each_with_object(Set.new) do |(date, amount, kind), taken|
+        match = open_rows.select { |row| !taken.include?(row.number) && row.amount.abs == amount && row.kind == kind && (row.date - date).abs <= RECURRING_WINDOW }
+                         .min_by { |row| [ (row.date - date).abs, row.number ] }
+        taken << match.number if match
+      end
+    end
+
+    # A flagged row stays out until the user includes it. Errors and skipped rows are out anyway.
+    def flagged(row, flag)
+      left_out = row.record.included_flag != flag.to_s && row.status.in?(%i[ready needs_category])
+      row.with(flag: flag, status: left_out ? flag : row.status)
+    end
+
+    def identity(row)
+      file = file_values(row.record)
+      date = file["date"] || row.date&.iso8601
+      amount = file["amount"] || row.amount&.to_s("F")
+      [ date, amount, CategorizationRule.normalize(file["description"].presence || row.description) ] if date && amount
+    end
+
+    # HMAC with the user in it: the unique index is then per user, and the value says nothing about the row
+    def import_key(base)
+      secret = Rails.application.key_generator.generate_key("import_key", 32)
+      OpenSSL::HMAC.hexdigest("SHA256", secret, [ @import.user_id, *base ].to_json)
+    end
+
     # A quoted cell can hold line breaks, which a text field would silently drop
     def file_description(cells) = cells[@import.description_column].to_s.gsub(/[\r\n]+/, " ")
 

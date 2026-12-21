@@ -164,7 +164,7 @@ class Import < ApplicationRecord
 
   private
     def clear_row_choices
-      rows.update_all(category_id: nil, skipped: false, correction: nil)
+      rows.update_all(category_id: nil, skipped: false, correction: nil, included_flag: nil)
     end
 
     # The last confirmed mapping for the same headers, else a guess from the header words.
