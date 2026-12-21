@@ -19,6 +19,8 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       user.update_column(:otp_last_used_at, nil)
       fill_in "Authentication code", with: ROTP::TOTP.new(user.reload.otp_secret).now
       click_on "Verify"
+      # The form is not a Turbo visit, so a test that navigates straight away could cancel it
+      assert_button "Sign out"
     end
 
     # A full page load wipes window state, so a surviving marker proves Turbo updated the page in place
