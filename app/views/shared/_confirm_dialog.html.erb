@@ -1,6 +1,6 @@
 <%# One dialog for every delete: confirm_dialog_controller.js fills in the text and plugs it into Turbo's data-turbo-confirm. %>
 <dialog data-controller="confirm-dialog" aria-labelledby="confirm_title" aria-describedby="confirm_message"
-        data-action="click->confirm-dialog#backdrop turbo:before-cache@document->confirm-dialog#cancel"
+        data-action="click->confirm-dialog#backdrop cancel->confirm-dialog#dismiss turbo:before-cache@document->confirm-dialog#cancel"
         class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-sand-200 bg-sand-50 p-0 text-bark-800 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.6)] backdrop:bg-bark-800/50 backdrop:backdrop-blur-sm">
   <div class="p-6">
     <h2 id="confirm_title" data-confirm-dialog-target="title" class="text-xl font-semibold text-pine-900"></h2>
