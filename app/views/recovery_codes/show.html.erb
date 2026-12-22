@@ -4,41 +4,41 @@
   <meta name="turbo-cache-control" content="no-cache">
 <% end %>
 
-<div class="w-full max-w-md mx-auto bg-sand-50/80 backdrop-blur rounded-2xl p-8 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
+<div class="w-full max-w-md mx-auto bg-surface-50/80 backdrop-blur rounded-2xl p-8 border border-surface-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
   <%= render "shared/flash" %>
 
-  <h1 class="font-bold text-3xl text-pine-900 tracking-tight">Recovery codes</h1>
+  <h1 class="font-bold text-3xl text-primary-900 tracking-tight">Recovery codes</h1>
 
   <% if @new_codes %>
-    <p class="mt-2 text-bark-600">
+    <p class="mt-2 text-ink-600">
       Save these somewhere safe, like a password manager. Each one signs you in once if you lose your
       authenticator app. <strong>They won't be shown again.</strong>
     </p>
-    <ul class="mt-4 grid grid-cols-2 gap-2 font-mono text-bark-800">
+    <ul class="mt-4 grid grid-cols-2 gap-2 font-mono text-ink-800">
       <% @new_codes.each do |code| %>
-        <li class="recovery-code rounded-lg bg-white border border-sand-200 px-3 py-1.5 text-center"><%= code %></li>
+        <li class="recovery-code rounded-lg bg-white border border-surface-200 px-3 py-1.5 text-center"><%= code %></li>
       <% end %>
     </ul>
-    <%= link_to "I've saved them, continue", root_path, class: "inline-block mt-6 rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+    <%= link_to "I've saved them, continue", root_path, class: "inline-block mt-6 rounded-full px-5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white font-medium cursor-pointer" %>
   <% else %>
-    <p class="mt-2 text-bark-600">You have <strong><%= @remaining %></strong> unused recovery codes.</p>
+    <p class="mt-2 text-ink-600">You have <strong><%= @remaining %></strong> unused recovery codes.</p>
   <% end %>
 
-  <div class="mt-8 pt-6 border-t border-sand-200">
-    <h2 class="font-semibold text-lg text-bark-600">Generate new codes</h2>
-    <p class="mt-1 text-sm text-bark-600">The current codes stop working. Confirm with a code from your app.</p>
+  <div class="mt-8 pt-6 border-t border-surface-200">
+    <h2 class="font-semibold text-lg text-ink-600">Generate new codes</h2>
+    <p class="mt-1 text-sm text-ink-600">The current codes stop working. Confirm with a code from your app.</p>
     <%= form_with url: recovery_codes_path, class: "contents" do |form| %>
       <div class="my-4">
         <%= form.label :code, "Authentication code", class: "font-medium" %>
-        <%= form.text_field :code, required: true, autocomplete: "one-time-code", inputmode: "numeric", maxlength: 7, class: "block w-full rounded-xl border border-sand-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-pine-500 font-mono tracking-widest" %>
+        <%= form.text_field :code, required: true, autocomplete: "one-time-code", inputmode: "numeric", maxlength: 7, class: "block w-full rounded-xl border border-surface-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-primary-500 font-mono tracking-widest" %>
       </div>
-      <%= form.submit "Generate new codes", class: "rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+      <%= form.submit "Generate new codes", class: "rounded-full px-5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white font-medium cursor-pointer" %>
     <% end %>
   </div>
 
-  <div class="mt-8 pt-6 border-t border-sand-200">
-    <h2 class="font-semibold text-lg text-bark-600">Authenticator app</h2>
-    <p class="mt-1 mb-4 text-sm text-bark-600">New phone, or lost the old one? You need your password and a code from the old app, or a recovery code.</p>
-    <%= link_to "Replace authenticator app", new_two_factor_replacement_path, class: "text-sm text-bark-600 underline hover:no-underline" %>
+  <div class="mt-8 pt-6 border-t border-surface-200">
+    <h2 class="font-semibold text-lg text-ink-600">Authenticator app</h2>
+    <p class="mt-1 mb-4 text-sm text-ink-600">New phone, or lost the old one? You need your password and a code from the old app, or a recovery code.</p>
+    <%= link_to "Replace authenticator app", new_two_factor_replacement_path, class: "text-sm text-ink-600 underline hover:no-underline" %>
   </div>
 </div>

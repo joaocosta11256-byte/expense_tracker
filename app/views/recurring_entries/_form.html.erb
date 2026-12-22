@@ -34,15 +34,15 @@
   <div class="my-5">
     <%= form.label :starts_on, class: "font-medium" %>
     <%= form.date_field :starts_on, class: entry_field_class(recurring_entry, :starts_on), aria: { describedby: "starts_on_hint" } %>
-    <p id="starts_on_hint" class="mt-1 text-sm text-bark-600">It repeats on this day. With a past date, the first entry is posted on the next repeat.</p>
+    <p id="starts_on_hint" class="mt-1 text-sm text-ink-600">It repeats on this day. With a past date, the first entry is posted on the next repeat.</p>
   </div>
 
   <div class="my-5 flex items-center gap-2">
-    <%= form.check_box :active, class: "size-4 accent-pine-700" %>
+    <%= form.check_box :active, class: "size-4 accent-primary-700" %>
     <%= form.label :active, class: "font-medium" %>
   </div>
 
   <div class="inline">
-    <%= form.submit class: "w-full sm:w-auto rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+    <%= form.submit class: "w-full sm:w-auto rounded-full px-5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white font-medium cursor-pointer" %>
   </div>
 <% end %>

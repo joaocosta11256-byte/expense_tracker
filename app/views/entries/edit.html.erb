@@ -7,7 +7,7 @@
   <% if turbo_frame_request? %>
     <%= turbo_frame_tag @entry, class: "block py-5" do %>
       <%= render "form", entry: @entry %>
-      <%= link_to "Cancel", entry_path(@entry), class: "ml-2 text-sm text-bark-600 underline hover:no-underline" %>
+      <%= link_to "Cancel", entry_path(@entry), class: "ml-2 text-sm text-ink-600 underline hover:no-underline" %>
     <% end %>
   <% else %>
     <%= render "form", entry: @entry %>

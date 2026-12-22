@@ -45,14 +45,14 @@ class AuthenticationTest < ApplicationSystemTestCase
     fill_in "Email address", with: "maria@example.com"
 
     fill_in "Password", with: "maria-short"
-    assert_selector "li.text-bark-400[data-rule=length]"
-    assert_selector "li.text-bark-400[data-rule=email]"
+    assert_selector "li.text-ink-400[data-rule=length]"
+    assert_selector "li.text-ink-400[data-rule=email]"
 
     fill_in "Password", with: "correct-horse-battery"
     fill_in "Confirm password", with: "correct-horse-battery"
-    assert_selector "li.text-pine-700[data-rule=length]"
-    assert_selector "li.text-pine-700[data-rule=email]"
-    assert_selector "li.text-pine-700[data-rule=match]"
+    assert_selector "li.text-primary-700[data-rule=length]"
+    assert_selector "li.text-primary-700[data-rule=email]"
+    assert_selector "li.text-primary-700[data-rule=match]"
   end
 
   test "a common password is rejected by the server" do

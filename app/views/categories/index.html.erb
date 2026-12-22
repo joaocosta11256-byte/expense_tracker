@@ -6,18 +6,18 @@
   <% end %>
 
   <div class="flex justify-between items-center">
-    <h1 class="font-bold text-4xl text-pine-900 tracking-tight">Categories</h1>
-    <%= link_to "New category", new_category_path, class: "rounded-full px-3.5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white block font-medium" %>
+    <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Categories</h1>
+    <%= link_to "New category", new_category_path, class: "rounded-full px-3.5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white block font-medium" %>
   </div>
 
-  <div id="categories" class="min-w-full divide-y divide-sand-200 space-y-5 bg-sand-50/80 backdrop-blur rounded-2xl border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] px-6 mt-6">
+  <div id="categories" class="min-w-full divide-y divide-surface-200 space-y-5 bg-surface-50/80 backdrop-blur rounded-2xl border border-surface-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] px-6 mt-6">
     <% if @categories.any? %>
       <% @categories.each do |category| %>
         <div class="flex flex-col sm:flex-row justify-between items-center pb-5 sm:pb-0">
           <%= render category %>
           <div class="w-full sm:w-auto flex flex-col sm:flex-row space-x-2 space-y-2">
-            <%= link_to "Show", category, class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 inline-block font-medium" %>
-            <%= link_to "Edit", edit_category_path(category), class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 inline-block font-medium" %>
+            <%= link_to "Show", category, class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
+            <%= link_to "Edit", edit_category_path(category), class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
             <%= button_to "Destroy", category, method: :delete, class: "w-full sm:w-auto rounded-full px-3.5 py-2.5 text-white bg-red-800 hover:bg-red-700 font-medium cursor-pointer", data: delete_confirmation_for(category, entries: @entry_counts.fetch(category.id, 0), receipts: @receipt_counts.fetch(category.id, 0), recurring_entries: @recurring_counts.fetch(category.id, 0), rules: @rule_counts.fetch(category.id, 0)) %>
           </div>
         </div>

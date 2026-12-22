@@ -1,11 +1,11 @@
 <div id="dashboard_charts" class="grid md:grid-cols-2 gap-6">
-  <div class="bg-sand-50/80 backdrop-blur rounded-2xl p-6 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] transition-transform duration-300 hover:-translate-y-1">
-    <h2 class="text-xl font-semibold mb-4 text-bark-600">Expenses by category</h2>
+  <div class="bg-surface-50/80 backdrop-blur rounded-2xl p-6 border border-surface-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] transition-transform duration-300 hover:-translate-y-1">
+    <h2 class="text-xl font-semibold mb-4 text-ink-600">Expenses by category</h2>
     <%= pie_chart dashboard.expenses_by_category, prefix: "€", donut: true, colors: DashboardHelper::CHART_COLORS %>
   </div>
 
-  <div class="bg-sand-50/80 backdrop-blur rounded-2xl p-6 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] transition-transform duration-300 hover:-translate-y-1">
-    <h2 class="text-xl font-semibold mb-4 text-bark-600">Expenses by day</h2>
+  <div class="bg-surface-50/80 backdrop-blur rounded-2xl p-6 border border-surface-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] transition-transform duration-300 hover:-translate-y-1">
+    <h2 class="text-xl font-semibold mb-4 text-ink-600">Expenses by day</h2>
     <%= column_chart dashboard.expenses_by_day, prefix: "€", colors: [ "#3F6B52" ] %>
   </div>
 </div>

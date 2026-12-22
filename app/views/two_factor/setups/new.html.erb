@@ -1,10 +1,10 @@
 <% content_for :title, "Set up two-factor authentication" %>
 
-<div class="w-full max-w-md mx-auto bg-sand-50/80 backdrop-blur rounded-2xl p-8 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
+<div class="w-full max-w-md mx-auto bg-surface-50/80 backdrop-blur rounded-2xl p-8 border border-surface-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
   <%= render "shared/flash" %>
 
-  <h1 class="font-bold text-3xl text-pine-900 tracking-tight">Set up two-factor authentication</h1>
-  <p class="mt-2 text-bark-600">
+  <h1 class="font-bold text-3xl text-primary-900 tracking-tight">Set up two-factor authentication</h1>
+  <p class="mt-2 text-ink-600">
     Every sign in needs a code from an authenticator app (Google Authenticator, 1Password, Authy...).
     Scan this QR code with it:
   </p>
@@ -15,9 +15,9 @@
   <%= form_with url: two_factor_setup_path, class: "contents", data: { turbo: false } do |form| %>
     <div class="my-5">
       <%= form.label :code, "Code from the app", class: "font-medium" %>
-      <%= form.text_field :code, required: true, autocomplete: "one-time-code", inputmode: "numeric", maxlength: 7, class: "block w-full rounded-xl border border-sand-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-pine-500 font-mono tracking-widest" %>
+      <%= form.text_field :code, required: true, autocomplete: "one-time-code", inputmode: "numeric", maxlength: 7, class: "block w-full rounded-xl border border-surface-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-primary-500 font-mono tracking-widest" %>
     </div>
 
-    <%= form.submit "Turn on two-factor authentication", class: "rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+    <%= form.submit "Turn on two-factor authentication", class: "rounded-full px-5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white font-medium cursor-pointer" %>
   <% end %>
 </div>

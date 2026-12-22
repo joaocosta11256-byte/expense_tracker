@@ -1,20 +1,20 @@
 <div id="<%= dom_id recurring_entry %>" class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 py-5">
   <div>
-    <p class="font-semibold text-bark-800"><%= recurring_entry.description %></p>
-    <p class="text-sm text-bark-600">
-      <span class="font-semibold text-pine-900"><%= format_currency(recurring_entry.amount) %></span>
+    <p class="font-semibold text-ink-800"><%= recurring_entry.description %></p>
+    <p class="text-sm text-ink-600">
+      <span class="font-semibold text-primary-900"><%= format_currency(recurring_entry.amount) %></span>
       · <%= recurring_entry.frequency.capitalize %> · <%= recurring_entry.category.name %>
     </p>
-    <p class="mt-1 text-sm text-bark-600">
+    <p class="mt-1 text-sm text-ink-600">
       <% if recurring_entry.active? %>
         Next: <%= recurring_entry.next_due_on %>
       <% else %>
-        <span class="rounded-full px-2.5 py-0.5 bg-sand-200 text-bark-800 font-medium">Paused</span>
+        <span class="rounded-full px-2.5 py-0.5 bg-surface-200 text-ink-800 font-medium">Paused</span>
       <% end %>
     </p>
   </div>
   <div class="flex gap-2">
-    <%= link_to "Edit", edit_recurring_entry_path(recurring_entry), class: "text-center rounded-full px-3.5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 inline-block font-medium" %>
+    <%= link_to "Edit", edit_recurring_entry_path(recurring_entry), class: "text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
     <%= button_to "Delete", recurring_entry, method: :delete, class: "rounded-full px-3.5 py-2.5 text-white bg-red-800 hover:bg-red-700 font-medium cursor-pointer", data: delete_confirmation_for(recurring_entry) %>
   </div>
 </div>

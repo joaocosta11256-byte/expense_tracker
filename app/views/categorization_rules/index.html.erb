@@ -6,12 +6,12 @@
   <% end %>
 
   <div class="flex justify-between items-center">
-    <h1 class="font-bold text-4xl text-pine-900 tracking-tight">Rules</h1>
-    <%= link_to "New rule", new_categorization_rule_path, class: "rounded-full px-3.5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white block font-medium" %>
+    <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Rules</h1>
+    <%= link_to "New rule", new_categorization_rule_path, class: "rounded-full px-3.5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white block font-medium" %>
   </div>
-  <p class="mt-2 text-bark-600">When a statement is imported, the first rule whose text appears in a description (ignoring case and accents) gives that row its category.</p>
+  <p class="mt-2 text-ink-600">When a statement is imported, the first rule whose text appears in a description (ignoring case and accents) gives that row its category.</p>
 
-  <div id="categorization_rules" class="min-w-full divide-y divide-sand-200 bg-sand-50/80 backdrop-blur rounded-2xl border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] px-6 mt-6">
+  <div id="categorization_rules" class="min-w-full divide-y divide-surface-200 bg-surface-50/80 backdrop-blur rounded-2xl border border-surface-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] px-6 mt-6">
     <% if @rules.any? %>
       <% @rules.each_with_index do |rule, index| %>
         <%= render "categorization_rule", rule: rule, first: index.zero?, last: index == @rules.size - 1 %>

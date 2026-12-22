@@ -2,19 +2,19 @@
 
 @theme {
   /* Beige: surfaces and background */
-  --color-sand-50: #FAF7F0;
-  --color-sand-100: #F1EBDD;
-  --color-sand-200: #E4D9C3;
-  --color-sand-300: #D2C2A0;
+  --color-surface-50: #FAF7F0;
+  --color-surface-100: #F1EBDD;
+  --color-surface-200: #E4D9C3;
+  --color-surface-300: #D2C2A0;
 
   /* Dark green: primary colour */
-  --color-pine-300: #7FA98D;
-  --color-pine-500: #3F6B52;
-  --color-pine-700: #27503A;
-  --color-pine-900: #16301F;
+  --color-primary-300: #7FA98D;
+  --color-primary-500: #3F6B52;
+  --color-primary-700: #27503A;
+  --color-primary-900: #16301F;
 
   /* Dark brown: accents and text */
-  --color-bark-400: #8A6A52;
-  --color-bark-600: #5C4433;
-  --color-bark-800: #3A2A20;
+  --color-ink-400: #8A6A52;
+  --color-ink-600: #5C4433;
+  --color-ink-800: #3A2A20;
 }

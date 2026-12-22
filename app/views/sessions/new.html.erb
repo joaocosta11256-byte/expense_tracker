@@ -1,29 +1,29 @@
 <% content_for :title, "Sign in" %>
 
-<div class="w-full max-w-md mx-auto bg-sand-50/80 backdrop-blur rounded-2xl p-8 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
+<div class="w-full max-w-md mx-auto bg-surface-50/80 backdrop-blur rounded-2xl p-8 border border-surface-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
   <%= render "shared/flash" %>
 
-  <h1 class="font-bold text-3xl text-pine-900 tracking-tight">Sign in</h1>
+  <h1 class="font-bold text-3xl text-primary-900 tracking-tight">Sign in</h1>
 
   <%# Full page load: signing in rotates the CSP nonce, which a Turbo visit would keep stale %>
   <%= form_with url: session_url, class: "contents", data: { turbo: false } do |form| %>
     <div class="my-5">
       <%= form.label :email_address, "Email address", class: "font-medium" %>
-      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address], class: "block w-full rounded-xl border border-sand-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-pine-500" %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address], class: "block w-full rounded-xl border border-surface-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-primary-500" %>
     </div>
 
     <div class="my-5">
       <%= form.label :password, class: "font-medium" %>
-      <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "block w-full rounded-xl border border-sand-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-pine-500" %>
+      <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "block w-full rounded-xl border border-surface-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-primary-500" %>
     </div>
 
     <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-      <%= form.submit "Sign in", class: "rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
-      <%= link_to "Forgot password?", new_password_path, class: "text-sm text-bark-600 underline hover:no-underline" %>
+      <%= form.submit "Sign in", class: "rounded-full px-5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white font-medium cursor-pointer" %>
+      <%= link_to "Forgot password?", new_password_path, class: "text-sm text-ink-600 underline hover:no-underline" %>
     </div>
   <% end %>
 
-  <p class="mt-6 text-sm text-bark-600">
-    New here? <%= link_to "Create an account", new_registration_path, class: "font-medium text-pine-700 underline hover:no-underline" %>
+  <p class="mt-6 text-sm text-ink-600">
+    New here? <%= link_to "Create an account", new_registration_path, class: "font-medium text-primary-700 underline hover:no-underline" %>
   </p>
 </div>

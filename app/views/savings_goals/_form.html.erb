@@ -14,7 +14,7 @@
   <div class="my-5">
     <%= form.label :starting_amount, class: "font-medium" %>
     <%= form.text_field :starting_amount, inputmode: "decimal", class: entry_field_class(savings_goal, :starting_amount), aria: { describedby: "starting_amount_hint" } %>
-    <p id="starting_amount_hint" class="mt-1 text-sm text-bark-600">What you already had saved. It counts towards the goal but not towards your monthly pace.</p>
+    <p id="starting_amount_hint" class="mt-1 text-sm text-ink-600">What you already had saved. It counts towards the goal but not towards your monthly pace.</p>
   </div>
 
   <div class="my-5">
@@ -23,6 +23,6 @@
   </div>
 
   <div class="inline">
-    <%= form.submit class: "w-full sm:w-auto rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+    <%= form.submit class: "w-full sm:w-auto rounded-full px-5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white font-medium cursor-pointer" %>
   </div>
 <% end %>

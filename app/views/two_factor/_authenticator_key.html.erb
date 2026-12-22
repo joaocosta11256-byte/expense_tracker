@@ -1,9 +1,9 @@
 <%# A data: image instead of inline SVG, so no markup has to be marked html_safe %>
 <% qr_code = RQRCode::QRCode.new(user.otp_provisioning_uri(secret)) %>
-<div class="mt-5 mx-auto w-48 rounded-xl bg-white p-3 border border-sand-200">
+<div class="mt-5 mx-auto w-48 rounded-xl bg-white p-3 border border-surface-200">
   <%= image_tag "data:image/svg+xml;base64,#{Base64.strict_encode64(qr_code.as_svg(module_size: 4, standalone: true, use_path: true, viewbox: true))}",
         alt: "QR code for your authenticator app", class: "w-full" %>
 </div>
 
-<p class="mt-4 text-sm text-bark-600">Can't scan it? Enter this key in the app instead:</p>
-<p id="otp_secret" class="mt-1 font-mono text-sm tracking-wider text-bark-800 break-all select-all"><%= secret.scan(/.{1,4}/).join(" ") %></p>
+<p class="mt-4 text-sm text-ink-600">Can't scan it? Enter this key in the app instead:</p>
+<p id="otp_secret" class="mt-1 font-mono text-sm tracking-wider text-ink-800 break-all select-all"><%= secret.scan(/.{1,4}/).join(" ") %></p>

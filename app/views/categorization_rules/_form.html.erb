@@ -14,7 +14,7 @@
   <div class="my-5">
     <%= form.label :pattern, "Description contains", class: "font-medium" %>
     <%= form.text_field :pattern, maxlength: CategorizationRule::MAX_PATTERN_LENGTH, class: entry_field_class(rule, :pattern), aria: { describedby: "pattern_hint" } %>
-    <p id="pattern_hint" class="mt-1 text-sm text-bark-600">Plain text. Case and accents don't matter, and * or % have no special meaning. Rules higher in the list win.</p>
+    <p id="pattern_hint" class="mt-1 text-sm text-ink-600">Plain text. Case and accents don't matter, and * or % have no special meaning. Rules higher in the list win.</p>
   </div>
 
   <div class="my-5">
@@ -23,6 +23,6 @@
   </div>
 
   <div class="inline">
-    <%= form.submit class: "w-full sm:w-auto rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+    <%= form.submit class: "w-full sm:w-auto rounded-full px-5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white font-medium cursor-pointer" %>
   </div>
 <% end %>

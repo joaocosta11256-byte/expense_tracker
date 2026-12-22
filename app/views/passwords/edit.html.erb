@@ -1,23 +1,23 @@
 <% content_for :title, "Choose a new password" %>
 
-<div class="w-full max-w-md mx-auto bg-sand-50/80 backdrop-blur rounded-2xl p-8 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
+<div class="w-full max-w-md mx-auto bg-surface-50/80 backdrop-blur rounded-2xl p-8 border border-surface-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
   <%= render "shared/flash" %>
 
-  <h1 class="font-bold text-3xl text-pine-900 tracking-tight">Choose a new password</h1>
+  <h1 class="font-bold text-3xl text-primary-900 tracking-tight">Choose a new password</h1>
 
   <%= form_with url: password_path, method: :put, class: "contents", data: { controller: "password-rules", password_rules_min_length_value: User::PasswordPolicy::MINIMUM_LENGTH, password_rules_email_name_value: @user.email_address.split("@").first } do |form| %>
     <%= hidden_field_tag :token, params[:token], id: nil %>
     <div class="my-5">
       <%= form.label :password, "New password", class: "font-medium" %>
-      <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: User::PasswordPolicy::MINIMUM_LENGTH, maxlength: 72, aria: { describedby: "password_rules" }, data: { password_rules_target: "password", action: "input->password-rules#check" }, class: "block w-full rounded-xl border border-sand-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-pine-500" %>
+      <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: User::PasswordPolicy::MINIMUM_LENGTH, maxlength: 72, aria: { describedby: "password_rules" }, data: { password_rules_target: "password", action: "input->password-rules#check" }, class: "block w-full rounded-xl border border-surface-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-primary-500" %>
     </div>
 
     <div class="my-5">
       <%= form.label :password_confirmation, "Confirm new password", class: "font-medium" %>
-      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72, data: { password_rules_target: "confirmation", action: "input->password-rules#check" }, class: "block w-full rounded-xl border border-sand-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-pine-500" %>
+      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72, data: { password_rules_target: "confirmation", action: "input->password-rules#check" }, class: "block w-full rounded-xl border border-surface-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-primary-500" %>
       <div id="password_rules"><%= render "shared/password_rules" %></div>
     </div>
 
-    <%= form.submit "Save", class: "rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+    <%= form.submit "Save", class: "rounded-full px-5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white font-medium cursor-pointer" %>
   <% end %>
 </div>

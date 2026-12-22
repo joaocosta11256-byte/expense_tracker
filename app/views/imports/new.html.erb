@@ -2,15 +2,15 @@
 
 <div class="md:w-2/3 w-full">
   <%= render "shared/flash" %>
-  <h1 class="font-bold text-4xl text-pine-900 tracking-tight">Upload a statement</h1>
-  <p class="mt-2 text-bark-600">A CSV file of at most 1 MB and 2000 lines. You choose which columns are the date, description and amount next. Nothing is added to your entries yet, and the file is deleted after 24 hours.</p>
+  <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Upload a statement</h1>
+  <p class="mt-2 text-ink-600">A CSV file of at most 1 MB and 2000 lines. You choose which columns are the date, description and amount next. Nothing is added to your entries yet, and the file is deleted after 24 hours.</p>
 
   <%= form_with url: imports_path, multipart: true, class: "contents" do |form| %>
     <div class="my-5">
       <%= form.label :file, "CSV file", class: "font-medium" %>
-      <%= form.file_field :file, accept: ".csv,.txt,text/csv", required: true, class: "block w-full rounded-xl border border-sand-300 bg-white px-3 py-2 mt-2 shadow-sm" %>
+      <%= form.file_field :file, accept: ".csv,.txt,text/csv", required: true, class: "block w-full rounded-xl border border-surface-300 bg-white px-3 py-2 mt-2 shadow-sm" %>
     </div>
-    <%= form.submit "Upload", class: "w-full sm:w-auto rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
-    <%= link_to "Back to imports", imports_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-full px-5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 inline-block font-medium" %>
+    <%= form.submit "Upload", class: "w-full sm:w-auto rounded-full px-5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white font-medium cursor-pointer" %>
+    <%= link_to "Back to imports", imports_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-full px-5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
   <% end %>
 </div>

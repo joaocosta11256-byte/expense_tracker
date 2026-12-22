@@ -4,21 +4,21 @@
   <%= render "shared/flash" %>
 
   <div class="flex justify-between items-center">
-    <h1 class="font-bold text-4xl text-pine-900 tracking-tight">Import</h1>
-    <%= link_to "Upload a statement", new_import_path, class: "rounded-full px-3.5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white block font-medium" %>
+    <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Import</h1>
+    <%= link_to "Upload a statement", new_import_path, class: "rounded-full px-3.5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white block font-medium" %>
   </div>
-  <p class="mt-2 text-bark-600">Statements wait here, encrypted, for at most 24 hours. Rules decide each row's category.</p>
+  <p class="mt-2 text-ink-600">Statements wait here, encrypted, for at most 24 hours. Rules decide each row's category.</p>
 
-  <div id="imports" class="min-w-full divide-y divide-sand-200 bg-sand-50/80 backdrop-blur rounded-2xl border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] px-6 mt-6">
+  <div id="imports" class="min-w-full divide-y divide-surface-200 bg-surface-50/80 backdrop-blur rounded-2xl border border-surface-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] px-6 mt-6">
     <% if @imports.any? %>
       <% @imports.each do |import| %>
         <div id="<%= dom_id import %>" class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 py-5">
           <div>
-            <p class="font-semibold text-bark-800">Uploaded <%= l import.created_at, format: :short %></p>
-            <p class="text-sm text-bark-600"><%= pluralize(import.row_count, "row") %> · <%= import.mapped? ? "columns chosen" : "columns not chosen yet" %></p>
+            <p class="font-semibold text-ink-800">Uploaded <%= l import.created_at, format: :short %></p>
+            <p class="text-sm text-ink-600"><%= pluralize(import.row_count, "row") %> · <%= import.mapped? ? "columns chosen" : "columns not chosen yet" %></p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <%= link_to "Open", import, class: "text-center rounded-full px-3.5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 inline-block font-medium" %>
+            <%= link_to "Open", import, class: "text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
             <%= button_to "Discard", import, method: :delete, class: "rounded-full px-3.5 py-2.5 text-white bg-red-800 hover:bg-red-700 font-medium cursor-pointer", data: delete_confirmation_for(import) %>
           </div>
         </div>

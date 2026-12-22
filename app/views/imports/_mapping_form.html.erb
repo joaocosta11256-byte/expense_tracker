@@ -10,11 +10,11 @@
     </div>
   <% end %>
 
-  <div class="bg-sand-50/80 rounded-2xl border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] p-6 mt-6">
+  <div class="bg-surface-50/80 rounded-2xl border border-surface-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] p-6 mt-6">
     <div class="my-3">
       <%= form.label :header_row, "Header row", class: "font-medium" %>
       <%= form.select :header_row, import_header_row_options(import), { selected: import.header_row }, class: import_field_class(import, :header_row) %>
-      <p class="mt-1 text-sm text-bark-600">The line with the column names. Changing it starts the columns over. Changing any of these clears your choices and corrections.</p>
+      <p class="mt-1 text-sm text-ink-600">The line with the column names. Changing it starts the columns over. Changing any of these clears your choices and corrections.</p>
     </div>
 
     <div class="grid sm:grid-cols-2 gap-x-6">
@@ -30,7 +30,7 @@
         <%= form.label :amount_column, "Amount (one column, negative for expenses)", class: "font-medium" %>
         <%= form.select :amount_column, import_column_options(import), { include_blank: "Not used" }, class: import_field_class(import, :amount_column) %>
       </div>
-      <div class="my-3 text-bark-600 self-end pb-2">or two columns:</div>
+      <div class="my-3 text-ink-600 self-end pb-2">or two columns:</div>
       <div class="my-3">
         <%= form.label :debit_column, "Debit (money out)", class: "font-medium" %>
         <%= form.select :debit_column, import_column_options(import), { include_blank: "Not used" }, class: import_field_class(import, :debit_column) %>
@@ -47,10 +47,10 @@
             { include_blank: "Choose the format", selected: import_number_format(import) }, class: import_field_class(import, :number_format) %>
       <% samples = import_amount_samples(import) %>
       <% if import_number_format(import).nil? && samples.any? %>
-        <p class="mt-1 text-sm text-bark-600">I can't tell from the file which one it is. Values in it: <%= samples.map { |sample| sample.truncate(20) }.join(" · ") %></p>
+        <p class="mt-1 text-sm text-ink-600">I can't tell from the file which one it is. Values in it: <%= samples.map { |sample| sample.truncate(20) }.join(" · ") %></p>
       <% end %>
     </div>
 
-    <%= form.submit "Show preview", class: "w-full sm:w-auto rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+    <%= form.submit "Show preview", class: "w-full sm:w-auto rounded-full px-5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white font-medium cursor-pointer" %>
   </div>
 <% end %>
