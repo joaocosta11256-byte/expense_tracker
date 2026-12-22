@@ -1,0 +1,27 @@
+<% unusual_expenses = insights.unusual_expenses %>
+<div id="unusual" class="md:col-span-2 bg-sand-50/80 backdrop-blur rounded-2xl p-6 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
+  <h2 class="text-xl font-semibold mb-4 text-bark-600">Unusual expenses</h2>
+  <% if unusual_expenses.any? %>
+    <ul class="space-y-4">
+      <% unusual_expenses.each do |unusual| %>
+        <li class="flex flex-col sm:flex-row sm:justify-between gap-1 text-bark-800">
+          <div class="min-w-0">
+            <p class="font-medium break-words"><%= link_to unusual.entry.description, entry_path(unusual.entry), class: "hover:underline" %></p>
+            <p class="text-sm text-bark-600 break-words"><%= unusual.entry.date %>, <%= number_with_delimiter(unusual.times) %> times the median in <%= unusual.entry.category.name %> (<%= format_currency(unusual.median) %>)</p>
+          </div>
+          <p class="shrink-0 font-medium text-amber-700"><%= format_currency(unusual.entry.amount) %></p>
+        </li>
+      <% end %>
+    </ul>
+  <% elsif unusual_expenses.enough_history? %>
+    <p class="text-bark-800">No expense stands out <%= insights_period(insights) %>.</p>
+  <% else %>
+    <p class="text-sm text-bark-600">This needs a category with at least <%= SpendingInsights::UnusualExpenses::MIN_HISTORY %> expenses in the <%= SpendingInsights::UnusualExpenses::HISTORY_MONTHS %> months before, not counting what recurring entries posted.</p>
+  <% end %>
+  <% if unusual_expenses.enough_history? %>
+    <p class="mt-4 text-sm text-bark-600">
+      Up to <%= SpendingInsights::UnusualExpenses::MAX_LISTED %> are listed, from <%= format_currency(SpendingInsights::UnusualExpenses::MIN_AMOUNT) %> and <%= SpendingInsights::UnusualExpenses::MIN_TIMES %> times the median, the middle value of the category's expenses in the <%= SpendingInsights::UnusualExpenses::HISTORY_MONTHS %> months before.
+      Categories with fewer than <%= SpendingInsights::UnusualExpenses::MIN_HISTORY %> expenses then, and what recurring entries posted, are not checked.
+    </p>
+  <% end %>
+</div>

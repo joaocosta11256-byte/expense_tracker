@@ -78,7 +78,43 @@ class InsightsControllerTest < ActionDispatch::IntegrationTest
     get insights_url(month: "2027-01")
     assert_response :success
     assert_select "p", text: /January 2027 hasn't started yet/
-    assert_select "#comparison", count: 0
+    assert_select "#comparison, #forecast, #unusual", count: 0
+  end
+
+  test "forecasts the end of the current month only" do
+    history
+    spend "2026-11-28", 50
+    spend "2026-12-05", 150
+
+    get insights_url
+    assert_select "#forecast", text: /like October 2026 and November 2026.*about 175\.00 €.*150\.00 € so far.*25\.00 €.*after day 22/m
+
+    spend "2026-12-24", 80
+    get insights_url
+    assert_select "#forecast", text: /at least 230\.00 €.*80\.00 € already recorded/m
+
+    get insights_url(month: "2026-11")
+    assert_select "#forecast", count: 0
+  end
+
+  test "lists unusual expenses with a link to the entry" do
+    5.times { |n| spend "2026-11-0#{n + 1}", 10 }
+    unusual = spend "2026-12-05", 45
+    spend "2026-12-24", 500
+    get insights_url
+
+    assert_select "#unusual li", count: 1
+    assert_select "#unusual li", text: /4\.5 times the median in Food \(10\.00 €\).*45\.00 €/m
+    assert_select "#unusual a[href=?]", entry_path(unusual), text: "Something"
+  end
+
+  test "tells apart nothing unusual from too little history" do
+    get insights_url
+    assert_select "#unusual", text: /at least 5 expenses/
+
+    5.times { |n| spend "2026-11-0#{n + 1}", 10 }
+    get insights_url
+    assert_select "#unusual", text: /No expense stands out/
   end
 
   test "malformed months fall back to the current one" do
@@ -104,13 +140,23 @@ class InsightsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "7,777", response.body
   end
 
+  test "escapes descriptions" do
+    5.times { |n| spend "2026-11-0#{n + 1}", 10 }
+    spend("2026-12-05", 500).update!(description: "<img src=x onerror=alert(1)>")
+    get insights_url
+
+    assert_select "#unusual img", count: 0
+    assert_select "#unusual a", text: /<img src=x/
+  end
+
   test "escapes category names" do
     history
+    5.times { spend "2026-11-05", 1 }
     @food.update!(name: "<img src=x onerror=alert(1)>")
     spend "2026-12-05", 500
     get insights_url
 
-    assert_select "#increases img", count: 0
+    assert_select "#increases img, #unusual img", count: 0
     assert_select "#increases li", text: /<img src=x/
   end
 
@@ -119,7 +165,7 @@ class InsightsControllerTest < ActionDispatch::IntegrationTest
     counts = [ 2, 30 ].map do |categories|
       categories.times do |n|
         category = @user.categories.create!(name: "Extra #{n}", kind: "expense")
-        %w[2026-10-05 2026-11-05].each { |date| spend date, 10, category }
+        %w[2026-10-05 2026-11-05].each { |date| 3.times { spend date, 3, category } }
         spend "2026-12-05", 100 + n, category
       end
       queries = 0

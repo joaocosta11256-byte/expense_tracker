@@ -1,0 +1,16 @@
+<div id="forecast" class="bg-sand-50/80 backdrop-blur rounded-2xl p-6 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
+  <h2 class="text-xl font-semibold mb-4 text-bark-600">End of month estimate</h2>
+  <% if (forecast = insights.forecast) %>
+    <div class="space-y-2 text-bark-800">
+      <% if forecast.recorded? %>
+        <p>With what you have already recorded for later this month, you will spend at least <strong><%= format_currency(forecast.total) %></strong>.</p>
+        <p class="text-sm text-bark-600"><%= format_currency(forecast.spent) %> so far, plus <%= format_currency(forecast.recorded_rest) %> already recorded for after day <%= insights.period.last.day %>.</p>
+      <% else %>
+        <p>If the rest of the month is like <%= insights_baseline_months(insights) %>, you will spend about <strong><%= format_currency(forecast.total) %></strong>.</p>
+        <p class="text-sm text-bark-600"><%= format_currency(forecast.spent) %> so far, plus <%= format_currency(forecast.average_rest) %>, the average spent after day <%= insights.period.last.day %> in those months.</p>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-sm text-bark-600"><%= insights_missing_history %></p>
+  <% end %>
+</div>

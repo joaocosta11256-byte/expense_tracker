@@ -11,8 +11,10 @@
   <% else %>
     <div class="grid md:grid-cols-2 gap-6">
       <%= render "comparison", insights: @insights %>
+      <%= render "forecast", insights: @insights if @insights.partial? %>
       <%= render "recurring", insights: @insights %>
       <%= render "increases", insights: @insights %>
+      <%= render "unusual", insights: @insights %>
     </div>
   <% end %>
 </div>

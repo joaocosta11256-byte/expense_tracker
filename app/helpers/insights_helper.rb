@@ -10,8 +10,12 @@ module InsightsHelper
 
   # What the averages are taken over: "the same days of October 2026 and November 2026"
   def insights_baseline(insights)
-    months = insights.baseline_months.map { |month| month.strftime("%B %Y") }.to_sentence
+    months = insights_baseline_months(insights)
     insights.partial? ? "the same days of #{months}" : months
+  end
+
+  def insights_baseline_months(insights)
+    insights.baseline_months.map { |month| month.strftime("%B %Y") }.to_sentence
   end
 
   # Follows an amount, so it starts with a space; empty when there is no percentage

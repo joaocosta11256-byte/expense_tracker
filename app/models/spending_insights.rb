@@ -12,6 +12,12 @@ class SpendingInsights
     def percentage = SpendingInsights.percentage_change(average, spent)
   end
 
+  Forecast = Data.define(:spent, :average_rest, :recorded_rest) do
+    def recorded? = recorded_rest > average_rest
+    def rest = [ average_rest, recorded_rest ].max
+    def total = spent + rest
+  end
+
   # nil from zero: there is nothing to take a percentage of
   def self.percentage_change(from, to)
     ((to - from) / from * 100).round unless from.zero?
@@ -76,6 +82,19 @@ class SpendingInsights
     end
   end
 
+  # What was spent so far plus what is usually spent after this day. Multiplying the daily average would
+  # count a rent paid on the 1st again for every day left.
+  def forecast
+    return unless partial? && comparable?
+
+    @forecast ||= Forecast.new(spent: spent, recorded_rest: total(days_after(month)),
+      average_rest: average_of(baseline_months.map { |month| total(days_after(month)) }))
+  end
+
+  def unusual_expenses
+    @unusual_expenses ||= UnusualExpenses.new(@user, period)
+  end
+
   # recurring_on outlives the recurring entry, so deleting one doesn't rewrite past months
   def recurring_spent
     @recurring_spent ||= expenses.where(date: period).where.not(recurring_on: nil).sum(:amount).round(2)
@@ -117,6 +136,8 @@ class SpendingInsights
     def same_days_of(month)
       partial? ? month..[ month + (@today.day - 1), month.end_of_month ].min : month.all_month
     end
+
+    def days_after(month) = same_days_of(month).last.next_day..month.end_of_month
 
     def first_entry_on
       @first_entry_on ||= @user.entries.minimum(:date)

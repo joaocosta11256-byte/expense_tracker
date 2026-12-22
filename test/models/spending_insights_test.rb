@@ -304,6 +304,56 @@ class SpendingInsightsTest < ActiveSupport::TestCase
     assert_equal 0, insights.recurring_percentage
   end
 
+  test "forecasts what was spent so far plus the average spent after this day" do
+    history_starts "2026-10-01"
+    spend "2026-10-22", 900
+    spend "2026-10-23", 100
+    spend "2026-11-30", 50
+    spend "2026-12-05", 200
+
+    forecast = insights.forecast
+    assert_equal 75, forecast.rest
+    assert_equal 275, forecast.total
+    assert_not_predicate forecast, :recorded?
+  end
+
+  test "expenses already recorded for later in the month replace a smaller average" do
+    history_starts "2026-10-01"
+    spend "2026-10-25", 100
+    spend "2026-11-25", 100
+    spend "2026-12-05", 200
+    spend "2026-12-28", 100
+    assert_equal 300, insights.forecast.total
+    assert_not_predicate insights.forecast, :recorded?
+
+    spend "2026-12-31", 0.01
+    assert_equal BigDecimal("300.01"), insights.forecast.total
+    assert_predicate insights.forecast, :recorded?
+  end
+
+  test "a month too short to have later days adds nothing to the forecast" do
+    history_starts "2026-01-01"
+    spend "2026-01-31", 100
+    spend "2026-02-28", 60
+    spend "2026-03-01", 500
+    spend "2026-03-30", 10
+
+    assert_equal 50, insights(today: Date.new(2026, 3, 30)).forecast.rest
+  end
+
+  test "only an unfinished month with enough history has a forecast" do
+    history_starts "2026-08-01"
+    [ 8, 9, 10, 11 ].each { |month| spend "2026-#{month}-05", 50 }
+
+    assert_not_nil insights.forecast
+    assert_nil insights("2026-11").forecast
+    assert_nil insights(today: Date.new(2026, 12, 31)).forecast
+    assert_nil insights("2027-01").forecast
+
+    Entry.where(category: @food, date: "2026-10-01"..).delete_all
+    assert_nil insights.forecast
+  end
+
   private
     def insights(month = nil, today: Date.new(2026, 12, 22))
       SpendingInsights.new(@user, month, today: today)
