@@ -17,20 +17,35 @@ groceries = demo.categories.create!(name: "Groceries", kind: "expense", budget_l
 rent = demo.categories.create!(name: "Rent", kind: "expense", budget_limit: 900)
 transport = demo.categories.create!(name: "Transport", kind: "expense", budget_limit: 60)
 
-salary.entries.create!(amount: 2500.00, date: Date.current.beginning_of_month, description: "Monthly salary")
+month_start = Date.current.beginning_of_month
+
+# Six months of history, so the insights have something to compare with. Marked as already posted this month,
+# or the job would post the salary and rent a second time when seeding on the 1st
+[ [ salary, 2500.00, "Monthly salary" ], [ rent, 850.00, "Monthly rent" ] ].each do |category, amount, description|
+  recurring_entry = category.recurring_entries.create!(amount: amount, description: description, frequency: "monthly",
+    starts_on: month_start << 6, last_posted_on: month_start)
+  6.downto(0) do |n|
+    recurring_entry.entries.create!(category: category, amount: amount, description: description, date: month_start << n, recurring_on: month_start << n)
+  end
+end
+
+6.downto(1) do |n|
+  month = month_start << n
+  variation = n % 3 * 4.5
+  groceries.entries.create!(amount: 82.40 + variation, date: month + 3, description: "Supermarket")
+  groceries.entries.create!(amount: 38.20 + variation, date: month + 10, description: "Farmers market")
+  groceries.entries.create!(amount: 91.75 - variation, date: month + 17, description: "Supermarket")
+  groceries.entries.create!(amount: 76.30 + variation, date: month + 25, description: "Supermarket")
+  transport.entries.create!(amount: 45.00, date: month + 1, description: "Monthly transit pass")
+  transport.entries.create!(amount: 9.50 + variation, date: month + 20, description: "Taxi")
+end
 
 # Budgets end up green (Groceries ~65%), amber (Rent ~94%) and red (Transport ~125%)
 groceries.entries.create!(amount: 150.50, date: days_ago.(2), description: "Farmers market")
 groceries.entries.create!(amount: 45.90, date: days_ago.(1), description: "Bakery")
 groceries.entries.create!(amount: 320.00, date: days_ago.(0), description: "Supermarket")
-rent.entries.create!(amount: 850.00, date: Date.current.beginning_of_month, description: "Monthly rent")
 transport.entries.create!(amount: 45.00, date: days_ago.(5), description: "Monthly transit pass")
 transport.entries.create!(amount: 30.00, date: days_ago.(3), description: "Taxi")
-
-# Past start dates only set the day, so these post from next month on and don't duplicate the entries above
-month_start = Date.current.beginning_of_month
-salary.recurring_entries.create!(amount: 2500.00, description: "Monthly salary", frequency: "monthly", starts_on: month_start.prev_month)
-rent.recurring_entries.create!(amount: 850.00, description: "Monthly rent", frequency: "monthly", starts_on: month_start.prev_month)
 
 demo.savings_goals.destroy_all
 holiday = demo.savings_goals.create!(name: "Summer holiday", target_amount: 1500, starting_amount: 200, target_date: Date.current + 10.months)
