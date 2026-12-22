@@ -188,7 +188,7 @@ Until step 3 the new secret is only in the encrypted session cookie. It is tied 
 - **Sessions:** they end after 7 days without use or 30 days in total. A password reset ends all of them and any sign in left halfway, and replacing the authenticator app ends all but the current one, which gets a new cookie. The cookie is signed, `HttpOnly` and `SameSite=Lax`, and `Secure` in production.
 - **Content Security Policy:** scripts only run from the app itself or with a nonce that changes on sign in and sign out. Nothing loads from another site.
 - **Uploads:** statements and receipts are limited in size and checked by content. Images are re-encoded, which removes their location and other metadata.
-- **Logs:** amounts, descriptions, names, rule patterns, emails and secrets are filtered from the parameters and the SQL values.
+- **Logs:** amounts, descriptions, names, rule patterns, email addresses, secrets and the tokens of emailed links are filtered from the URLs, the parameters and the SQL values. The text of emails is not logged at all.
 - **Checks:** Brakeman, bundler-audit and importmap audit run in CI. Gitleaks is run by hand, and its configuration (`.gitleaks.toml`) only allows the test users' password.
 
 ### Trade-offs
@@ -233,9 +233,9 @@ These were deliberate, and each has a cost.
 **Logs**
 
 - Dates, income or expense, IP addresses and browser names stay readable, and so does a name typed by hand into a URL such as `?category[name]=`.
-- Reset and sign-in links carry their token in the URL's path, which Rails doesn't filter. The tokens expire after 15 minutes and work once.
-- In development, the whole text of each email is logged.
-- At debug level, Rails logs malformed JSON as it was sent. Production logs at `info`.
+- Reset and sign-in links carry their token as a parameter, because Rails doesn't filter the path of a URL. This only cleans the app's own log: a proxy in front of it can still write the whole URL, or the `Referer` header, which repeats it on the requests those pages make. The tokens expire after 15 minutes and work once.
+- Action Mailer's log is off, because at debug level it includes the whole email. The cost is that successful deliveries leave no line of their own; the job that sends each email still does.
+- Rails logs malformed input as it was sent: JSON at debug level, and a broken query string at any level. A link damaged when copied, with a stray `%` at the end, would show its token.
 - The console also hides the filtered fields when it prints a record.
 
 **Dependencies**
@@ -251,6 +251,7 @@ The production configuration is mostly what Rails generates, and it has never be
 - something to run the background jobs (`SOLID_QUEUE_IN_PUMA` or `bin/jobs`). Without it, emails aren't sent, recurring entries aren't posted on schedule and old statements aren't deleted;
 - a decision on the cache, which holds the rate limit counters. Production doesn't set a store, so Rails uses files in `tmp/cache`: they are shared by the processes on one machine, but not between machines, and are lost when a container is replaced. In development the counters are in memory and restart with the server;
 - a limit on the size of requests, as explained above;
+- a proxy that doesn't log query strings or the `Referer` header, where the tokens of emailed links are. Thruster 0.1.27 logs query strings unless `LOG_REQUESTS` is `false`;
 - the allowed host names (`config.hosts`).
 
 Solid Cache, Solid Cable and Kamal are in the `Gemfile` because Rails includes them. They are not set up.

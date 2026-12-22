@@ -27,12 +27,12 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "edit" do
-    get edit_password_path(@user.password_reset_token)
+    get edit_password_path(token: @user.password_reset_token)
     assert_response :success
   end
 
   test "edit with invalid password reset token" do
-    get edit_password_path("invalid token")
+    get edit_password_path(token: "invalid token")
     assert_redirected_to new_password_path
 
     follow_redirect!
@@ -41,7 +41,7 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
 
   test "update" do
     assert_changes -> { @user.reload.password_digest } do
-      put password_path(@user.password_reset_token), params: { password: "new-password", password_confirmation: "new-password" }
+      put password_path, params: { token: @user.password_reset_token, password: "new-password", password_confirmation: "new-password" }
       assert_redirected_to new_session_path
     end
 
@@ -52,8 +52,8 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
   test "update with non matching passwords" do
     token = @user.password_reset_token
     assert_no_changes -> { @user.reload.password_digest } do
-      put password_path(token), params: { password: "no", password_confirmation: "match" }
-      assert_redirected_to edit_password_path(token)
+      put password_path, params: { token: token, password: "no", password_confirmation: "match" }
+      assert_redirected_to edit_password_path(token: token)
     end
 
     follow_redirect!
@@ -63,8 +63,8 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
   test "update with a too short password" do
     token = @user.password_reset_token
     assert_no_changes -> { @user.reload.password_digest } do
-      put password_path(token), params: { password: "short", password_confirmation: "short" }
-      assert_redirected_to edit_password_path(token)
+      put password_path, params: { token: token, password: "short", password_confirmation: "short" }
+      assert_redirected_to edit_password_path(token: token)
     end
 
     follow_redirect!
@@ -76,8 +76,8 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     @user.sessions.create!
     token = @user.password_reset_token
 
-    put password_path(token), params: { password: "", password_confirmation: "" }
-    assert_redirected_to edit_password_path(token)
+    put password_path, params: { token: token, password: "", password_confirmation: "" }
+    assert_redirected_to edit_password_path(token: token)
     assert_not_empty @user.sessions.reload
 
     follow_redirect!
@@ -88,10 +88,10 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     @user.sessions.create!
     token = @user.password_reset_token
 
-    put password_path(token), params: { password: "new-password", password_confirmation: "new-password" }
+    put password_path, params: { token: token, password: "new-password", password_confirmation: "new-password" }
     assert_empty @user.sessions.reload
 
-    get edit_password_path(token)
+    get edit_password_path(token: token)
     assert_redirected_to new_password_path
   end
 
@@ -115,8 +115,8 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
 
   test "update applies the full password policy" do
     token = @user.password_reset_token
-    put password_path(token), params: { password: "password12345", password_confirmation: "password12345" }
-    assert_redirected_to edit_password_path(token)
+    put password_path, params: { token: token, password: "password12345", password_confirmation: "password12345" }
+    assert_redirected_to edit_password_path(token: token)
 
     follow_redirect!
     assert_notice "too common"

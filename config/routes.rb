@@ -1,9 +1,10 @@
 Rails.application.routes.draw do
   resource :session, only: %i[ new create destroy ]
   resource :registration, only: %i[ new create ]
-  resources :passwords, param: :token, only: %i[ new create edit update ]
-  get "sign_in_links/:token", to: "sign_in_links#show", as: :sign_in_link
-  post "sign_in_links/:token", to: "sign_in_links#create"
+  resources :passwords, only: %i[ new create ]
+  # The emailed token is a parameter, never part of the path: the log filters only cover parameters
+  resource :password, only: %i[ edit update ]
+  resource :sign_in_link, only: %i[ show create ]
   namespace :two_factor do
     resource :challenge, only: %i[ new create ]
     resource :setup, only: %i[ new create ]

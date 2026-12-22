@@ -48,11 +48,11 @@ class SignInLinksControllerTest < ActionDispatch::IntegrationTest
   test "the link shows a confirmation page and only the button moves on to the second factor" do
     token = @user.generate_token_for(:email_sign_in)
 
-    get sign_in_link_path(token)
+    get sign_in_link_path(token: token)
     assert_response :success
     assert_nil cookies[:session_id].presence
 
-    post sign_in_link_path(token)
+    post sign_in_link_path, params: { token: token }
     assert_redirected_to new_two_factor_challenge_path
     complete_two_factor(@user)
     assert cookies[:session_id].present?
@@ -60,11 +60,11 @@ class SignInLinksControllerTest < ActionDispatch::IntegrationTest
 
   test "a link works only once" do
     token = @user.generate_token_for(:email_sign_in)
-    post sign_in_link_path(token)
+    post sign_in_link_path, params: { token: token }
     complete_two_factor(@user)
     delete session_path
 
-    post sign_in_link_path(token)
+    post sign_in_link_path, params: { token: token }
     assert_redirected_to new_session_path
     assert_match "invalid or has expired", flash[:alert]
   end
@@ -73,12 +73,12 @@ class SignInLinksControllerTest < ActionDispatch::IntegrationTest
     token = @user.generate_token_for(:email_sign_in)
     travel 16.minutes
 
-    get sign_in_link_path(token)
+    get sign_in_link_path(token: token)
     assert_redirected_to new_session_path
   end
 
   test "a bogus link is rejected" do
-    post sign_in_link_path("not-a-token")
+    post sign_in_link_path, params: { token: "not-a-token" }
     assert_redirected_to new_session_path
     assert_nil cookies[:session_id].presence
   end
@@ -87,7 +87,7 @@ class SignInLinksControllerTest < ActionDispatch::IntegrationTest
     token = @user.generate_token_for(:email_sign_in)
     @user.update!(password: "a-brand-new-passphrase")
 
-    post sign_in_link_path(token)
+    post sign_in_link_path, params: { token: token }
     assert_redirected_to new_session_path
     assert_nil cookies[:session_id].presence
   end
@@ -98,7 +98,7 @@ class SignInLinksControllerTest < ActionDispatch::IntegrationTest
       post session_path, params: { email_address: @user.email_address, password: FIXTURE_PASSWORD }, env: { "REMOTE_ADDR" => "198.51.100.1" }
     end
 
-    path = ActionMailer::Base.deliveries.last.text_part.body.to_s[%r{/sign_in_links/[A-Za-z0-9=_-]+}]
+    path = ActionMailer::Base.deliveries.last.text_part.body.to_s[%r{/sign_in_link\?token=\S+}]
 
     post path
     assert_redirected_to new_two_factor_challenge_path
@@ -125,9 +125,9 @@ class SignInLinksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "guessing link tokens is rate limited" do
-    10.times { post sign_in_link_path("guess-#{rand(10_000)}") }
+    10.times { post sign_in_link_path, params: { token: "guess-#{rand(10_000)}" } }
 
-    post sign_in_link_path(@user.generate_token_for(:email_sign_in))
+    post sign_in_link_path, params: { token: @user.generate_token_for(:email_sign_in) }
     assert_equal "Try again later.", flash[:alert]
     assert_nil cookies[:session_id].presence
   end
@@ -136,7 +136,7 @@ class SignInLinksControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:two)
     previous = Current.session
 
-    post sign_in_link_path(@user.generate_token_for(:email_sign_in))
+    post sign_in_link_path, params: { token: @user.generate_token_for(:email_sign_in) }
     assert_redirected_to new_two_factor_challenge_path
     assert_not Session.exists?(previous.id)
   end

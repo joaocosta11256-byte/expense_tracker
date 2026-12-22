@@ -4,6 +4,6 @@
   <h1 class="font-bold text-3xl text-pine-900 tracking-tight">Finish signing in</h1>
   <p class="mt-2 text-bark-600">Signing in as <strong><%= @user.email_address %></strong>.</p>
 
-  <%= button_to "Sign in", sign_in_link_path(params[:token]), form: { data: { turbo: false }, class: "mt-6" },
+  <%= button_to "Sign in", sign_in_link_path, params: { token: params[:token] }, form: { data: { turbo: false }, class: "mt-6" },
         class: "rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
 </div>

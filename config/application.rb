@@ -23,6 +23,9 @@ module ExpenseTracker
     config.active_storage.previewers = []
     config.active_storage.logger = Logger.new(nil)
 
+    # At debug level it writes whole emails, with their sign-in and reset links
+    config.action_mailer.logger = nil
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

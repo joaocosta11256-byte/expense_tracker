@@ -23,18 +23,18 @@ class PasswordsController < ApplicationController
   def update
     # has_secure_password ignores a blank password, so update would "succeed" without changing it
     if params[:password].blank?
-      redirect_to edit_password_path(params[:token]), alert: "Password can't be blank."
+      redirect_to edit_password_path(token: params[:token]), alert: "Password can't be blank."
     elsif @user.update(params.permit(:password, :password_confirmation))
       @user.sessions.destroy_all
       redirect_to new_session_path, notice: "Password has been reset."
     else
-      redirect_to edit_password_path(params[:token]), alert: @user.errors.full_messages.to_sentence
+      redirect_to edit_password_path(token: params[:token]), alert: @user.errors.full_messages.to_sentence
     end
   end
 
   private
     def set_user_by_token
-      @user = User.find_by_password_reset_token!(params[:token])
+      @user = User.find_by_password_reset_token!(params[:token].to_s)
     rescue ActiveSupport::MessageVerifier::InvalidSignature
       redirect_to new_password_path, alert: "Password reset link is invalid or has expired."
     end

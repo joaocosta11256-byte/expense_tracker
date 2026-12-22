@@ -174,7 +174,7 @@ class TwoFactorTest < ActionDispatch::IntegrationTest
 
   test "a sign in left halfway doesn't survive a password reset" do
     sign_in_with_password users(:one)
-    put password_path(users(:one).password_reset_token), params: { password: "a-brand-new-passphrase", password_confirmation: "a-brand-new-passphrase" }
+    put password_path, params: { token: users(:one).password_reset_token, password: "a-brand-new-passphrase", password_confirmation: "a-brand-new-passphrase" }
 
     post two_factor_challenge_path, params: { code: current_code(users(:one)) }
     assert_redirected_to new_session_path
@@ -210,7 +210,7 @@ class TwoFactorTest < ActionDispatch::IntegrationTest
   end
 
   test "an emailed sign-in link still asks for the second factor" do
-    post sign_in_link_path(users(:one).generate_token_for(:email_sign_in))
+    post sign_in_link_path, params: { token: users(:one).generate_token_for(:email_sign_in) }
     assert_redirected_to new_two_factor_challenge_path
     assert_nil cookies[:session_id].presence
 

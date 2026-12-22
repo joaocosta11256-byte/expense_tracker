@@ -21,7 +21,7 @@ class SignInLinksController < ApplicationController
 
   private
     def set_user_by_token
-      @user = User.find_by_token_for(:email_sign_in, params[:token])
+      @user = User.find_by_token_for(:email_sign_in, params[:token].to_s)
       redirect_to new_session_path, alert: "Sign-in link is invalid or has expired." unless @user
     end
 
