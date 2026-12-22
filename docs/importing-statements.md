@@ -1,0 +1,36 @@
+# Importing a bank statement
+
+Upload a CSV file under Import, say which columns hold the date, description and amount, review the rows and confirm. Try it with the invented [`sample-statement.csv`](sample-statement.csv).
+
+## What it reads
+
+- **Limits:** 1 MB, 2000 lines and 30 columns per file. Three statements waiting and 10 uploads per 10 minutes for each user.
+- **Files:** `;`, `,` or tab between columns, in UTF-8 or Windows-1252.
+- **Rows:** every line from the header on must have the same number of columns. One that doesn't, such as a line of totals, makes the app reject the whole file.
+- **Dates:** `yyyy-mm-dd`, or day first (`dd/mm/yyyy`, `dd-mm-yyyy`, `dd.mm.yyyy`), from 1970 to next year. Two-digit years are rejected.
+- **Amounts:** `1.234,56` or `1,234.56`, in one signed column or in a debit and a credit column.
+
+These are common conventions chosen for this project. They were not checked against any bank's documentation.
+
+The number format is chosen once for the whole file. It is suggested when the values prove it: `1,000` alone doesn't, since it can be one or one thousand, so the app asks.
+
+## How it works
+
+1. **Upload.** The number of lines is checked before the file is parsed, because parsing a hostile file is slow. The header is the first line with the usual number of columns, and another one can be chosen. The rows are stored encrypted.
+2. **Mapping.** Columns are guessed from their names, in English and Portuguese, or taken from the last file with the same headers.
+3. **Preview.** Each row is worked out from the stored cells, the mapping and the rules every time the page is shown. A negative amount is an expense and a positive one is income.
+4. **Review.** Every row needs a category. It comes from the first [rule](#rules) that matches, or is chosen by hand, one row at a time or for all that are missing one. Dates, amounts and descriptions can be corrected, and rows can be skipped.
+5. **Confirm.** Every ready row becomes an entry, all or none. If the preview changed after it was opened, for example in another tab, nothing is written and the page asks for another look. Confirming twice adds nothing the second time. Rows with an error or without a category are left out.
+
+After confirming, the statement's rows are deleted. One that is never confirmed can't be opened after 24 hours, and an hourly job deletes it. What stays is the column mapping, for the next file with the same headers, with a keyed hash that recognises them, the number of rows and the dates.
+
+## Rules
+
+A rule gives a category to every description that contains its text. Case, accents and extra spaces don't matter. The first rule in the list wins, and the order can be changed. Each user can have 200. If the category is of the wrong kind for a row, such as an expense category on a refund, the row shows an error until another one is chosen.
+
+## Rows left out by default
+
+- **Already imported.** Rows are recognised by date, amount and description. Identical rows are counted, so two real purchases stay two.
+- **Possibly recurring.** Rows with the same amount and kind as something a recurring entry posted within 3 days. This is a guess: it can miss a row, or mark the wrong one when there are several alike.
+
+Either can be included by hand. Entries typed in by hand are not matched, so check the preview for purchases already recorded.

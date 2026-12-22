@@ -1,161 +1,258 @@
 # Expense Tracker
 
-A personal finance management application built with Rails 8.1, featuring user accounts with mandatory two-factor authentication, CSV export, monthly budgets, expense filtering, and a futuristic design with an earthy palette.
+A personal finance app built with Rails 8.1: record income and expenses, set monthly budgets, import bank statements, keep receipts and see where the money goes. Every account is private and protected by mandatory two-factor authentication.
+
+It is a portfolio project. It runs locally and is not deployed anywhere.
+
+![Dashboard with charts of the month's expenses and the budget bars](docs/images/dashboard.png)
+
+| Spending insights | Reviewing a bank statement |
+|---|---|
+| ![A month compared with the average of the months before](docs/images/insights.png) | ![Rows of a statement with their category and status](docs/images/import-preview.png) |
+
+*The data in the screenshots is invented: it comes from the seeds and the sample statement, plus a few rules added by hand.*
+
+**Contents:** [Features](#features) · [Getting started](#getting-started) · [Tests](#tests) · [Architecture](#architecture) · [Security](#security) · [Known limitations](#known-limitations) · [License](#license)
 
 ## Features
 
-- [x] **Accounts:** Sign up, sign in and password reset; every user only ever sees their own categories and entries
-- [x] **Two-Factor Authentication:** Mandatory TOTP codes from an authenticator app, with single-use recovery codes
-- [x] **Account Protection:** Rate limiting, a one-time emailed sign-in link instead of a lockout after repeated failed sign ins, expiring sessions and a strict Content-Security-Policy
-- [x] **CSV Export:** Export filtered entries to CSV with monthly archive support (`entries.csv` / `entries-YYYY-MM.csv`)
-- [x] **Monthly Filtering:** Filter entries by month on the Entries listing and the Dashboard (Dashboard defaults to the current month)
-- [x] **Monthly Reports:** Monthly expense overviews with daily breakdown charts
-- [x] **Budget Alerts:** Set and track monthly budget limits per expense category with progress bars (green <80%, amber 80-99%, red ≥100%)
-- [x] **Daily Expenses Chart:** Visual daily spending breakdown using column charts
-- [x] **EUR Formatting:** Proper currency display ("25.50 €")
-- [x] **Bank Statement Import:** Import CSV bank statements with categorization rules, a preview to review every row, and duplicate detection
-- [x] **Receipts:** Attach a photo or PDF to an entry, only ever served to its owner; photos lose their location and get a thumbnail
-- [x] **Recurring Entries:** Monthly or yearly expenses and income (rent, salary, subscriptions) posted automatically by a Solid Queue job, with pause and resume
-- [x] **Savings Goals:** Deposits and withdrawals per goal, with a projected date from the pace of the last three months and the monthly amount a target date needs
-- [x] **Spending Insights:** A month compared with the average of the three before, the categories that rose the most, the share posted by recurring entries, unusual expenses and an end of month estimate
+- **Entries:** income and expenses by category, filtered by month, edited in place and exported to CSV.
+- **Dashboard:** expenses by category and by day, with a quick entry dialog that updates the page without a reload.
+- **Budgets:** a monthly limit per category, green below 80%, amber from 80% and red from 100%.
+- **Recurring entries:** rent, salary or subscriptions posted every month or year by a background job, with pause and resume.
+- **Savings goals:** deposits and withdrawals, a projected date from the recent pace, and the monthly amount a target date needs.
+- **Bank statement import:** CSV upload, column mapping, categorization rules, a preview of every row and duplicate detection. [How it works](docs/importing-statements.md)
+- **Receipts:** a photo or PDF per entry, only ever served to its owner. [How it works](docs/receipts.md)
+- **Spending insights:** a month against the average of the three before, unusual expenses and an end of month estimate. [How it works](docs/spending-insights.md)
+- **Accounts:** sign up, password reset, two-factor authentication with recovery codes, and sessions that expire.
 
-## Tech Stack
+## Getting started
 
-- **Backend:** Ruby 3.3.14, Rails 8.1
-- **Database:** SQLite
-- **Files:** Active Storage, with libvips (`ruby-vips`) for images
-- **Background jobs:** Solid Queue with its own SQLite database, running inside Puma in development
-- **Frontend:** Tailwind CSS v4 (via tailwindcss-rails), Hotwire (Turbo + Stimulus), importmap
-- **Authentication:** Rails 8 authentication generator, TOTP via `rotp` and `rqrcode`, Active Record Encryption for 2FA secrets
-- **Testing:** Minitest with fixtures, system tests with headless Chrome
-- **Design:** Futuristic earthy palette (beige, dark green, dark brown) with a glass navbar and 3D cards
+### With Ruby
 
-## Skills Demonstrated
+You need Ruby 3.3.14 and libvips 8.13 or later (`apt install libvips` or `brew install vips`). Without libvips the app still runs, but receipts can only be PDFs and some tests fail.
 
-- [x] **Full-Stack Rails:** Models, Controllers, Views, Routing, Active Record ORM
-- [x] **Database Design:** Schema design with proper relationships and constraints
-- [x] **Security:** Per-user data scoping, mandatory 2FA, rate limiting, session expiry, CSP and a NIST-style password policy
-- [x] **CSS/Responsive Design:** Tailwind CSS v4 with responsive layouts and custom design tokens
-- [x] **JavaScript/Interactivity:** Hotwire (Turbo for navigation, small Stimulus controllers for interactivity)
-- [x] **Data Visualization:** Chartkick charts for daily expenses and trend analysis
-- [x] **CSV Processing:** Data export and formatting
-- [x] **Testing:** Model, controller, integration and system tests with Minitest and fixtures (TDD)
-
-## Current State
-
-The application includes:
-
-* User accounts with mandatory two-factor authentication
-* Entry model with category associations, scoped per user
-* Category budgeting with monthly limits and visual progress indicators
-* Monthly filters, CSV export, per-category budgets, and a visual redesign (beige/green/brown palette), all implemented with TDD
-* Unit, integration and system tests (see Running Tests)
-* Responsive dashboard with spending overview and budget tracking
-
-## Getting Started
-
-### Prerequisites
-
-- Ruby 3.3.14, SQLite and libvips 8.13 or later (`apt install libvips`, `brew install vips`), **or** Docker
-
-Without libvips the app still runs, but receipts can only be PDFs and some tests fail.
-
-### Setup
-
-1. Clone the repository
 ```bash
 git clone <repository-url>
 cd expense_tracker
-```
-
-2. Install dependencies, create the database (with demo data) and build the CSS
-```bash
-bin/setup --skip-server
+bin/setup --skip-server        # gems, database and demo data
 bin/rails tailwindcss:build
-```
-
-3. Start the development server
-```bash
 bin/dev
 ```
 
-The application will be available at `http://localhost:3000`
+### With Docker
 
-No API keys or secret files are needed: in development, Rails generates a local secret in `tmp/local_secret.txt` (gitignored) and the encryption keys are derived from it.
-
-#### With Docker (no local Ruby)
+No Ruby needed. From the cloned folder:
 
 ```bash
-docker run --rm -it -p 3000:3000 -e BINDING=0.0.0.0 -v "$PWD:/app" -w /app ruby:3.3.14 \
-  bash -c "apt-get update && apt-get install -y --no-install-recommends libvips && bin/setup --skip-server && bin/rails tailwindcss:build && bin/dev"
+docker run --rm -it --name expense_tracker -p 3000:3000 -e BINDING=0.0.0.0 -v "${PWD}:/app" -w /app ruby:3.3.14 bash -c "apt-get update && apt-get install -y --no-install-recommends libvips && bin/setup --skip-server && bin/rails tailwindcss:build && bin/dev"
 ```
 
-### Demo account
+The line works in bash, zsh and PowerShell. In Git Bash, put `MSYS_NO_PATHCONV=1` before it. The gems live in the container, so they are installed again each time it is created.
 
-Sign in with `demo@example.com` / `sunny-ledger-garden` (created by the seeds, development only). On the first sign in you will be asked to set up two-factor authentication with any authenticator app (Google Authenticator, 1Password, Authy...). Keep the recovery codes it shows you.
+### Signing in
 
-Emails sent in development (password resets, sign-in links) are not delivered: open `http://localhost:3000/letter_opener` to read them.
+Open `http://localhost:3000` and sign in with `demo@example.com` / `sunny-ledger-garden`, or create an account. The first sign in asks you to set up two-factor authentication: scan the QR code with any authenticator app and keep the recovery codes.
 
-### Running Tests
+- The demo account comes from the seeds, which only run in development.
+- Emails (password resets and sign-in links) are not sent in development. Read them at `http://localhost:3000/letter_opener`.
+- No API keys or secret files are needed. Rails creates a random secret in `tmp/local_secret.txt`, and the encryption keys derive from it. If you delete that file, the stored two-factor secrets can't be read any more: `bin/rails db:reset` starts over with a new database.
+- A database created before the app had user accounts can't be migrated if it already has categories. It needs `bin/rails db:reset` too.
 
-Run the full test suite:
+## Tests
+
 ```bash
-bin/rails test
+bin/rails test           # models, controllers, integration and jobs
+bin/rails test:system    # in a real browser: needs Chrome or Chromium
 ```
 
-Run the system tests (needs Chrome or Chromium):
-```bash
-bin/rails test:system
+With the Docker command above running, use `docker exec expense_tracker bin/rails test` from another terminal. The system tests don't run in that container: it has no browser, and Chrome's sandbox doesn't start as root.
+
+`bin/ci` runs the setup (which clears the local logs), RuboCop, bundler-audit, importmap audit, Brakeman and the unit tests in one go. GitHub Actions runs the same checks and tests, plus the system tests, on every pull request and on every push to `main`.
+
+The app was developed test first. For the main security features, the protections were also removed on purpose to confirm that a test fails without them.
+
+## Architecture
+
+A conventional server-rendered Rails monolith. Pages are ERB, Hotwire adds the parts that update in place, and there is no JavaScript build step.
+
+| Part | Choice |
+|---|---|
+| Language and framework | Ruby 3.3.14, Rails 8.1 |
+| Database | SQLite, with a second SQLite database for the job queue |
+| Background jobs | Solid Queue, running inside Puma in development |
+| Frontend | Turbo, Stimulus, Tailwind CSS v4, Chartkick and Chart.js through importmap |
+| Files | Active Storage on the local disk, libvips for images |
+| Authentication | Rails 8's generated authentication, extended with TOTP (`rotp`, `rqrcode`) |
+| Tests | Minitest, fixtures, Capybara with headless Chrome |
+
+### Where things are
+
+- `app/models/`: the Active Record models, plus plain Ruby objects for most of what calculates or parses:
+  - `Dashboard`, `SpendingInsights` and `SavingsProjection` produce the numbers a page shows.
+  - `Statement::*` turns a bank's file into rows, dates and amounts. It never touches the database.
+  - `Import::Preview` works out what each row would become, and `Import::Confirmation` writes the entries.
+  - `Entry::Receipt` checks an uploaded file, and `Entry::Receipt::Image` re-encodes it.
+- `app/controllers/`: thin controllers. Shared steps are concerns, such as `Authentication`, `PendingTwoFactor` and `ImportReview`.
+- `app/jobs/`: two jobs, scheduled in `config/recurring.yml`.
+- `app/javascript/controllers/`: four small Stimulus controllers, for dialogs, delete confirmations, password hints and filters that submit themselves.
+
+### Data model
+
+```mermaid
+erDiagram
+    User ||--o{ Session : "signs in with"
+    User ||--o{ RecoveryCode : has
+    User ||--o{ Category : owns
+    User ||--o{ SavingsGoal : owns
+    User ||--o{ CategorizationRule : owns
+    User ||--o{ Import : uploads
+    Category ||--o{ Entry : groups
+    Category ||--o{ RecurringEntry : groups
+    Category ||--o{ CategorizationRule : "assigned by"
+    RecurringEntry |o--o{ Entry : posts
+    SavingsGoal ||--o{ SavingsContribution : receives
+    Import ||--o{ ImportRow : contains
+    Category |o--o{ ImportRow : "chosen for"
 ```
 
-## Importing a bank statement
+- A category is either income or expense, and an entry takes its kind from its category. An entry's amount is always positive.
+- Entries belong to a user through their category, so there is one owner to check and no second column that could disagree.
+- An entry's receipt is an Active Storage attachment, left out of the diagram.
+- Deleting a category deletes its entries. Deleting a recurring entry keeps what it already posted.
 
-Upload a CSV file under Import, say which columns hold the date, description and amount, review the rows and confirm. Try it with the invented [`docs/sample-statement.csv`](docs/sample-statement.csv).
+### A request, from start to end
 
-- **Limits:** 1 MB, 2000 lines, 30 columns, 3 imports waiting and 10 uploads per 10 minutes per user. Descriptions of at most 255 characters. An unconfirmed statement can't be opened after 24 hours, and an hourly job deletes it.
-- **Formats:** `;`, `,` or tab as delimiter; UTF-8 or Windows-1252; dates as `yyyy-mm-dd` or day first (`dd/mm/yyyy`, `dd-mm-yyyy`, `dd.mm.yyyy`); `1.234,56` or `1,234.56`; one signed amount column or a debit and a credit column. These are common conventions chosen for this project, not checked against any bank's documentation.
-- **Left out by default:** rows already imported, and rows that look like something a recurring entry already posted (same amount and type, within 3 days). Either can be included by hand. Identical rows are counted, so two real purchases stay two. Entries you typed in by hand are not matched, so check the preview for purchases you have already recorded.
+1. `Authentication` finds the session from a signed cookie. It rejects expired sessions and those of users without two-factor authentication.
+2. The controller looks records up through `Current.user` (`Current.user.entries.find(id)`), never through the model alone. Someone else's id is a 404, the same as one that doesn't exist.
+3. When a form sends a `category_id`, it is looked up in the user's own categories. Another user's id becomes no category, and validation fails; in the import it is a 404.
+4. The page is rendered on the server.
 
-## Receipts
+The two scheduled jobs are the exception to rule 2, because they work for every user: one posts recurring entries to their own category, and the other deletes old statements.
 
-Every entry can have one receipt, attached on the entry's page. A new one replaces it, and deleting the entry or its category deletes it.
+### Updating in place
 
-- **Files:** JPEG, PNG, WebP or PDF, at most 10 MB, and 20 uploads per 10 minutes per user. The type is read from the content; the file's name and the type the browser sends are ignored. The original name is not kept.
-- **Access:** Active Storage's own routes serve a file to anyone who has its URL, so they are turned off (`draw_routes = false`). `ReceiptsController` is the only way to a receipt and looks it up through the signed-in user.
-- **Storage:** files are kept unencrypted in `storage/`, like the entries in the database, so protecting a stolen disk is up to disk encryption.
-- **Photos:** re-encoded on upload with libvips, turned upright and reduced to 3000 pixels on the longest side. The location, phone model and other metadata are dropped, and the original is not kept. Images over 50 megapixels are rejected from their header, before anything is decoded, JPEGs with more than 100 scans are rejected too, and each server process re-encodes one image at a time. The 10 MB limit is for the upload: a noisy PNG can come out a little larger. PDFs are kept as uploaded, metadata included, and have no thumbnail: making one would mean parsing untrusted PDFs on the server.
+- **Entry list:** each row is a Turbo Frame, so editing, cancelling and deleting replace that row only. The same URLs still work as full pages.
+- **Quick entry:** it answers with Turbo Streams that replace the charts, budgets, form and message. It has its own `QuickEntriesController` because Turbo accepts streams on every form submission: if `EntriesController#create` could answer with one, the normal form would stop redirecting.
+- **Deleting:** one shared `<dialog>` replaces the browser's confirmation. Its text contains names typed by users, so it is set as text, never as HTML.
 
-## Spending insights
+### Recurring entries
 
-Open them with the Insights button on the dashboard. Everything is worked out by the app when the page loads, from the signed-in user's own entries; nothing is stored or sent anywhere.
+An hourly job posts everything that is due, catching up on days when the app was off. It runs hourly rather than daily because Solid Queue doesn't replay a run it missed, and an extra run finds nothing to do.
 
-- **Period:** the current month is compared up to today with the same days of the months before (all of February when today is the 30th of March). Past months, and the last day of the current one, are compared whole. Entries dated after today don't count as spent. "Today" follows the app's time zone, UTC.
-- **Average:** taken over the three months before. A month without any expense is left out, because it is more likely unrecorded than free, and so is the month of the first entry unless it starts on the 1st. At least two months must be left. The page names the months it used.
-- **Categories that rose the most:** up to three, each at least 20% and 10 € over its average. There is no percentage when the average is zero.
-- **Recurring share:** counts what recurring entries posted, even if the recurring entry itself was deleted since. Regular expenses typed in or imported are not included.
-- **Unusual expenses:** up to five, each at least 20 € and three times the median of its category in the six months before. The median hardly moves when one past expense was huge. Categories with fewer than five expenses in those months, and what recurring entries posted, are not checked.
-- **End of month estimate:** only for the current month, before its last day: what was spent so far plus the average spent after this day in the months compared. A daily average times the days left would count a rent paid on the 1st over and over. If more than that average is already recorded for later in the month, the recorded amount is used. A recurring entry still to be posted this month only counts through what was spent in those months.
-- **Deleted categories:** deleting a category deletes its entries, so past totals and averages change too.
+- A lock and a unique index on the recurring entry and its date prevent posting twice.
+- Dates always count from the start date, so an entry on the 31st falls on 28 February and returns to 31 March.
+- Editing a recurring entry first posts what was already due on the old terms.
 
-## Project Structure
+### Amounts
 
-- `app/models/` - Active Record models (User, Session, Category, Entry, RecurringEntry, SavingsGoal, SavingsContribution, CategorizationRule, Import, ImportRow, RecoveryCode), plain Ruby objects (Dashboard, SpendingInsights, SavingsProjection, the `Statement` parsers, the import preview and confirmation) and the password policy and two-factor concerns
-- `app/controllers/` - Controllers for entries, receipts, categories and the dashboard, plus sign in, sign up, password reset, emailed sign-in links and two-factor authentication
-- `app/jobs/` - Background jobs; `config/recurring.yml` has their schedule
-- `app/views/` - ERB templates styled with Tailwind
-- `app/javascript/` - JavaScript entry point (Turbo, Stimulus controllers and Chart.js via importmap)
-- `test/` - Minitest model, controller, integration and system tests with fixtures
-- `db/` - Database migrations and seed data
+- Every amount field accepts `12.50` and `12,50`. `1,000` is rejected, because the comma could be a decimal or a thousands separator.
+- SQLite doesn't enforce a column's precision, so every amount has an upper limit in the model.
+- CSV exports put a `'` before descriptions and category names that start with a character a spreadsheet would run as a formula.
 
-## Next Steps
+## Security
 
-- [ ] Richer Hotwire interactions and an English-only interface
-- [x] Recurring entries with background jobs
-- [x] Bank statement (CSV) import with categorization rules
-- [x] Receipt attachments
-- [x] Savings goals
-- [x] Spending insights
+### Signing in
+
+```mermaid
+flowchart TD
+    A[Email and password] --> B{"10 failures for this account<br/>in 15 minutes?"}
+    B -- No --> C{Correct?}
+    C -- No --> D[Counts as a failure]
+    C -- Yes --> F{Two-factor set up?}
+    B -- Yes --> E["Same message either way.<br/>If correct, a one-time link is emailed"]
+    E -- link opened and confirmed --> F
+    F -- Yes --> G[Code or recovery code]
+    F -- No --> H[Scan the QR code and enter a code]
+    G --> I[Session starts]
+    H --> I
+```
+
+Until the code is right there is no session, only a pending state that lasts five minutes.
+
+### Protections
+
+- **Passwords:** hashed with bcrypt. The rules follow NIST SP 800-63B: at least 12 characters, no composition rules, and a check against 10,000 common passwords, including variations such as `Password1234!`.
+- **Two-factor authentication:** TOTP, required for everyone. A code works once. The secret is encrypted in the database. There are ten recovery codes, shown once and stored as hashes.
+- **Rate limits:** by IP address on signing in, signing up, two-factor codes and asking for a reset email. By account on two-factor codes at sign in (10 in 15 minutes and 50 a day) and on reset emails (5 in 15 minutes).
+- **Sessions:** they end after 7 days without use or 30 days in total. A password reset ends all of them. The cookie is signed, `HttpOnly` and `SameSite=Lax`, and `Secure` in production.
+- **Content Security Policy:** scripts only run from the app itself or with a nonce that changes on sign in and sign out. Nothing loads from another site.
+- **Uploads:** statements and receipts are limited in size and checked by content. Images are re-encoded, which removes their location and other metadata.
+- **Logs:** amounts, descriptions, names, rule patterns, emails and secrets are filtered from the parameters and the SQL values.
+- **Checks:** Brakeman, bundler-audit and importmap audit run in CI. Gitleaks is run by hand, and its configuration (`.gitleaks.toml`) only allows the test users' password.
+
+### Trade-offs
+
+These were deliberate, and each has a cost.
+
+**Signing in**
+
+- **A link instead of a lockout.** Blocking an account after failed attempts would let anyone lock its owner out. The emailed link keeps the owner in, but depends on their inbox. Requests sent at the same moment can go slightly over the limit of ten.
+- **Reset emails do have a hard limit per account.** Otherwise anyone could flood an inbox. The cost is that someone else can use up the limit.
+- **The first two-factor setup trusts the password.** Whoever signs in first to an account without it sets it up. Sign up leads straight into the setup, so the gap only exists for accounts that never finished it.
+- **Sign up says when an email is already registered,** and doesn't check that the address belongs to whoever signs up. Signing in and asking for a reset show the same message whether or not the account exists.
+- **The limit of five wrong codes in a row is a convenience.** It lives in the session cookie, which can be replayed. The limits per account are the real protection.
+- **Recovery codes use SHA-256, not bcrypt.** They are random (about 50 bits), so there is no dictionary to try, and a hash can be looked up directly.
+- **Few of the common passwords have 12 characters.** The list is useful because the password is also compared without its leading and trailing digits and symbols, and with substitutions such as `0` for `o` undone.
+
+**In the browser**
+
+- **Inline styles are allowed.** The charts and budget bars need `style-src 'unsafe-inline'`. Injected CSS can't run code, and `script-src` stays strict.
+- **Forms that start or end a session load the whole page.** The nonce changes at that moment, and Turbo would keep the old one.
+
+**Stored data**
+
+- **Entries and receipts are not encrypted.** Two-factor secrets and pending statements are. Protecting the rest from a stolen disk is left to disk encryption.
+- **The encryption keys in development derive from a local secret,** so no key is in the repository. Production reads its own from the credentials and refuses to start without them.
+- **Duplicate detection depends on the app's secret.** Imported rows are recognised by an HMAC, which says nothing about their content. If the secret changes, earlier imports are no longer recognised.
+- **Insights are not stored.** They are calculated from the user's entries on each request.
+
+**Uploads**
+
+- **The size is checked after the upload arrives.** Rack writes the whole body to disk first, so a deployment needs a limit in front of the app. Thruster has one, `MAX_REQUEST_BODY`, which is off by default.
+- **There is no total quota per user,** only limits per file and per 10 minutes.
+- **Images can use a lot of memory.** The worst accepted file I tried peaked near 900 MB, so each process re-encodes one upload at a time.
+- **PDFs are kept as sent, metadata included.** Cleaning them or making thumbnails would mean parsing untrusted PDFs. A text file that starts like a PDF is accepted, but is only ever served as a PDF.
+- **Confirming a statement blocks other writes.** All its rows go in one transaction, and SQLite has a single writer. With 2000 rows it took about 1.6 seconds on my machine; other writes wait up to 5.
+- **The limit of three pending statements relies on SQLite,** where Rails starts write transactions with an immediate lock. A row lock covers other databases.
+
+**Logs**
+
+- Dates, income or expense, IP addresses and browser names stay readable, and so does a name typed by hand into a URL such as `?category[name]=`.
+- Reset and sign-in links carry their token in the URL's path, which Rails doesn't filter. The tokens expire after 15 minutes and work once.
+- In development, the whole text of each email is logged.
+- At debug level, Rails logs malformed JSON as it was sent. Production logs at `info`.
+- The console also hides the filtered fields when it prints a record.
+
+**Dependencies**
+
+- `action_text-trix` comes with Rails, but the app doesn't use Action Text. It is kept up to date because bundler-audit fails CI on any advisory.
+
+### Before deploying it
+
+The production configuration is mostly what Rails generates, and it has never been used. At least this is missing:
+
+- a host name for the links in emails (it is still `example.com`), a sender address and an SMTP server;
+- new credentials with the encryption keys: the `config/credentials.yml.enc` in the repository can't be opened without its key, which is not published;
+- something to run the background jobs (`SOLID_QUEUE_IN_PUMA` or `bin/jobs`). Without it, emails aren't sent, recurring entries aren't posted on schedule and old statements aren't deleted;
+- a decision on the cache, which holds the rate limit counters. Production doesn't set a store, so Rails uses files in `tmp/cache`: they are shared by the processes on one machine, but not between machines, and are lost when a container is replaced. In development the counters are in memory and restart with the server;
+- a limit on the size of requests, as explained above;
+- the allowed host names (`config.hosts`).
+
+Solid Cache, Solid Cable and Kamal are in the `Gemfile` because Rails includes them. They are not set up.
+
+## Known limitations
+
+- "Today" is in UTC, so around midnight an entry can count for the day before or after.
+- A lost authenticator app can't be replaced with a new one. The recovery codes still sign in, but once all ten are used the account can't be opened.
+- Amounts are in euros only.
+- An entry accepts amounts below one cent, such as `0.001`.
+- Two categories with the same name are added together in the dashboard's chart.
+- The budgets run several queries per category. That is fine for a personal account, but wouldn't be with hundreds of categories.
+- Deleting the last entry in the list leaves it blank, without the "No entries found" message, until the page is reloaded.
+- When importing, the header has to be in the first ten lines, and entries typed in by hand are not recognised as duplicates.
+- On a phone, the navigation bar scrolls sideways instead of opening a menu.
 
 ## License
 
-This is a personal portfolio project.
+[MIT](LICENSE). The password list and the JavaScript libraries in the repository have their own notices, in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
