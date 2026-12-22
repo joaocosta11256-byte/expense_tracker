@@ -1,0 +1,27 @@
+<% content_for :title, "Replace authenticator app" %>
+
+<div class="w-full max-w-md mx-auto bg-sand-50/80 backdrop-blur rounded-2xl p-8 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
+  <%= render "shared/flash" %>
+
+  <h1 class="font-bold text-3xl text-pine-900 tracking-tight">Replace your app</h1>
+  <p class="mt-2 text-bark-600">First, confirm it's you. Your current app keeps working until the new one is confirmed.</p>
+
+  <%# Full page load: the session is renewed, which rotates the CSP nonce %>
+  <%= form_with url: two_factor_replacement_path, class: "contents", data: { turbo: false, controller: "submit-once", action: "submit->submit-once#guard pageshow@window->submit-once#reset" } do |form| %>
+    <div class="my-5">
+      <%= form.label :password, "Password", class: "font-medium" %>
+      <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "block w-full rounded-xl border border-sand-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-pine-500" %>
+    </div>
+
+    <div class="my-5">
+      <%= form.label :code, "Current code", class: "font-medium" %>
+      <%= form.text_field :code, required: true, autocomplete: "one-time-code", maxlength: 11, class: "block w-full rounded-xl border border-sand-300 bg-white px-3 py-2 mt-2 shadow-sm focus:outline-pine-500 font-mono tracking-widest" %>
+      <p class="mt-1 text-sm text-bark-400">From your current app, or an unused recovery code if you lost it. A recovery code is used up even if you don't finish.</p>
+    </div>
+
+    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+      <%= form.submit "Continue", class: "rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+      <%= link_to "Cancel", recovery_codes_path, class: "text-sm text-bark-600 underline hover:no-underline" %>
+    </div>
+  <% end %>
+</div>

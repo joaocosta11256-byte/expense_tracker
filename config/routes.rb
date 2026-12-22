@@ -7,6 +7,7 @@ Rails.application.routes.draw do
   namespace :two_factor do
     resource :challenge, only: %i[ new create ]
     resource :setup, only: %i[ new create ]
+    resource :replacement, only: %i[ new create edit update ]
   end
   resource :recovery_codes, only: %i[ show create ]
   get "dashboard/index"

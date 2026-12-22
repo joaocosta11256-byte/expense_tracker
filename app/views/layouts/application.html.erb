@@ -26,6 +26,19 @@
 
   <body class="min-h-screen bg-sand-100 bg-linear-to-b from-sand-50 to-sand-200 text-bark-800">
     <%= render "shared/navbar" %>
+    <% if flash[:recovery_codes_left] %>
+      <div class="container mx-auto mt-24 -mb-20 px-5">
+        <p class="py-2 px-3 bg-amber-50 text-amber-800 font-medium rounded-md" id="recovery_codes_left">
+          <% if flash[:recovery_codes_left].zero? %>
+            That was your last recovery code. If you still have your authenticator app,
+            <%= link_to "generate new codes", recovery_codes_path, class: "underline hover:no-underline" %> before signing out.
+          <% else %>
+            You have <%= pluralize(flash[:recovery_codes_left], "recovery code") %> left. Lost your authenticator app?
+            <%= link_to "Replace it", new_two_factor_replacement_path, class: "underline hover:no-underline" %>.
+          <% end %>
+        </p>
+      </div>
+    <% end %>
     <main class="container mx-auto mt-24 px-5 pb-16 flex">
       <%= yield %>
     </main>

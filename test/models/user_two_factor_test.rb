@@ -105,4 +105,31 @@ class UserTwoFactorTest < ActiveSupport::TestCase
     codes = users(:one).regenerate_recovery_codes!
     assert_not users(:two).consume_recovery_code(codes.first)
   end
+
+  test "replacing needs a valid code from the new secret" do
+    user = users(:one)
+    old, secret = user.otp_secret, User.generate_otp_secret
+
+    assert_nil user.replace_two_factor!(secret, "000000", replacing: user.credentials_stamp)
+    assert_equal old, user.reload.otp_secret
+
+    assert_equal User::RECOVERY_CODE_COUNT, user.replace_two_factor!(secret, ROTP::TOTP.new(secret).now, replacing: user.credentials_stamp).size
+    assert_equal secret, user.reload.otp_secret
+  end
+
+  test "only one of two replacements started from the same authenticator wins" do
+    first, second = User.find(users(:one).id), User.find(users(:one).id)
+    digest = first.credentials_stamp
+    secret_a, secret_b = User.generate_otp_secret, User.generate_otp_secret
+
+    assert first.replace_two_factor!(secret_a, ROTP::TOTP.new(secret_a).now, replacing: digest)
+    assert_nil second.replace_two_factor!(secret_b, ROTP::TOTP.new(secret_b).now, replacing: digest)
+    assert_equal secret_a, users(:one).reload.otp_secret
+  end
+
+  test "replacing can't turn two-factor on" do
+    secret = User.generate_otp_secret
+    assert_nil @user.replace_two_factor!(secret, ROTP::TOTP.new(secret).now, replacing: @user.credentials_stamp)
+    assert_not @user.reload.two_factor_enabled?
+  end
 end

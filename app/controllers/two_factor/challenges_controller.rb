@@ -17,8 +17,12 @@ class TwoFactor::ChallengesController < ApplicationController
   end
 
   def create
-    if pending_two_factor_user.verify_otp(params[:code]) || pending_two_factor_user.consume_recovery_code(params[:code])
+    if pending_two_factor_user.verify_otp(params[:code])
       complete_two_factor_sign_in
+      redirect_to after_authentication_url
+    elsif pending_two_factor_user.consume_recovery_code(params[:code])
+      complete_two_factor_sign_in
+      flash[:recovery_codes_left] = Current.user.recovery_codes.where(used_at: nil).count
       redirect_to after_authentication_url
     elsif record_failed_code_attempt
       redirect_to new_session_path, alert: "Too many wrong codes. Please sign in again."

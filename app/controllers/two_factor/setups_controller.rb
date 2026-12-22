@@ -11,7 +11,6 @@ class TwoFactor::SetupsController < ApplicationController
     # Kept in the encrypted session until a code proves the app has it; only then is it saved
     session[:pending_two_factor]["otp_secret"] ||= User.generate_otp_secret
     @secret = session[:pending_two_factor]["otp_secret"]
-    @qr_code = RQRCode::QRCode.new(pending_two_factor_user.otp_provisioning_uri(@secret))
   end
 
   def create

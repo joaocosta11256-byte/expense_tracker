@@ -35,4 +35,10 @@
       <%= form.submit "Generate new codes", class: "rounded-full px-5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
     <% end %>
   </div>
+
+  <div class="mt-8 pt-6 border-t border-sand-200">
+    <h2 class="font-semibold text-lg text-bark-600">Authenticator app</h2>
+    <p class="mt-1 mb-4 text-sm text-bark-600">New phone, or lost the old one? You need your password and a code from the old app, or a recovery code.</p>
+    <%= link_to "Replace authenticator app", new_two_factor_replacement_path, class: "text-sm text-bark-600 underline hover:no-underline" %>
+  </div>
 </div>

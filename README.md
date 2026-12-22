@@ -24,7 +24,7 @@ It is a portfolio project. It runs locally and is not deployed anywhere.
 - **Bank statement import:** CSV upload, column mapping, categorization rules, a preview of every row and duplicate detection. [How it works](docs/importing-statements.md)
 - **Receipts:** a photo or PDF per entry, only ever served to its owner. [How it works](docs/receipts.md)
 - **Spending insights:** a month against the average of the three before, unusual expenses and an end of month estimate. [How it works](docs/spending-insights.md)
-- **Accounts:** sign up, password reset, two-factor authentication with recovery codes, and sessions that expire.
+- **Accounts:** sign up, password reset, two-factor authentication with recovery codes and a replaceable authenticator app, and sessions that expire.
 
 ## Getting started
 
@@ -95,7 +95,7 @@ A conventional server-rendered Rails monolith. Pages are ERB, Hotwire adds the p
   - `Entry::Receipt` checks an uploaded file, and `Entry::Receipt::Image` re-encodes it.
 - `app/controllers/`: thin controllers. Shared steps are concerns, such as `Authentication`, `PendingTwoFactor` and `ImportReview`.
 - `app/jobs/`: two jobs, scheduled in `config/recurring.yml`.
-- `app/javascript/controllers/`: four small Stimulus controllers, for dialogs, delete confirmations, password hints and filters that submit themselves.
+- `app/javascript/controllers/`: five small Stimulus controllers, for dialogs, delete confirmations, password hints, filters that submit themselves and forms that must be sent once.
 
 ### Data model
 
@@ -170,12 +170,22 @@ flowchart TD
 
 Until the code is right there is no session, only a pending state that lasts five minutes.
 
+### Replacing the authenticator app
+
+For a new phone, or a lost one. It starts on the Security page, signed in:
+
+1. Confirm the password and a code: from the old app, or an unused recovery code. The session gets a new cookie, so a stolen copy of the old one never sees the next step.
+2. Scan a new QR code. The old app still works, and leaving here changes nothing except that a recovery code used in step 1 is spent.
+3. Enter a code from the new app within ten minutes. Only now does the old app stop working. The recovery codes are replaced, every other session ends and the owner gets an email.
+
+Until step 3 the new secret is only in the encrypted session cookie. It is tied to that session, the password and the app being replaced, so an old cookie can't bring it back later.
+
 ### Protections
 
 - **Passwords:** hashed with bcrypt. The rules follow NIST SP 800-63B: at least 12 characters, no composition rules, and a check against 10,000 common passwords, including variations such as `Password1234!`.
 - **Two-factor authentication:** TOTP, required for everyone. A code works once. The secret is encrypted in the database. There are ten recovery codes, shown once and stored as hashes.
-- **Rate limits:** by IP address on signing in, signing up, two-factor codes and asking for a reset email. By account on two-factor codes at sign in (10 in 15 minutes and 50 a day) and on reset emails (5 in 15 minutes).
-- **Sessions:** they end after 7 days without use or 30 days in total. A password reset ends all of them and any sign in left halfway. The cookie is signed, `HttpOnly` and `SameSite=Lax`, and `Secure` in production.
+- **Rate limits:** by IP address on signing in, signing up, two-factor codes and asking for a reset email. By account on two-factor codes at sign in and on replacing the authenticator app (10 in 15 minutes and 50 a day, counted apart), on generating recovery codes (10 in 15 minutes) and on reset emails (5 in 15 minutes).
+- **Sessions:** they end after 7 days without use or 30 days in total. A password reset ends all of them and any sign in left halfway, and replacing the authenticator app ends all but the current one, which gets a new cookie. The cookie is signed, `HttpOnly` and `SameSite=Lax`, and `Secure` in production.
 - **Content Security Policy:** scripts only run from the app itself or with a nonce that changes on sign in and sign out. Nothing loads from another site.
 - **Uploads:** statements and receipts are limited in size and checked by content. Images are re-encoded, which removes their location and other metadata.
 - **Logs:** amounts, descriptions, names, rule patterns, emails and secrets are filtered from the parameters and the SQL values.
@@ -190,6 +200,10 @@ These were deliberate, and each has a cost.
 - **A link instead of a lockout.** Blocking an account after failed attempts would let anyone lock its owner out. The emailed link keeps the owner in, but depends on their inbox. Requests sent at the same moment can go slightly over the limit of ten.
 - **Reset emails do have a hard limit per account.** Otherwise anyone could flood an inbox. The cost is that someone else can use up the limit.
 - **The first two-factor setup trusts the password.** Whoever signs in first to an account without it sets it up. Sign up leads straight into the setup, so the gap only exists for accounts that never finished it.
+- **Losing the authenticator app and every recovery code locks the account for good.** An emailed way out would make the inbox enough to skip the second factor.
+- **Replacing a lost app takes two recovery codes,** one to sign in and another to confirm. Someone who signs in with their last code can't replace the app any more, so signing in with a recovery code shows how many are left.
+- **The new key is as safe as the browser during those ten minutes.** Someone who copies its cookies after step 1 could see the key, and even finish the replacement. The rate limits and the email don't prevent that.
+- **The email about a replaced app is only a warning.** It can't undo the change. Whoever did it had the password and a code; resetting the password signs them out, but the owner still needs the new app to get back in.
 - **Sign up says when an email is already registered,** and doesn't check that the address belongs to whoever signs up. Signing in and asking for a reset show the same message whether or not the account exists.
 - **The limit of five wrong codes in a row is a convenience.** It lives in the session cookie, which can be replayed. The limits per account are the real protection.
 - **Recovery codes use SHA-256, not bcrypt.** They are random (about 50 bits), so there is no dictionary to try, and a hash can be looked up directly.
@@ -244,7 +258,6 @@ Solid Cache, Solid Cable and Kamal are in the `Gemfile` because Rails includes t
 ## Known limitations
 
 - "Today" is in UTC, so around midnight an entry can count for the day before or after.
-- A lost authenticator app can't be replaced with a new one. The recovery codes still sign in, but once all ten are used the account can't be opened.
 - Amounts are in euros only.
 - An entry accepts amounts below one cent, such as `0.001`.
 - Two categories with the same name are added together in the dashboard's chart.

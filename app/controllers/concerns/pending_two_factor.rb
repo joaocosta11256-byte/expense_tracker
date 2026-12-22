@@ -7,6 +7,8 @@ module PendingTwoFactor
   PENDING_TIMEOUT = 5.minutes
   MAX_CODE_ATTEMPTS = 5
 
+  included { helper_method :pending_two_factor_user }
+
   private
     def begin_two_factor_for(user)
       session[:pending_two_factor] = { "user_id" => user.id, "started_at" => Time.current.to_i, "attempts" => 0, "stamp" => user.credentials_stamp }

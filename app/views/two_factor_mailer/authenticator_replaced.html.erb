@@ -1,0 +1,11 @@
+<p>
+  The authenticator app of your Expense Tracker account was replaced on <%= @replaced_at.utc.to_fs(:long) %> UTC.
+  The old app and the old recovery codes no longer work, and every other session was signed out.
+</p>
+
+<p>If this was you, there is nothing else to do.</p>
+
+<p>
+  If it wasn't, someone knows your password:
+  <%= link_to "reset it now", new_password_url %>. That also signs them out.
+</p>

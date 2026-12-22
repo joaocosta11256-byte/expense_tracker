@@ -44,6 +44,22 @@ module User::TwoFactor
     end
   end
 
+  # Swaps the authenticator once a code proves the new one has the secret, and signs out every session.
+  # `replacing` is the credentials stamp from when the user confirmed it was them. Returns the new recovery codes, or nil.
+  def replace_two_factor!(secret, code, replacing:)
+    timestamp = matching_otp_timestamp(secret, code)
+    return unless timestamp
+
+    # Compared under the lock, so of two replacements racing only the first one counts
+    with_lock do
+      next unless two_factor_enabled? && credentials_stamp == replacing
+
+      update!(otp_secret: secret, otp_last_used_at: timestamp)
+      sessions.destroy_all
+      regenerate_recovery_codes!
+    end
+  end
+
   def verify_otp(code)
     code = normalize_otp(code)
     return false unless two_factor_enabled? && code

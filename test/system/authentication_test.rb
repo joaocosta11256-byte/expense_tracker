@@ -64,4 +64,37 @@ class AuthenticationTest < ApplicationSystemTestCase
 
     assert_text "Password is too common"
   end
+
+  test "replacing the authenticator app" do
+    user = users(:one)
+    sign_in_through_form(user)
+    click_on "Security"
+    click_on "Replace authenticator app"
+
+    user.update_column(:otp_last_used_at, nil)
+    fill_in "Password", with: FIXTURE_PASSWORD
+    fill_in "Current code", with: ROTP::TOTP.new(user.otp_secret).now
+    # A second submit would carry the old cookie and end up signed out
+    second_submit_blocked = evaluate_script(<<~JS)
+      (() => {
+        const form = document.querySelector("form[action='/two_factor/replacement']")
+        form.requestSubmit()
+        return !form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))
+      })()
+    JS
+    assert second_submit_blocked
+
+    assert_selector "h1", text: "Scan with your new app"
+    secret = find("#otp_secret").text.delete(" ")
+    fill_in "Code from the new app", with: ROTP::TOTP.new(secret).now
+    click_on "Replace app"
+    assert_selector "li.recovery-code", count: User::RECOVERY_CODE_COUNT
+    click_on "I've saved them, continue"
+    assert_selector "h1", text: "Dashboard"
+
+    click_on "Sign out"
+    assert_selector "h1", text: "Sign in"
+    sign_in_through_form(user.reload)
+    assert_selector "h1", text: "Dashboard"
+  end
 end

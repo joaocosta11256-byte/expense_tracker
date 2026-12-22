@@ -9,14 +9,7 @@
     Scan this QR code with it:
   </p>
 
-  <%# A data: image instead of inline SVG, so no markup has to be marked html_safe %>
-  <div class="mt-5 mx-auto w-48 rounded-xl bg-white p-3 border border-sand-200">
-    <%= image_tag "data:image/svg+xml;base64,#{Base64.strict_encode64(@qr_code.as_svg(module_size: 4, standalone: true, use_path: true, viewbox: true))}",
-          alt: "QR code for your authenticator app", class: "w-full" %>
-  </div>
-
-  <p class="mt-4 text-sm text-bark-600">Can't scan it? Enter this key in the app instead:</p>
-  <p id="otp_secret" class="mt-1 font-mono text-sm tracking-wider text-bark-800 break-all select-all"><%= @secret.scan(/.{1,4}/).join(" ") %></p>
+  <%= render "two_factor/authenticator_key", user: pending_two_factor_user, secret: @secret %>
 
   <%# Full page load: completing sign in rotates the CSP nonce %>
   <%= form_with url: two_factor_setup_path, class: "contents", data: { turbo: false } do |form| %>
