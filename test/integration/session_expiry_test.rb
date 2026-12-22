@@ -21,13 +21,14 @@ class SessionExpiryTest < ActionDispatch::IntegrationTest
   end
 
   test "a session ends after 30 days even with regular activity" do
+    # Stops short of day 30: travel drops the milliseconds, so landing on the limit itself could go either way
     5.times do
-      travel 6.days
+      travel 5.days
       get root_url
       assert_response :success
     end
 
-    travel 2.days
+    travel 6.days
     get root_url
     assert_redirected_to new_session_url
   end
