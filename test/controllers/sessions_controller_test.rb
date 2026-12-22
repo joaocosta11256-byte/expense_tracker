@@ -67,6 +67,47 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url
   end
 
+  test "an address too long for the session cookie leads to the dashboard after signing in" do
+    addresses = [ 2000, 3000 ].map { |length| entries_path(q: "a" * length) }
+    addresses << "#{entries_path}?#{"&" * 900}" # short, but each & takes six bytes in the cookie
+
+    addresses.each do |address|
+      get address
+      assert_redirected_to new_session_path
+
+      post session_path, params: { email_address: @user.email_address, password: FIXTURE_PASSWORD }
+      complete_two_factor(@user)
+      assert_redirected_to root_url
+      delete session_path
+    end
+  end
+
+  test "an address too long to keep replaces the one kept before" do
+    get entries_path
+    get entries_path(q: "a" * 2000)
+
+    post session_path, params: { email_address: @user.email_address, password: FIXTURE_PASSWORD }
+    complete_two_factor(@user)
+    assert_redirected_to root_url
+  end
+
+  test "the longest address kept fits in the cookie through the two-factor setup" do
+    limit = Authentication::RETURN_ADDRESS_LIMIT
+    padding = limit - entries_url(q: "").to_json.bytesize
+    get entries_url(q: "a" * padding)
+    assert_equal limit, session[:return_to_after_authenticating].to_json.bytesize
+
+    user = users(:newcomer)
+    post session_path, params: { email_address: user.email_address, password: FIXTURE_PASSWORD }
+    get new_two_factor_setup_path
+    post two_factor_setup_path, params: { code: "000000" }
+    follow_redirect!
+    post two_factor_setup_path, params: { code: ROTP::TOTP.new(session[:pending_two_factor]["otp_secret"]).now }
+    assert_redirected_to recovery_codes_path
+    follow_redirect!
+    assert_response :success
+  end
+
   test "too many attempts from one IP are rate limited" do
     10.times { post session_path, params: { email_address: "nobody-#{rand(1000)}@example.com", password: "wrong" } }
 

@@ -3,6 +3,9 @@ module Authentication
 
   class StaleCredentials < StandardError; end
 
+  # The session is a 4 KB cookie, shared with the two-factor steps. Counted in bytes of JSON, where "&" takes six.
+  RETURN_ADDRESS_LIMIT = 1000
+
   included do
     rescue_from(StaleCredentials) { redirect_to new_session_path, alert: "Please sign in again." }
     before_action :require_authentication
@@ -45,8 +48,12 @@ module Authentication
 
     def request_authentication
       # Only pages: coming back is always a GET, and the address of a form may not answer one
-      session[:return_to_after_authenticating] = request.url if request.get? || request.head?
+      remember_return_address if request.get? || request.head?
       redirect_to new_session_path
+    end
+
+    def remember_return_address
+      session[:return_to_after_authenticating] = (request.url if request.url.to_json.bytesize <= RETURN_ADDRESS_LIMIT)
     end
 
     def normalized_email_param
