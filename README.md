@@ -175,7 +175,7 @@ Until the code is right there is no session, only a pending state that lasts fiv
 - **Passwords:** hashed with bcrypt. The rules follow NIST SP 800-63B: at least 12 characters, no composition rules, and a check against 10,000 common passwords, including variations such as `Password1234!`.
 - **Two-factor authentication:** TOTP, required for everyone. A code works once. The secret is encrypted in the database. There are ten recovery codes, shown once and stored as hashes.
 - **Rate limits:** by IP address on signing in, signing up, two-factor codes and asking for a reset email. By account on two-factor codes at sign in (10 in 15 minutes and 50 a day) and on reset emails (5 in 15 minutes).
-- **Sessions:** they end after 7 days without use or 30 days in total. A password reset ends all of them. The cookie is signed, `HttpOnly` and `SameSite=Lax`, and `Secure` in production.
+- **Sessions:** they end after 7 days without use or 30 days in total. A password reset ends all of them and any sign in left halfway. The cookie is signed, `HttpOnly` and `SameSite=Lax`, and `Secure` in production.
 - **Content Security Policy:** scripts only run from the app itself or with a nonce that changes on sign in and sign out. Nothing loads from another site.
 - **Uploads:** statements and receipts are limited in size and checked by content. Images are re-encoded, which removes their location and other metadata.
 - **Logs:** amounts, descriptions, names, rule patterns, emails and secrets are filtered from the parameters and the SQL values.

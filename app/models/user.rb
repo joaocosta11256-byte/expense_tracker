@@ -22,4 +22,9 @@ class User < ApplicationRecord
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+
+  # Changes with the password and with the authenticator, so whatever was started before either changed can be refused
+  def credentials_stamp
+    Digest::SHA256.hexdigest([ password_salt, otp_secret ].join(":"))
+  end
 end

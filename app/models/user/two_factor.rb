@@ -30,13 +30,14 @@ module User::TwoFactor
   # Turns 2FA on only when the code proves the authenticator has the secret.
   # Returns the new recovery codes (shown once), or nil when the code is wrong.
   def enable_two_factor!(secret, code)
-    code = normalize_otp(code)
-    timestamp = ROTP::TOTP.new(secret).verify(code, drift_behind: OTP_DRIFT) if code
+    timestamp = matching_otp_timestamp(secret, code)
     return unless timestamp
 
-    # Locked and re-checked so two setups racing for one account can't overwrite each other
+    checked = credentials_stamp
+    # Locked and re-checked so two setups racing for one account can't overwrite each other,
+    # and a password reset in the meantime stops this one
     with_lock do
-      next if two_factor_enabled?
+      next if two_factor_enabled? || credentials_stamp != checked
 
       update!(otp_secret: secret, otp_last_used_at: timestamp)
       regenerate_recovery_codes!
@@ -69,6 +70,12 @@ module User::TwoFactor
   end
 
   private
+    # No replay check: it is for a secret that isn't in use yet
+    def matching_otp_timestamp(secret, code)
+      code = normalize_otp(code)
+      ROTP::TOTP.new(secret).verify(code, drift_behind: OTP_DRIFT) if code
+    end
+
     def normalize_otp(code)
       digits = code.is_a?(String) ? code.delete(" ") : ""
       digits if digits.match?(/\A\d{6}\z/)

@@ -45,6 +45,15 @@ class UserTwoFactorTest < ActiveSupport::TestCase
     assert_equal secret_a, @user.reload.otp_secret
   end
 
+  test "enabling fails when the password was reset in the meantime" do
+    stale = User.find(@user.id)
+    @user.update!(password: "a-brand-new-passphrase")
+    secret = User.generate_otp_secret
+
+    assert_nil stale.enable_two_factor!(secret, ROTP::TOTP.new(secret).now)
+    assert_not @user.reload.two_factor_enabled?
+  end
+
   test "authentication codes are filtered from logs" do
     filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
     assert_equal "[FILTERED]", filter.filter("code" => "abcde-fghij")["code"]

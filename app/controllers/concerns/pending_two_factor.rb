@@ -9,14 +9,16 @@ module PendingTwoFactor
 
   private
     def begin_two_factor_for(user)
-      session[:pending_two_factor] = { "user_id" => user.id, "started_at" => Time.current.to_i, "attempts" => 0 }
+      session[:pending_two_factor] = { "user_id" => user.id, "started_at" => Time.current.to_i, "attempts" => 0, "stamp" => user.credentials_stamp }
       redirect_to user.two_factor_enabled? ? new_two_factor_challenge_path : new_two_factor_setup_path
     end
 
     def pending_two_factor_user
       @pending_two_factor_user ||= begin
         pending = session[:pending_two_factor]
-        User.find_by(id: pending["user_id"]) if pending && pending["started_at"] > PENDING_TIMEOUT.ago.to_i
+        user = User.find_by(id: pending["user_id"]) if pending && pending["started_at"] > PENDING_TIMEOUT.ago.to_i
+        # A password reset or a new authenticator also ends the sign ins that were halfway
+        user if user && user.credentials_stamp == pending["stamp"]
       end
     end
 

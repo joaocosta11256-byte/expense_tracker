@@ -1,7 +1,10 @@
 module Authentication
   extend ActiveSupport::Concern
 
+  class StaleCredentials < StandardError; end
+
   included do
+    rescue_from(StaleCredentials) { redirect_to new_session_path, alert: "Please sign in again." }
     before_action :require_authentication
     helper_method :authenticated?
   end
@@ -59,15 +62,26 @@ module Authentication
     end
 
     def start_new_session_for(user)
-      user.sessions.expired.delete_all
-      user.touch(:last_signed_in_at)
       rotate_csp_nonce
-      user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
+      create_session_record(user).tap do |session|
         Current.session = session
         cookies.signed[:session_id] = {
           value: session.id, httponly: true, same_site: :lax,
           secure: Rails.env.production?, expires: Session::ABSOLUTE_TIMEOUT.from_now
         }
+      end
+    end
+
+    # `user` holds the credentials that were checked. If they changed since then, this session would
+    # outlive the password reset or the new authenticator that was meant to end it.
+    def create_session_record(user)
+      checked = user.credentials_stamp
+      user.with_lock do
+        raise StaleCredentials unless user.credentials_stamp == checked
+
+        user.sessions.expired.delete_all
+        user.touch(:last_signed_in_at)
+        user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip)
       end
     end
 

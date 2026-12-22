@@ -172,6 +172,26 @@ class TwoFactorTest < ActionDispatch::IntegrationTest
     assert_select "meta[name=turbo-cache-control][content=no-cache]"
   end
 
+  test "a sign in left halfway doesn't survive a password reset" do
+    sign_in_with_password users(:one)
+    put password_path(users(:one).password_reset_token), params: { password: "a-brand-new-passphrase", password_confirmation: "a-brand-new-passphrase" }
+
+    post two_factor_challenge_path, params: { code: current_code(users(:one)) }
+    assert_redirected_to new_session_path
+    assert_nil cookies[:session_id].presence
+  end
+
+  test "a setup left halfway doesn't survive a password reset" do
+    sign_in_with_password users(:newcomer)
+    get new_two_factor_setup_path
+    secret = css_select("#otp_secret").text.delete(" ")
+    users(:newcomer).update!(password: "a-brand-new-passphrase")
+
+    post two_factor_setup_path, params: { code: ROTP::TOTP.new(secret).now }
+    assert_redirected_to new_session_path
+    assert_not users(:newcomer).reload.two_factor_enabled?
+  end
+
   test "setup can't replace an existing authenticator" do
     sign_in_with_password users(:one)
     secret = users(:one).otp_secret
