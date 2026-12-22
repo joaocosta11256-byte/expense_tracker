@@ -4,15 +4,21 @@ class ReceiptsController < ApplicationController
   before_action :set_entry
   rate_limit to: 20, within: 10.minutes, only: :create, by: -> { Current.user.id }, with: -> { redirect_to entry_path(@entry), alert: "Try again later." }
 
+  # A missing file, for either of the two actions that send one
+  rescue_from(ActiveStorage::FileNotFoundError) { head :not_found }
+
   def show
     receipt = @entry.receipt
     return redirect_to @entry, alert: "This entry has no receipt." unless receipt.attached?
 
-    no_store
-    send_data receipt.download, type: receipt.content_type, disposition: params[:download] ? :attachment : :inline,
-      filename: "receipt-#{@entry.date.iso8601}.#{receipt.filename.extension}"
-  rescue ActiveStorage::FileNotFoundError
-    head :not_found
+    send_receipt receipt, name: "receipt-#{@entry.date.iso8601}", disposition: params[:download] ? :attachment : :inline
+  end
+
+  # Made on the first request and kept with the receipt
+  def thumbnail
+    return head :not_found unless @entry.receipt_thumbnail?
+
+    send_receipt @entry.receipt.variant(:thumbnail).processed.image, name: "receipt-#{@entry.date.iso8601}-thumbnail", disposition: :inline
   end
 
   def create
@@ -30,5 +36,10 @@ class ReceiptsController < ApplicationController
   private
     def set_entry
       @entry = Current.user.entries.find(params.expect(:entry_id))
+    end
+
+    def send_receipt(file, name:, disposition:)
+      no_store
+      send_data file.download, type: file.content_type, disposition: disposition, filename: "#{name}.#{file.filename.extension}"
     end
 end

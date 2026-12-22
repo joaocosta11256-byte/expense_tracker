@@ -46,13 +46,13 @@ class ReceiptsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "shows the receipt inline under a neutral name" do
-    attach_receipt(@entry)
+    receipt = attach_receipt(@entry)
 
     get entry_receipt_url(@entry)
 
     assert_response :success
     assert_equal "image/png", response.media_type
-    assert_equal file_fixture("receipts/receipt.png").binread, response.body.b
+    assert_equal receipt.download, response.body.b
     assert_match(/\Ainline; filename="receipt-#{@entry.date.iso8601}\.png"/, response.headers["Content-Disposition"])
     assert_equal "nosniff", response.headers["X-Content-Type-Options"]
     assert_match "no-store", response.headers["Cache-Control"]
@@ -83,6 +83,56 @@ class ReceiptsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "shows a small thumbnail of an image" do
+    attach_receipt(@entry, "photo_with_location.jpg")
+
+    2.times { get thumbnail_entry_receipt_url(@entry) }
+
+    assert_response :success
+    assert_equal "image/webp", response.media_type
+    assert_match(/\Ainline; filename="receipt-#{@entry.date.iso8601}-thumbnail\.webp"/, response.headers["Content-Disposition"])
+    assert_match "no-store", response.headers["Cache-Control"]
+    thumbnail = Vips::Image.new_from_buffer(response.body, "")
+    assert_equal [ 180, 240 ], [ thumbnail.width, thumbnail.height ]
+    assert_equal 2, stored_files.size
+  end
+
+  test "the thumbnail's size can't be chosen from the URL" do
+    attach_receipt(@entry)
+
+    get thumbnail_entry_receipt_url(@entry, resize_to_limit: [ 9000, 9000 ], format: :png)
+
+    assert_equal "image/webp", response.media_type
+    assert_equal 240, Vips::Image.new_from_buffer(response.body, "").height
+  end
+
+  test "there is no thumbnail for a PDF, an entry without a receipt or a file missing from storage" do
+    get thumbnail_entry_receipt_url(@entry)
+    assert_response :not_found
+
+    attach_receipt(@entry, "receipt.pdf")
+    get thumbnail_entry_receipt_url(@entry)
+    assert_response :not_found
+
+    receipt = attach_receipt(@entry)
+    ActiveStorage::Blob.service.delete(receipt.key)
+    get thumbnail_entry_receipt_url(@entry)
+    assert_response :not_found
+  end
+
+  test "without libvips an image is offered without a thumbnail" do
+    attach_receipt(@entry)
+
+    without_libvips do
+      get thumbnail_entry_receipt_url(@entry)
+      assert_response :not_found
+
+      get entry_url(@entry)
+      assert_select "a", "View receipt"
+      assert_select "img[alt=?]", "Receipt thumbnail", count: 0
+    end
+  end
+
   test "removes the receipt and its file" do
     attach_receipt(@entry)
 
@@ -104,6 +154,8 @@ class ReceiptsControllerTest < ActionDispatch::IntegrationTest
 
     get entry_receipt_url(@other)
     assert_response :not_found
+    get thumbnail_entry_receipt_url(@other)
+    assert_response :not_found
 
     upload @other, "receipt.pdf"
     assert_response :not_found
@@ -118,6 +170,8 @@ class ReceiptsControllerTest < ActionDispatch::IntegrationTest
     sign_out
 
     get entry_receipt_url(@entry)
+    assert_redirected_to new_session_url
+    get thumbnail_entry_receipt_url(@entry)
     assert_redirected_to new_session_url
     upload @entry, "receipt.pdf"
     assert_redirected_to new_session_url
@@ -179,12 +233,17 @@ class ReceiptsControllerTest < ActionDispatch::IntegrationTest
     attach_receipt(@entry)
     get entry_url(@entry)
     assert_select "a[href=?][data-turbo=false]", entry_receipt_path(@entry), "View receipt"
+    assert_select "a[href=?] img[src=?][alt=?]", entry_receipt_path(@entry), thumbnail_entry_receipt_path(@entry), "Receipt thumbnail"
     assert_select "a[href=?][data-turbo=false]", entry_receipt_path(@entry, download: 1), "Download"
 
     get entries_url
     assert_select "#entry_#{@entry.id} a[href=?]", entry_receipt_path(@entry), "Receipt"
     queries = capture_queries { get entries_url }
     assert_equal 1, queries.grep(/active_storage_attachments/).size
+
+    attach_receipt(@entry, "receipt.pdf")
+    get entry_url(@entry)
+    assert_select "img[src=?]", thumbnail_entry_receipt_path(@entry), count: 0
   end
 
   private

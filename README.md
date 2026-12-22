@@ -14,7 +14,7 @@ A personal finance management application built with Rails 8.1, featuring user a
 - [x] **Daily Expenses Chart:** Visual daily spending breakdown using column charts
 - [x] **EUR Formatting:** Proper currency display ("25.50 €")
 - [x] **Bank Statement Import:** Import CSV bank statements with categorization rules, a preview to review every row, and duplicate detection
-- [x] **Receipts:** Attach a photo or PDF to an entry, only ever served to its owner
+- [x] **Receipts:** Attach a photo or PDF to an entry, only ever served to its owner; photos lose their location and get a thumbnail
 - [x] **Recurring Entries:** Monthly or yearly expenses and income (rent, salary, subscriptions) posted automatically by a Solid Queue job, with pause and resume
 - [x] **Savings Goals:** Deposits and withdrawals per goal, with a projected date from the pace of the last three months and the monthly amount a target date needs
 
@@ -22,6 +22,7 @@ A personal finance management application built with Rails 8.1, featuring user a
 
 - **Backend:** Ruby 3.3.14, Rails 8.1
 - **Database:** SQLite
+- **Files:** Active Storage, with libvips (`ruby-vips`) for images
 - **Background jobs:** Solid Queue with its own SQLite database, running inside Puma in development
 - **Frontend:** Tailwind CSS v4 (via tailwindcss-rails), Hotwire (Turbo + Stimulus), importmap
 - **Authentication:** Rails 8 authentication generator, TOTP via `rotp` and `rqrcode`, Active Record Encryption for 2FA secrets
@@ -54,7 +55,9 @@ The application includes:
 
 ### Prerequisites
 
-- Ruby 3.3.14 and SQLite, **or** Docker
+- Ruby 3.3.14, SQLite and libvips 8.13 or later (`apt install libvips`, `brew install vips`), **or** Docker
+
+Without libvips the app still runs, but receipts can only be PDFs and some tests fail.
 
 ### Setup
 
@@ -83,7 +86,7 @@ No API keys or secret files are needed: in development, Rails generates a local 
 
 ```bash
 docker run --rm -it -p 3000:3000 -e BINDING=0.0.0.0 -v "$PWD:/app" -w /app ruby:3.3.14 \
-  bash -c "bin/setup --skip-server && bin/rails tailwindcss:build && bin/dev"
+  bash -c "apt-get update && apt-get install -y --no-install-recommends libvips && bin/setup --skip-server && bin/rails tailwindcss:build && bin/dev"
 ```
 
 ### Demo account
@@ -118,7 +121,8 @@ Every entry can have one receipt, attached on the entry's page. A new one replac
 
 - **Files:** JPEG, PNG, WebP or PDF, at most 10 MB, and 20 uploads per 10 minutes per user. The type is read from the content; the file's name and the type the browser sends are ignored. The original name is not kept.
 - **Access:** Active Storage's own routes serve a file to anyone who has its URL, so they are turned off (`draw_routes = false`). `ReceiptsController` is the only way to a receipt and looks it up through the signed-in user.
-- **Storage:** files are kept unencrypted in `storage/`, like the entries in the database, so protecting a stolen disk is up to disk encryption. Photos are kept as uploaded, including any location saved in them.
+- **Storage:** files are kept unencrypted in `storage/`, like the entries in the database, so protecting a stolen disk is up to disk encryption.
+- **Photos:** re-encoded on upload with libvips, turned upright and reduced to 3000 pixels on the longest side. The location, phone model and other metadata are dropped, and the original is not kept. Images over 50 megapixels are rejected from their header, before anything is decoded, JPEGs with more than 100 scans are rejected too, and each server process re-encodes one image at a time. The 10 MB limit is for the upload: a noisy PNG can come out a little larger. PDFs are kept as uploaded, metadata included, and have no thumbnail: making one would mean parsing untrusted PDFs on the server.
 
 ## Project Structure
 

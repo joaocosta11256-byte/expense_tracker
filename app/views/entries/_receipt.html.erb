@@ -3,6 +3,11 @@
 
   <% if entry.receipt.attached? %>
     <p class="mt-2 text-bark-600"><%= entry.receipt.filename.extension.upcase %>, <%= number_to_human_size(entry.receipt.byte_size) %></p>
+    <% if entry.receipt_thumbnail? %>
+      <%= link_to entry_receipt_path(entry), target: "_blank", rel: "noopener", data: { turbo: false }, class: "inline-block mt-4" do %>
+        <%= image_tag thumbnail_entry_receipt_path(entry), alt: "Receipt thumbnail", class: "max-h-60 rounded-xl border border-sand-200" %>
+      <% end %>
+    <% end %>
     <%# Not Turbo visits: Turbo would fetch the file (even on hover) before letting the browser open it %>
     <div class="flex flex-wrap gap-2 mt-4">
       <%= link_to "View receipt", entry_receipt_path(entry), target: "_blank", rel: "noopener", data: { turbo: false }, class: "rounded-full px-3.5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 inline-block font-medium" %>
@@ -14,7 +19,7 @@
   <%= form_with url: entry_receipt_path(entry), multipart: true, class: "mt-4" do |form| %>
     <%= form.label :file, "File", class: "font-medium" %>
     <%= form.file_field :file, accept: Entry::Receipt::ACCEPT, required: true, aria: { describedby: "receipt_help" }, class: "block w-full rounded-xl border border-sand-300 bg-white px-3 py-2 mt-2 shadow-sm" %>
-    <p id="receipt_help" class="mt-2 text-sm text-bark-600">A JPEG, PNG, WebP or PDF of at most 10 MB.<%= " It replaces the current receipt." if entry.receipt.attached? %></p>
+    <p id="receipt_help" class="mt-2 text-sm text-bark-600">A JPEG, PNG, WebP or PDF of at most 10 MB. Photos lose their location and other hidden data.<%= " It replaces the current receipt." if entry.receipt.attached? %></p>
     <%= form.submit entry.receipt.attached? ? "Replace receipt" : "Attach receipt", class: "mt-4 rounded-full px-3.5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
   <% end %>
 </section>

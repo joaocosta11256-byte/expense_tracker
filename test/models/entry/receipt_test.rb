@@ -10,7 +10,7 @@ class Entry::ReceiptTest < ActiveSupport::TestCase
       Entry::Receipt.attach(@entry, receipt_upload(name, type: "application/octet-stream", as: "no-extension"))
 
       assert_equal type, @entry.reload.receipt.content_type
-      assert_equal file_fixture("receipts/#{name}").binread, @entry.receipt.download
+      assert_equal type, Marcel::MimeType.for(@entry.receipt.download)
     end
   end
 
@@ -42,8 +42,8 @@ class Entry::ReceiptTest < ActiveSupport::TestCase
   end
 
   test "accepts exactly 10 MB and rejects one byte more" do
-    png = file_fixture("receipts/receipt.png").binread
-    padded = ->(size) { receipt_bytes(png + "\0".b * (size - png.bytesize)) }
+    pdf = file_fixture("receipts/receipt.pdf").binread
+    padded = ->(size) { receipt_bytes(pdf + "\0".b * (size - pdf.bytesize)) }
 
     error = assert_raises(Entry::Receipt::Error) { Entry::Receipt.attach(@entry, padded.(10.megabytes + 1)) }
     assert_equal "The file is larger than 10 MB.", error.message
@@ -75,14 +75,14 @@ class Entry::ReceiptTest < ActiveSupport::TestCase
   end
 
   test "a rejected file leaves the current receipt alone" do
-    attach_receipt(@entry)
+    attach_receipt(@entry, "receipt.pdf")
 
     assert_raises(Entry::Receipt::Error) { Entry::Receipt.attach(@entry, receipt_bytes("nope")) }
-    assert_equal file_fixture("receipts/receipt.png").binread, @entry.reload.receipt.download
+    assert_equal file_fixture("receipts/receipt.pdf").binread, @entry.reload.receipt.download
   end
 
   test "a failed write keeps the current receipt and leaves nothing behind" do
-    attach_receipt(@entry)
+    attach_receipt(@entry, "receipt.pdf")
     service = ActiveStorage::Blob.service
     service.define_singleton_method(:upload) do |key, io, **|
       super(key, io)
@@ -90,9 +90,9 @@ class Entry::ReceiptTest < ActiveSupport::TestCase
     end
 
     assert_no_enqueued_jobs do
-      assert_raises(Errno::ENOSPC) { Entry::Receipt.attach(@entry, receipt_upload("receipt.pdf")) }
+      assert_raises(Errno::ENOSPC) { Entry::Receipt.attach(@entry, receipt_upload("receipt.png")) }
     end
-    assert_equal file_fixture("receipts/receipt.png").binread, @entry.reload.receipt.download
+    assert_equal file_fixture("receipts/receipt.pdf").binread, @entry.reload.receipt.download
     assert_equal 1, ActiveStorage::Blob.count
     assert_equal [ @entry.receipt.key ], stored_files.map { |file| file.basename.to_s }
   ensure
@@ -111,6 +111,17 @@ class Entry::ReceiptTest < ActiveSupport::TestCase
   test "deleting the entry deletes the receipt's file" do
     attach_receipt(@entry)
 
+    perform_enqueued_jobs { @entry.destroy! }
+
+    assert_empty stored_files
+    assert_equal 0, ActiveStorage::Blob.count
+  end
+
+  test "deleting the entry deletes the thumbnail too" do
+    attach_receipt(@entry).variant(:thumbnail).processed
+    assert_equal 2, stored_files.size
+
+    # The first job deletes the receipt and enqueues the one for its thumbnail
     perform_enqueued_jobs { @entry.destroy! }
 
     assert_empty stored_files

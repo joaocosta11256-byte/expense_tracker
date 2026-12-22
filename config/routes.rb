@@ -11,7 +11,9 @@ Rails.application.routes.draw do
   resource :recovery_codes, only: %i[ show create ]
   get "dashboard/index"
   resources :entries do
-    resource :receipt, only: %i[ show create destroy ]
+    resource :receipt, only: %i[ show create destroy ] do
+      get :thumbnail
+    end
   end
   resource :quick_entry, only: :create
   resources :recurring_entries, except: :show

@@ -3,7 +3,9 @@ class Entry < ApplicationRecord
   belongs_to :recurring_entry, optional: true
 
   # Set through Entry::Receipt.attach, which checks the file first
-  has_one_attached :receipt
+  has_one_attached :receipt do |receipt|
+    receipt.variant :thumbnail, resize_to_limit: [ 240, 240 ], format: :webp
+  end
   accepts_decimal_comma :amount
   validates :amount, presence: true, numericality: { greater_than: 0, less_than: AMOUNT_LIMIT }
   validates :date, presence: true
@@ -17,6 +19,8 @@ class Entry < ApplicationRecord
     end
     date ? where(date: date.beginning_of_month..date.end_of_month) : all
   }
+
+  def receipt_thumbnail? = receipt.attached? && receipt.image? && Receipt::Image.available?
 
   CSV_HEADERS = %w[date description category kind amount].freeze
 

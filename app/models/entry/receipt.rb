@@ -14,7 +14,8 @@ class Entry::Receipt
       raise Error, "The file is larger than 10 MB." if file.size > MAX_BYTES
 
       type = content_type(file.tempfile)
-      store(file.tempfile, type) do |blob|
+      content = Image::LOADERS.key?(type) ? Image.clean(file.tempfile.path, type) : file.tempfile
+      store(content, type) do |blob|
         # Two uploads at once can't leave an entry with two receipts
         entry.with_lock do
           entry.receipt.attach(blob) || raise(Error, "The receipt could not be saved. Check that the entry itself is valid.")

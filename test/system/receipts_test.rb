@@ -10,6 +10,9 @@ class ReceiptsTest < ApplicationSystemTestCase
     click_on "Attach receipt"
     assert_text "Receipt attached."
 
+    thumbnail = find("img[alt='Receipt thumbnail']")
+    assert_operator thumbnail.evaluate_script("this.decode().then(() => this.naturalWidth)"), :>, 0
+
     receipt_window = window_opened_by { click_on "View receipt" }
     within_window(receipt_window) do
       assert_selector "img"
@@ -19,7 +22,8 @@ class ReceiptsTest < ApplicationSystemTestCase
 
     attach_file "File", file_fixture("receipts/receipt.pdf")
     click_on "Replace receipt"
-    assert_text "PDF"
+    assert_text "PDF,"
+    assert_no_selector "img[alt='Receipt thumbnail']"
 
     click_on "Remove receipt"
     within("dialog[open]") do
