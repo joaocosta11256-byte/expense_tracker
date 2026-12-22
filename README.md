@@ -17,6 +17,7 @@ A personal finance management application built with Rails 8.1, featuring user a
 - [x] **Receipts:** Attach a photo or PDF to an entry, only ever served to its owner; photos lose their location and get a thumbnail
 - [x] **Recurring Entries:** Monthly or yearly expenses and income (rent, salary, subscriptions) posted automatically by a Solid Queue job, with pause and resume
 - [x] **Savings Goals:** Deposits and withdrawals per goal, with a projected date from the pace of the last three months and the monthly amount a target date needs
+- [x] **Spending Insights:** A month compared with the average of the three before, the categories that rose the most and the share posted by recurring entries
 
 ## Tech Stack
 
@@ -124,9 +125,19 @@ Every entry can have one receipt, attached on the entry's page. A new one replac
 - **Storage:** files are kept unencrypted in `storage/`, like the entries in the database, so protecting a stolen disk is up to disk encryption.
 - **Photos:** re-encoded on upload with libvips, turned upright and reduced to 3000 pixels on the longest side. The location, phone model and other metadata are dropped, and the original is not kept. Images over 50 megapixels are rejected from their header, before anything is decoded, JPEGs with more than 100 scans are rejected too, and each server process re-encodes one image at a time. The 10 MB limit is for the upload: a noisy PNG can come out a little larger. PDFs are kept as uploaded, metadata included, and have no thumbnail: making one would mean parsing untrusted PDFs on the server.
 
+## Spending insights
+
+Open them with the Insights button on the dashboard. Everything is worked out by the app when the page loads, from the signed-in user's own entries; nothing is stored or sent anywhere.
+
+- **Period:** the current month is compared up to today with the same days of the months before (all of February when today is the 30th of March). Past months, and the last day of the current one, are compared whole. Entries dated after today don't count as spent. "Today" follows the app's time zone, UTC.
+- **Average:** taken over the three months before. A month without any expense is left out, because it is more likely unrecorded than free, and so is the month of the first entry unless it starts on the 1st. At least two months must be left. The page names the months it used.
+- **Categories that rose the most:** up to three, each at least 20% and 10 € over its average. There is no percentage when the average is zero.
+- **Recurring share:** counts what recurring entries posted, even if the recurring entry itself was deleted since. Regular expenses typed in or imported are not included.
+- **Deleted categories:** deleting a category deletes its entries, so past totals and averages change too.
+
 ## Project Structure
 
-- `app/models/` - Active Record models (User, Session, Category, Entry, RecurringEntry, SavingsGoal, SavingsContribution, CategorizationRule, Import, ImportRow, RecoveryCode), plain Ruby objects (Dashboard, SavingsProjection, the `Statement` parsers, the import preview and confirmation) and the password policy and two-factor concerns
+- `app/models/` - Active Record models (User, Session, Category, Entry, RecurringEntry, SavingsGoal, SavingsContribution, CategorizationRule, Import, ImportRow, RecoveryCode), plain Ruby objects (Dashboard, SpendingInsights, SavingsProjection, the `Statement` parsers, the import preview and confirmation) and the password policy and two-factor concerns
 - `app/controllers/` - Controllers for entries, receipts, categories and the dashboard, plus sign in, sign up, password reset, emailed sign-in links and two-factor authentication
 - `app/jobs/` - Background jobs; `config/recurring.yml` has their schedule
 - `app/views/` - ERB templates styled with Tailwind

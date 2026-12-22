@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   end
   resource :quick_entry, only: :create
   resources :recurring_entries, except: :show
+  resource :insights, only: :show, controller: "insights"
   resources :savings_goals do
     resources :contributions, only: %i[ create destroy ], controller: "savings_contributions"
   end

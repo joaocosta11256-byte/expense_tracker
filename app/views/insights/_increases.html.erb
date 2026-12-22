@@ -1,0 +1,28 @@
+<div id="increases" class="md:col-span-2 bg-sand-50/80 backdrop-blur rounded-2xl p-6 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
+  <h2 class="text-xl font-semibold mb-4 text-bark-600">Categories that rose the most</h2>
+  <% if !insights.comparable? %>
+    <p class="text-sm text-bark-600"><%= insights_missing_history %></p>
+  <% elsif insights.increases.empty? %>
+    <p class="text-bark-800">No category rose by <%= SpendingInsights::MIN_INCREASE_PERCENTAGE %>% and <%= format_currency(SpendingInsights::MIN_INCREASE) %> or more over its average.</p>
+  <% else %>
+    <ul class="space-y-4">
+      <% insights.increases.each do |increase| %>
+        <li class="flex flex-col sm:flex-row sm:justify-between gap-1 text-bark-800">
+          <div class="min-w-0">
+            <p class="font-medium break-words"><%= increase.category.name %></p>
+            <p class="text-sm text-bark-600">
+              <%= format_currency(increase.spent) %>,
+              <% if increase.percentage %>
+                against an average of <%= format_currency(increase.average) %>
+              <% else %>
+                with no spending in the months compared<%= " on these days" if insights.partial? %>
+              <% end %>
+            </p>
+          </div>
+          <p class="shrink-0 font-medium text-amber-700">+<%= format_currency(increase.difference) %><%= insights_percentage(increase.percentage) %></p>
+        </li>
+      <% end %>
+    </ul>
+    <p class="mt-4 text-sm text-bark-600">Averages are for <%= insights_baseline(insights) %>. Only rises of at least <%= SpendingInsights::MIN_INCREASE_PERCENTAGE %>% and <%= format_currency(SpendingInsights::MIN_INCREASE) %> are listed.</p>
+  <% end %>
+</div>

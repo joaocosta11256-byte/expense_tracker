@@ -72,6 +72,11 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "#flash"
   end
 
+  test "links to the insights of the shown month" do
+    get root_url(month: "2026-03")
+    assert_select "a[href=?]", insights_path(month: "2026-03"), text: "Insights"
+  end
+
   test "redirects to sign in when not authenticated" do
     sign_out
     get root_url

@@ -1,0 +1,18 @@
+<div id="comparison" class="bg-sand-50/80 backdrop-blur rounded-2xl p-6 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
+  <h2 class="text-xl font-semibold mb-4 text-bark-600">Compared with your average</h2>
+  <div class="space-y-2 text-bark-800">
+    <p>You spent <strong><%= format_currency(insights.spent) %></strong> <%= insights_period(insights) %>.</p>
+    <% if insights.comparable? %>
+      <p>Your average for <%= insights_baseline(insights) %> is <%= format_currency(insights.average) %>.</p>
+      <% if insights.difference.zero? %>
+        <p class="font-medium">That is the same as your average.</p>
+      <% else %>
+        <p class="font-medium <%= insights.difference.positive? ? "text-amber-700" : "text-pine-700" %>">
+          That is <%= format_currency(insights.difference.abs) %> <%= insights.difference.positive? ? "more" : "less" %><%= insights_percentage(insights.percentage) %>.
+        </p>
+      <% end %>
+    <% else %>
+      <p class="text-sm text-bark-600"><%= insights_missing_history %></p>
+    <% end %>
+  </div>
+</div>

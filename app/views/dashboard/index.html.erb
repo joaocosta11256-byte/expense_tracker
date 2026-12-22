@@ -3,8 +3,9 @@
 
   <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-8">
     <h1 class="text-3xl font-bold text-pine-900 tracking-tight">Dashboard</h1>
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <%= render "shared/month_filter", url: root_path, month: @dashboard.month %>
+      <%= link_to "Insights", insights_path(month: @dashboard.month), class: "rounded-full px-3.5 py-2.5 border border-pine-700 text-pine-700 hover:bg-sand-200 font-medium" %>
       <button type="button" data-action="modal#open" class="rounded-full px-3.5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer">Quick entry</button>
     </div>
   </div>
