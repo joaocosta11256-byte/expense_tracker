@@ -1,4 +1,4 @@
-<tr id="<%= dom_id row.record %>" class="<%= "text-ink-600/70" if row.status == :skipped %>">
+<tr id="<%= dom_id row.record %>" class="<%= "text-ink-400" if row.status == :skipped %>">
   <td class="px-4 py-2"><%= row.number %></td>
   <td class="px-4 py-2 whitespace-nowrap"><%= row.date %></td>
   <td class="px-4 py-2"><%= truncate(row.description, length: 60) %></td>
@@ -23,20 +23,20 @@
   <td class="px-4 py-2">
     <% case row.status %>
     <% when :ready %>
-      <span class="text-primary-700 font-medium">Ready</span>
+      <span class="text-good-700 font-medium">Ready</span>
     <% when :needs_category %>
-      <span class="text-amber-700 font-medium">Needs a category</span>
+      <span class="text-warning-700 font-medium">Needs a category</span>
     <% when :duplicate %>
-      <span class="text-amber-700 font-medium">Already imported</span>
+      <span class="text-warning-700 font-medium">Already imported</span>
     <% when :recurring %>
-      <span class="text-amber-700 font-medium">Maybe posted by a recurring entry</span>
+      <span class="text-warning-700 font-medium">Maybe posted by a recurring entry</span>
     <% when :skipped %>
       <span class="font-medium">Skipped</span>
     <% else %>
-      <span class="text-red-700 font-medium"><%= row.error %></span>
+      <span class="text-danger-700 font-medium"><%= row.error %></span>
     <% end %>
     <% if row.flag && row.status != row.flag %>
-      <span class="block text-sm text-amber-700"><%= row.flag == :duplicate ? "Already imported" : "Maybe posted by a recurring entry" %></span>
+      <span class="block text-sm text-warning-700"><%= row.flag == :duplicate ? "Already imported" : "Maybe posted by a recurring entry" %></span>
     <% end %>
   </td>
   <td class="px-4 py-2 whitespace-nowrap">

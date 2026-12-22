@@ -15,6 +15,6 @@
   </div>
   <div class="flex gap-2">
     <%= link_to "Edit", edit_recurring_entry_path(recurring_entry), class: "text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
-    <%= button_to "Delete", recurring_entry, method: :delete, class: "rounded-full px-3.5 py-2.5 text-white bg-red-800 hover:bg-red-700 font-medium cursor-pointer", data: delete_confirmation_for(recurring_entry) %>
+    <%= button_to "Delete", recurring_entry, method: :delete, class: "rounded-full px-3.5 py-2.5 text-white bg-danger-800 hover:bg-danger-700 font-medium cursor-pointer", data: delete_confirmation_for(recurring_entry) %>
   </div>
 </div>

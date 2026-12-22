@@ -1,20 +1,40 @@
 @import "tailwindcss";
 
+/* Text needs a contrast of 4.5:1 on what it sits on; bars and field borders need 3:1 */
 @theme {
-  /* Beige: surfaces and background */
-  --color-surface-50: #FAF7F0;
-  --color-surface-100: #F1EBDD;
-  --color-surface-200: #E4D9C3;
-  --color-surface-300: #D2C2A0;
+  /* Warm grey: background, cards and borders. 300 is for the borders of fields */
+  --color-surface-50: #F8F7F4;
+  --color-surface-100: #EEECE6;
+  --color-surface-200: #DDDAD1;
+  --color-surface-300: #78756C;
 
-  /* Dark green: primary colour */
-  --color-primary-300: #7FA98D;
-  --color-primary-500: #3F6B52;
-  --color-primary-700: #27503A;
-  --color-primary-900: #16301F;
+  /* Graphite: the app's own colour, with a mustard accent (300). Never a state */
+  --color-primary-300: #E2B44A;
+  --color-primary-500: #5A5752;
+  --color-primary-700: #3D3B37;
+  --color-primary-900: #232220;
 
-  /* Dark brown: accents and text */
-  --color-ink-400: #8A6A52;
-  --color-ink-600: #5C4433;
-  --color-ink-800: #3A2A20;
+  /* Text */
+  --color-ink-400: #65625B;
+  --color-ink-600: #4A4843;
+  --color-ink-800: #282724;
+
+  /* States, always with words or a number next to them */
+  --color-good-50: #ECF4EE;
+  --color-good-600: #357A55;
+  --color-good-700: #266042;
+
+  --color-warning-50: #FCF1DF;
+  --color-warning-600: #AE5F12;
+  --color-warning-700: #8A490B;
+  --color-warning-800: #6F3A08;
+
+  --color-danger-50: #FBEDEB;
+  --color-danger-400: #B85048;
+  --color-danger-700: #A32A26;
+  --color-danger-800: #811E1B;
+
+  --shadow-card: 0 20px 40px -20px --alpha(var(--color-ink-800) / 40%);
+  --shadow-dialog: 0 20px 40px -20px --alpha(var(--color-ink-800) / 60%);
+  --shadow-glow: 0 0 10px 2px --alpha(var(--color-primary-300) / 80%);
 }

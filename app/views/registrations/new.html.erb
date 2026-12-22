@@ -1,13 +1,13 @@
 <% content_for :title, "Create account" %>
 
-<div class="w-full max-w-md mx-auto bg-surface-50/80 backdrop-blur rounded-2xl p-8 border border-surface-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
+<div class="w-full max-w-md mx-auto bg-surface-50/80 backdrop-blur rounded-2xl p-8 border border-surface-200 shadow-card">
   <%= render "shared/flash" %>
 
   <h1 class="font-bold text-3xl text-primary-900 tracking-tight">Create account</h1>
 
   <%= form_with model: @user, url: registration_path, class: "contents", data: { turbo: false, controller: "password-rules", password_rules_min_length_value: User::PasswordPolicy::MINIMUM_LENGTH } do |form| %>
     <% if @user.errors.any? %>
-      <div id="error_explanation" class="bg-red-50 text-red-700 px-3 py-2 font-medium rounded-md mt-4">
+      <div id="error_explanation" class="bg-danger-50 text-danger-700 px-3 py-2 font-medium rounded-md mt-4">
         <ul class="list-disc ml-6">
           <% @user.errors.full_messages.each do |message| %>
             <li><%= message %></li>

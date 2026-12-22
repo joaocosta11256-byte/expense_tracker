@@ -16,7 +16,7 @@
   <%# Closed before Turbo caches the page, so going back doesn't restore a half-open dialog %>
   <dialog id="quick_entry_dialog" aria-labelledby="quick_entry_title" data-modal-target="dialog"
           data-action="turbo:submit-end->modal#closeOnSuccess turbo:before-cache@document->modal#close"
-          class="m-auto w-full max-w-lg rounded-2xl border border-surface-200 bg-surface-50 p-6 text-ink-800 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.6)] backdrop:bg-ink-800/50 backdrop:backdrop-blur-sm">
+          class="m-auto w-full max-w-lg rounded-2xl border border-surface-200 bg-surface-50 p-6 text-ink-800 shadow-dialog backdrop:bg-ink-800/50 backdrop:backdrop-blur-sm">
     <div class="flex items-center justify-between">
       <h2 id="quick_entry_title" class="text-xl font-semibold text-primary-900">Quick entry</h2>
       <button type="button" data-action="modal#close" aria-label="Close" class="rounded-full px-3 py-1 text-xl text-ink-600 hover:bg-surface-200 cursor-pointer">&times;</button>

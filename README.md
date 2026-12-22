@@ -96,6 +96,7 @@ A conventional server-rendered Rails monolith. Pages are ERB, Hotwire adds the p
 - `app/controllers/`: thin controllers. Shared steps are concerns, such as `Authentication`, `PendingTwoFactor` and `ImportReview`.
 - `app/jobs/`: two jobs, scheduled in `config/recurring.yml`.
 - `app/javascript/controllers/`: five small Stimulus controllers, for dialogs, delete confirmations, password hints, filters that submit themselves and forms that must be sent once.
+- `app/assets/tailwind/application.css`: every colour, named by what it is for: `surface`, `primary` and `ink`, plus `good`, `warning` and `danger` for states. The charts have their own six in `DashboardHelper`. Text has a contrast of at least 4.5:1, and a state is never shown by colour alone.
 
 ### Data model
 

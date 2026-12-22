@@ -50,9 +50,9 @@ class AuthenticationTest < ApplicationSystemTestCase
 
     fill_in "Password", with: "correct-horse-battery"
     fill_in "Confirm password", with: "correct-horse-battery"
-    assert_selector "li.text-primary-700[data-rule=length]"
-    assert_selector "li.text-primary-700[data-rule=email]"
-    assert_selector "li.text-primary-700[data-rule=match]"
+    assert_selector "li.text-good-700[data-rule=length]"
+    assert_selector "li.text-good-700[data-rule=email]"
+    assert_selector "li.text-good-700[data-rule=match]"
   end
 
   test "a common password is rejected by the server" do

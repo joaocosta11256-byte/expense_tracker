@@ -1,4 +1,4 @@
-<div id="increases" class="md:col-span-2 bg-surface-50/80 backdrop-blur rounded-2xl p-6 border border-surface-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
+<div id="increases" class="md:col-span-2 bg-surface-50/80 backdrop-blur rounded-2xl p-6 border border-surface-200 shadow-card">
   <h2 class="text-xl font-semibold mb-4 text-ink-600">Categories that rose the most</h2>
   <% if !insights.comparable? %>
     <p class="text-sm text-ink-600"><%= insights_missing_history %></p>
@@ -19,7 +19,7 @@
               <% end %>
             </p>
           </div>
-          <p class="shrink-0 font-medium text-amber-700">+<%= format_currency(increase.difference) %><%= insights_percentage(increase.percentage) %></p>
+          <p class="shrink-0 font-medium text-warning-700">+<%= format_currency(increase.difference) %><%= insights_percentage(increase.percentage) %></p>
         </li>
       <% end %>
     </ul>

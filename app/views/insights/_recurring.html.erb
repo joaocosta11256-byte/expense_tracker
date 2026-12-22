@@ -1,4 +1,4 @@
-<div id="recurring" class="<%= "md:col-span-2 " if insights.partial? %>bg-surface-50/80 backdrop-blur rounded-2xl p-6 border border-surface-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)]">
+<div id="recurring" class="<%= "md:col-span-2 " if insights.partial? %>bg-surface-50/80 backdrop-blur rounded-2xl p-6 border border-surface-200 shadow-card">
   <h2 class="text-xl font-semibold mb-4 text-ink-600">Recurring share</h2>
   <% if insights.recurring_percentage %>
     <p class="text-ink-800"><strong><%= format_currency(insights.recurring_spent) %></strong> of your expenses <%= insights_period(insights) %> (<%= insights.recurring_percentage %>%) were posted by recurring entries.</p>

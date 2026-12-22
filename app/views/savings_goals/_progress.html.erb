@@ -7,7 +7,7 @@
 </div>
 <div class="mt-3 space-y-1 text-sm text-ink-600">
   <% if projection.reached? %>
-    <p class="font-medium text-primary-700">Goal reached!</p>
+    <p class="font-medium text-good-700">Goal reached!</p>
   <% else %>
     <% if projection.projected_date %>
       <p>At <%= format_currency(projection.monthly_pace) %> a month, you would get there by <%= projection.projected_date %>.</p>
@@ -16,13 +16,13 @@
     <% end %>
 
     <% if projection.overdue? %>
-      <p class="font-medium text-red-700">The target date, <%= projection.goal.target_date %>, has passed.</p>
+      <p class="font-medium text-danger-700">The target date, <%= projection.goal.target_date %>, has passed.</p>
     <% elsif projection.on_track? %>
-      <p class="font-medium text-primary-700">On track for <%= projection.goal.target_date %>.</p>
+      <p class="font-medium text-good-700">On track for <%= projection.goal.target_date %>.</p>
     <% elsif projection.due_within_a_month? %>
-      <p class="font-medium text-amber-700">To make it by <%= projection.goal.target_date %>, save <%= format_currency(projection.remaining) %> more.</p>
+      <p class="font-medium text-warning-700">To make it by <%= projection.goal.target_date %>, save <%= format_currency(projection.remaining) %> more.</p>
     <% elsif projection.goal.target_date %>
-      <p class="font-medium text-amber-700">To make it by <%= projection.goal.target_date %>, save <%= format_currency(projection.required_monthly) %> a month.</p>
+      <p class="font-medium text-warning-700">To make it by <%= projection.goal.target_date %>, save <%= format_currency(projection.required_monthly) %> a month.</p>
     <% end %>
   <% end %>
 </div>

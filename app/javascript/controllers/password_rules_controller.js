@@ -23,7 +23,7 @@ export default class extends Controller {
 
     this.ruleTargets.forEach((rule) => {
       const met = results[rule.dataset.rule]
-      rule.classList.toggle("text-primary-700", met)
+      rule.classList.toggle("text-good-700", met)
       rule.classList.toggle("text-ink-400", !met)
       rule.querySelector("[data-icon]").textContent = met ? "✓" : "•"
     })

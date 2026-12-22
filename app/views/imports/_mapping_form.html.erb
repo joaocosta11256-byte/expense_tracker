@@ -1,6 +1,6 @@
 <%= form_with(model: import, class: "contents") do |form| %>
   <% if import.errors.any? %>
-    <div id="error_explanation" class="bg-red-50 text-red-700 px-3 py-2 font-medium rounded-md mt-3">
+    <div id="error_explanation" class="bg-danger-50 text-danger-700 px-3 py-2 font-medium rounded-md mt-3">
       <h2><%= pluralize(import.errors.count, "problem") %> with these columns:</h2>
       <ul class="list-disc ml-6">
         <% import.errors.each do |error| %>
@@ -10,7 +10,7 @@
     </div>
   <% end %>
 
-  <div class="bg-surface-50/80 rounded-2xl border border-surface-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] p-6 mt-6">
+  <div class="bg-surface-50/80 rounded-2xl border border-surface-200 shadow-card p-6 mt-6">
     <div class="my-3">
       <%= form.label :header_row, "Header row", class: "font-medium" %>
       <%= form.select :header_row, import_header_row_options(import), { selected: import.header_row }, class: import_field_class(import, :header_row) %>
