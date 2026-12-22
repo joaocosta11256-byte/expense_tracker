@@ -3,10 +3,11 @@
 # every form submission, so EntriesController#create would otherwise stop redirecting from /entries/new.
 class QuickEntriesController < ApplicationController
   include EntryParams
+  include MonthParam
 
   def create
     @entry = Entry.new(entry_params)
-    @dashboard = Dashboard.new(Current.user, params[:month])
+    @dashboard = Dashboard.new(Current.user, month_param)
 
     if @entry.save
       respond_to do |format|

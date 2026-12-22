@@ -61,6 +61,30 @@ class QuickEntriesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url(month: Date.current.strftime("%Y-%m"))
   end
 
+  test "a malformed month doesn't fail after the entry is saved" do
+    MALFORMED_MONTHS.each do |month|
+      assert_difference("Entry.count", 1, month.inspect) do
+        post quick_entry_url, params: quick_params(month: month)
+      end
+      assert_redirected_to root_url(month: Date.current.strftime("%Y-%m"))
+
+      post quick_entry_url, params: quick_params(month: month), headers: STREAM
+      assert_response :success
+    end
+  end
+
+  test "a malformed month doesn't fail when the entry is invalid" do
+    MALFORMED_MONTHS.each do |month|
+      assert_no_difference("Entry.count") do
+        post quick_entry_url, params: quick_params(amount: "", month: month)
+        assert_redirected_to root_url(month: Date.current.strftime("%Y-%m"))
+
+        post quick_entry_url, params: quick_params(amount: "", month: month), headers: STREAM
+        assert_response :unprocessable_content
+      end
+    end
+  end
+
   test "requires authentication" do
     sign_out
     assert_no_difference("Entry.count") do

@@ -8,6 +8,8 @@ require_relative "test_helpers/receipt_helper"
 # The fixture users' password (test-only value, allowlisted for secret scanners in .gitleaks.toml)
 FIXTURE_PASSWORD = "fixture-passphrase-42".freeze
 
+MALFORMED_MONTHS = [ { a: "b" }, [ "2026-11" ], "nonsense", "99999-01", "0000-00", "2026-13", "2026-11\n" ].freeze
+
 module ActiveSupport
   class TestCase
     # Run tests in parallel with specified workers

@@ -26,6 +26,19 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "#dashboard_charts script", text: /Food/, count: 0
   end
 
+  test "malformed months fall back to the current one" do
+    old = users(:one).categories.create!(name: "Last month only", kind: "expense")
+    old.entries.create!(amount: 10, date: 1.month.ago, description: "Old")
+
+    MALFORMED_MONTHS.each do |month|
+      get root_url(month: month)
+      assert_response :success, month.inspect
+      assert_select "input[type=month][value=?]", Date.current.strftime("%Y-%m")
+      assert_select "#dashboard_charts script", text: /Food/
+      assert_select "#dashboard_charts script", text: /Last month only/, count: 0
+    end
+  end
+
   test "index shows the chart and budget headings in English" do
     categories(:food).update!(budget_limit: 100)
     get root_url

@@ -83,6 +83,24 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.headers["Content-Disposition"], "entries-#{month}.csv"
   end
 
+  test "a malformed month lists every entry, as if there was no filter" do
+    MALFORMED_MONTHS.each do |month|
+      get entries_url(month: month)
+      assert_response :success, month.inspect
+      assert_match "Paycheck", response.body
+      assert_match "Groceries", response.body
+      assert_select "input[type=month]:not([value])"
+      assert_select "a[href=?]", entries_path(format: :csv), text: "Export CSV"
+
+      get entries_url(format: :json, month: month)
+      assert_equal users(:one).entries.count, response.parsed_body.size
+
+      get entries_url(format: :csv, month: month)
+      assert_match "Groceries", response.body
+      assert_includes response.headers["Content-Disposition"], 'filename="entries.csv"'
+    end
+  end
+
   test "index shows formatted currency and category name" do
     get entries_url
     assert_match "25.50 €", response.body

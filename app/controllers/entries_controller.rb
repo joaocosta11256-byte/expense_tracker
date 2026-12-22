@@ -1,17 +1,18 @@
 class EntriesController < ApplicationController
   include EntryParams
+  include MonthParam
 
   before_action :set_entry, only: %i[ show edit update destroy ]
 
   # GET /entries or /entries.json or /entries.csv
   def index
-    @entries = Current.user.entries.in_month(params[:month]).includes(:category, :receipt_attachment).order(date: :desc)
+    @entries = Current.user.entries.in_month(month_param).includes(:category, :receipt_attachment).order(date: :desc)
 
     respond_to do |format|
       format.html
       format.json
       format.csv do
-        filename = params[:month].present? ? "entries-#{params[:month]}.csv" : "entries.csv"
+        filename = month_param ? "entries-#{month_param}.csv" : "entries.csv"
         send_data Entry.to_csv(@entries), filename: filename, type: "text/csv"
       end
     end
