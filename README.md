@@ -184,7 +184,7 @@ Until step 3 the new secret is only in the encrypted session cookie. It is tied 
 
 - **Passwords:** hashed with bcrypt. The rules follow NIST SP 800-63B: at least 12 characters, no composition rules, and a check against 10,000 common passwords, including variations such as `Password1234!`.
 - **Two-factor authentication:** TOTP, required for everyone. A code works once. The secret is encrypted in the database. There are ten recovery codes, shown once and stored as hashes.
-- **Rate limits:** by IP address on signing in, signing up, two-factor codes and asking for a reset email. By account on two-factor codes at sign in and on replacing the authenticator app (10 in 15 minutes and 50 a day, counted apart), on generating recovery codes (10 in 15 minutes) and on reset emails (5 in 15 minutes).
+- **Rate limits:** by IP address on signing in, signing up, two-factor codes and asking for a reset email. By account on two-factor codes at sign in, on replacing the authenticator app and on generating recovery codes (10 in 15 minutes and 50 a day, counted apart), and on reset emails (5 in 15 minutes).
 - **Sessions:** they end after 7 days without use or 30 days in total. A password reset ends all of them and any sign in left halfway, and replacing the authenticator app ends all but the current one, which gets a new cookie. The cookie is signed, `HttpOnly` and `SameSite=Lax`, and `Secure` in production.
 - **Content Security Policy:** scripts only run from the app itself or with a nonce that changes on sign in and sign out. Nothing loads from another site.
 - **Uploads:** statements and receipts are limited in size and checked by content. Images are re-encoded, which removes their location and other metadata.
@@ -203,6 +203,8 @@ These were deliberate, and each has a cost.
 - **Losing the authenticator app and every recovery code locks the account for good.** An emailed way out would make the inbox enough to skip the second factor.
 - **Replacing a lost app takes two recovery codes,** one to sign in and another to confirm. Someone who signs in with their last code can't replace the app any more, so signing in with a recovery code shows how many are left.
 - **The new key is as safe as the browser during those ten minutes.** Someone who copies its cookies after step 1 could see the key, and even finish the replacement. The rate limits and the email don't prevent that.
+- **New recovery codes are tied to the session that made them,** so the next person to use the browser can't see them. If that session ends before the page opens, the codes are lost and have to be generated again. Until the page opens they travel in the encrypted cookie, so whoever copied the browser's cookies at that moment could see them too while the session lasts.
+- **Whoever holds a stolen session can use up the daily limit** on generating codes or replacing the app, and the owner has to wait. Signing in has its own count and isn't affected.
 - **The email about a replaced app is only a warning.** It can't undo the change. Whoever did it had the password and a code; resetting the password signs them out, but the owner still needs the new app to get back in.
 - **Sign up says when an email is already registered,** and doesn't check that the address belongs to whoever signs up. Signing in and asking for a reset show the same message whether or not the account exists.
 - **The limit of five wrong codes in a row is a convenience.** It lives in the session cookie, which can be replayed. The limits per account are the real protection.

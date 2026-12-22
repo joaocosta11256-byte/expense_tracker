@@ -1,5 +1,5 @@
 class TwoFactor::SetupsController < ApplicationController
-  include PendingTwoFactor
+  include PendingTwoFactor, NewRecoveryCodes
 
   allow_unauthenticated_access
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_session_path, alert: "Try again later." }
@@ -18,7 +18,7 @@ class TwoFactor::SetupsController < ApplicationController
 
     if secret && (codes = pending_two_factor_user.enable_two_factor!(secret, params[:code]))
       complete_two_factor_sign_in
-      session[:new_recovery_codes] = codes
+      keep_new_recovery_codes codes
       redirect_to recovery_codes_path, notice: "Two-factor authentication is on."
     elsif record_failed_code_attempt
       redirect_to new_session_path, alert: "Too many wrong codes. Please sign in again."

@@ -70,6 +70,15 @@ module User::TwoFactor
       .update_all(otp_last_used_at: timestamp) == 1
   end
 
+  # Returns the new recovery codes, or nil when the code is wrong.
+  def renew_recovery_codes!(code)
+    checked = credentials_stamp
+    return unless verify_otp(code)
+
+    # A replacement that finished in the meantime made its own codes, which a code from the old app mustn't undo
+    with_lock { regenerate_recovery_codes! if credentials_stamp == checked }
+  end
+
   def regenerate_recovery_codes!
     codes = Array.new(RECOVERY_CODE_COUNT) { SecureRandom.alphanumeric(10).downcase.scan(/.{5}/).join("-") }
     transaction do

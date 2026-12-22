@@ -58,6 +58,15 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to entries_url
   end
 
+  test "a form sent without a session doesn't become the page to return to" do
+    post quick_entry_path
+    assert_redirected_to new_session_path
+
+    post session_path, params: { email_address: @user.email_address, password: FIXTURE_PASSWORD }
+    complete_two_factor(@user)
+    assert_redirected_to root_url
+  end
+
   test "too many attempts from one IP are rate limited" do
     10.times { post session_path, params: { email_address: "nobody-#{rand(1000)}@example.com", password: "wrong" } }
 

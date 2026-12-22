@@ -95,6 +95,21 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_password_path
   end
 
+  test "the password doesn't change if the sessions can't be ended" do
+    @user.sessions.create!
+    token = @user.password_reset_token
+    params = { token: token, password: "a-brand-new-passphrase", password_confirmation: "a-brand-new-passphrase" }
+
+    failing_to_end_sessions do
+      assert_raises(ActiveRecord::StatementInvalid) { put password_path, params: params }
+    end
+    assert User.find(@user.id).authenticate(FIXTURE_PASSWORD)
+
+    put password_path, params: params
+    assert_redirected_to new_session_path
+    assert_empty @user.sessions.reload
+  end
+
   test "reset emails for one account are rate limited across IPs" do
     5.times do |i|
       post passwords_path, params: { email_address: @user.email_address }, env: { "REMOTE_ADDR" => "203.0.113.#{i}" }
@@ -124,6 +139,13 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
 
 
   private
+    def failing_to_end_sessions
+      Session.define_method(:destroy) { raise ActiveRecord::StatementInvalid, "database is locked" }
+      yield
+    ensure
+      Session.remove_method(:destroy)
+    end
+
     def assert_notice(text)
       assert_select "div", /#{text}/
     end

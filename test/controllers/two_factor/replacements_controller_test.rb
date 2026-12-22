@@ -311,6 +311,35 @@ class TwoFactor::ReplacementsControllerTest < ActionDispatch::IntegrationTest
     assert_empty @user.sessions.reload
   end
 
+  test "new recovery codes asked for with the old app don't replace the ones from a replacement that overlaps" do
+    codes = nil
+    replace = -> { codes = replace_authenticator }
+    after_calling(:verify_otp, replace) { post recovery_codes_path, params: { code: code_for(@old_secret) } }
+
+    assert_equal User::RECOVERY_CODE_COUNT, codes.size
+    assert @user.consume_recovery_code(codes.first)
+  end
+
+  test "new recovery codes can't be made with a user loaded before the replacement" do
+    stale = User.find(@user.id)
+    codes = replace_authenticator
+    @user.update_column(:otp_last_used_at, nil)
+
+    assert_nil stale.renew_recovery_codes!(code_for(@old_secret))
+    assert @user.consume_recovery_code(codes.first)
+  end
+
+  test "the codes from a replacement nobody opened aren't shown to the next user of the browser" do
+    confirm_new_app code_for(start_replacement)
+    assert_redirected_to recovery_codes_path
+    delete session_path
+
+    sign_in_as users(:two)
+    get recovery_codes_path
+    assert_response :success
+    assert_select "li.recovery-code", 0
+  end
+
   test "the limits don't touch signing in" do
     10.times { |i| confirm_identity code: "000000", ip: "203.0.113.#{i}" }
     sign_out
@@ -368,6 +397,13 @@ class TwoFactor::ReplacementsControllerTest < ActionDispatch::IntegrationTest
       confirm_identity
       follow_redirect!
       shown_secret
+    end
+
+    # The whole replacement, as another request would finish it
+    def replace_authenticator
+      user = User.find(@user.id)
+      secret = User.generate_otp_secret
+      user.replace_two_factor!(secret, code_for(secret), replacing: user.credentials_stamp)
     end
 
     def reset_password

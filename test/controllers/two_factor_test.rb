@@ -161,6 +161,54 @@ class TwoFactorTest < ActionDispatch::IntegrationTest
     assert_equal "Try again later.", flash[:alert]
   end
 
+  test "regenerating recovery codes is capped per account per day" do
+    sign_in_as users(:one)
+    50.times do |i|
+      travel 16.minutes if (i % 10).zero? && i.positive?
+      post recovery_codes_path, params: { code: "000000" }, env: { "REMOTE_ADDR" => "203.0.113.#{i}" }
+    end
+    travel 16.minutes
+
+    post recovery_codes_path, params: { code: current_code(users(:one)) }, env: { "REMOTE_ADDR" => "198.51.100.1" }
+    assert_equal "Try again later.", flash[:alert]
+    assert_empty users(:one).recovery_codes
+
+    sign_in_as users(:two)
+    post recovery_codes_path, params: { code: current_code(users(:two)) }, env: { "REMOTE_ADDR" => "198.51.100.1" }
+    assert_equal User::RECOVERY_CODE_COUNT, users(:two).recovery_codes.count
+  end
+
+  test "new recovery codes nobody opened aren't shown to the next user of the browser" do
+    sign_in_as users(:one)
+    post recovery_codes_path, params: { code: current_code(users(:one)) }
+    delete session_path
+
+    sign_in_as users(:two)
+    assert_no_codes_shown
+  end
+
+  test "new recovery codes nobody opened aren't shown after the session expires" do
+    sign_in_as users(:one)
+    post recovery_codes_path, params: { code: current_code(users(:one)) }
+    travel Session::IDLE_TIMEOUT + 1.day
+    get root_path
+    assert_redirected_to new_session_path
+
+    sign_in_as users(:two)
+    assert_no_codes_shown
+  end
+
+  test "the codes from a first setup nobody opened aren't shown to the next user of the browser" do
+    sign_in_with_password users(:newcomer)
+    get new_two_factor_setup_path
+    post two_factor_setup_path, params: { code: ROTP::TOTP.new(css_select("#otp_secret").text.delete(" ")).now }
+    assert_redirected_to recovery_codes_path
+    delete session_path
+
+    sign_in_as users(:one)
+    assert_no_codes_shown
+  end
+
   test "pages showing secrets aren't cached" do
     sign_in_with_password users(:newcomer)
     get new_two_factor_setup_path
@@ -235,6 +283,12 @@ class TwoFactorTest < ActionDispatch::IntegrationTest
   private
     def sign_in_with_password(user, env: {})
       post session_path, params: { email_address: user.email_address, password: FIXTURE_PASSWORD }, env: env
+    end
+
+    def assert_no_codes_shown
+      get recovery_codes_path
+      assert_response :success
+      assert_select "li.recovery-code", 0
     end
 
     def current_code(user)

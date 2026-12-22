@@ -1,6 +1,8 @@
 # Moves a signed-in user to a new authenticator app. The old one keeps working until a code
 # from the new one is accepted.
 class TwoFactor::ReplacementsController < ApplicationController
+  include NewRecoveryCodes
+
   PENDING_TIMEOUT = 10.minutes
 
   rate_limit to: 10, within: 3.minutes, only: %i[ create update ], with: -> { too_many_attempts }
@@ -43,7 +45,7 @@ class TwoFactor::ReplacementsController < ApplicationController
       TwoFactorMailer.with(user: user, replaced_at: Time.current).authenticator_replaced.deliver_later
       session.delete(:pending_replacement)
       start_new_session_for user
-      session[:new_recovery_codes] = codes
+      keep_new_recovery_codes codes
       redirect_to recovery_codes_path, notice: "Your new authenticator app is on. The old one no longer works."
     else
       redirect_to edit_two_factor_replacement_path, alert: "That code didn't match. Check that your phone's clock is right and try again."
