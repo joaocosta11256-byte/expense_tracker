@@ -5,5 +5,7 @@
 # See the ActiveSupport::ParameterFilter documentation for supported notations and behaviors.
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :code, :ssn, :cvv, :cvc,
-  :file, :cells, :headers, :correction, :description, :digest, :checksum
+  :file, :cells, :headers, :correction, :description, :digest, :checksum,
+  :amount, :budget_limit, :pattern,
+  /\Aname\z/ # exact, or class_name and queue_name would be hidden too
 ]
