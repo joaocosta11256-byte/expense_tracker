@@ -10,7 +10,7 @@ It is a portfolio project. It runs locally and is not deployed anywhere.
 |---|---|
 | ![A month compared with the average of the months before](docs/images/insights.png) | ![Rows of a statement with their category and status](docs/images/import-preview.png) |
 
-*The data in the screenshots is invented: it comes from the seeds and the sample statement, plus a few rules added by hand.*
+*The data in the screenshots is invented.*
 
 **Contents:** [Features](#features) · [Getting started](#getting-started) · [Tests](#tests) · [Architecture](#architecture) · [Security](#security) · [Known limitations](#known-limitations) · [License](#license)
 
@@ -34,7 +34,7 @@ It is a portfolio project. It runs locally and is not deployed anywhere.
 You need Ruby 3.3.14 and libvips 8.13 or later (`apt install libvips` or `brew install vips`). Without libvips the app still runs, but receipts can only be PDFs and some tests fail.
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/joaocosta11256-byte/expense_tracker.git
 cd expense_tracker
 bin/setup --skip-server        # gems, database and demo data
 bin/rails tailwindcss:build
@@ -46,10 +46,10 @@ bin/dev
 No Ruby needed. From the cloned folder:
 
 ```bash
-docker run --rm -it --name expense_tracker -p 3000:3000 -e BINDING=0.0.0.0 -v "${PWD}:/app" -w /app ruby:3.3.14 bash -c "apt-get update && apt-get install -y --no-install-recommends libvips && bin/setup --skip-server && bin/rails tailwindcss:build && bin/dev"
+docker run --rm -it --name expense_tracker -p 127.0.0.1:3000:3000 -e BINDING=0.0.0.0 -v "${PWD}:/app" -w /app ruby:3.3.14 bash -c "apt-get update && apt-get install -y --no-install-recommends libvips && bin/setup --skip-server && bin/rails tailwindcss:build && bin/dev"
 ```
 
-The line works in bash, zsh and PowerShell. In Git Bash, put `MSYS_NO_PATHCONV=1` before it. The gems live in the container, so they are installed again each time it is created.
+The app only answers on your own machine, because the demo password is public and the development inbox has no sign in. The line works in bash, zsh and PowerShell. In Git Bash, put `MSYS_NO_PATHCONV=1` before it. The gems live in the container, so they are installed again each time it is created.
 
 ### Signing in
 
@@ -69,7 +69,7 @@ bin/rails test:system    # in a real browser: needs Chrome or Chromium
 
 With the Docker command above running, use `docker exec expense_tracker bin/rails test` from another terminal. The system tests don't run in that container: it has no browser, and Chrome's sandbox doesn't start as root.
 
-`bin/ci` runs the setup (which clears the local logs), RuboCop, bundler-audit, importmap audit, Brakeman and the unit tests in one go. GitHub Actions runs the same checks and tests, plus the system tests, on every pull request and on every push to `main`.
+`bin/ci` runs the setup (which clears the local logs), RuboCop, bundler-audit, importmap audit, Brakeman and the unit tests in one go. Its last step, Rails' default check of the seeds, does nothing here, because the seeds only run in development. GitHub Actions runs the same checks and tests, plus the system tests, on every pull request and on every push to `main`.
 
 The app was developed test first. For the main security features, the protections were also removed on purpose to confirm that a test fails without them.
 
@@ -258,7 +258,7 @@ The production configuration is mostly what Rails generates, and it has never be
 - a proxy that doesn't log query strings or the `Referer` header, where the tokens of emailed links are. Thruster 0.1.27 logs query strings unless `LOG_REQUESTS` is `false`;
 - the allowed host names (`config.hosts`).
 
-Solid Cache, Solid Cable and Kamal are in the `Gemfile` because Rails includes them. They are not set up.
+Solid Cache, Solid Cable and Kamal are in the `Gemfile` because Rails includes them. They are not set up. Nothing uses Action Cable, whose production configuration still expects a Redis gem that isn't installed.
 
 ## Known limitations
 

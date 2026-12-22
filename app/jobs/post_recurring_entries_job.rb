@@ -1,4 +1,4 @@
-# Runs for every user, so it's the one place that doesn't go through Current.user;
+# Runs for every user, so like PurgeStaleImportsJob it doesn't go through Current.user;
 # each entry is posted to its own recurring entry's category.
 class PostRecurringEntriesJob < ApplicationJob
   def perform

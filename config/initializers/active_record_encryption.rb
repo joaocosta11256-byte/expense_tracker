@@ -1,4 +1,4 @@
-# Keys for Active Record Encryption (it protects the 2FA secrets).
+# Keys for Active Record Encryption (it protects the 2FA secrets and pending statements).
 #
 # Development and test derive them from the app's local secret_key_base, which Rails creates
 # at random per machine in tmp/local_secret.txt (gitignored). No keys live in the repo and a
