@@ -10,7 +10,9 @@ Rails.application.routes.draw do
   end
   resource :recovery_codes, only: %i[ show create ]
   get "dashboard/index"
-  resources :entries
+  resources :entries do
+    resource :receipt, only: %i[ show create destroy ]
+  end
   resource :quick_entry, only: :create
   resources :recurring_entries, except: :show
   resources :savings_goals do

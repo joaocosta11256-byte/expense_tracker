@@ -5,6 +5,7 @@ class CategoriesController < ApplicationController
   def index
     @categories = Current.user.categories
     @entry_counts = Entry.where(category: @categories).group(:category_id).count
+    @receipt_counts = Entry.where(category: @categories).joins(:receipt_attachment).group(:category_id).count
     @recurring_counts = RecurringEntry.where(category: @categories).group(:category_id).count
     @rule_counts = CategorizationRule.where(category: @categories).group(:category_id).count
   end

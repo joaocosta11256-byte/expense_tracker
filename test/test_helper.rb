@@ -3,6 +3,7 @@ require_relative "../config/environment"
 require "rails/test_help"
 require_relative "test_helpers/session_test_helper"
 require_relative "test_helpers/statement_upload_helper"
+require_relative "test_helpers/receipt_helper"
 
 # The fixture users' password (test-only value, allowlisted for secret scanners in .gitleaks.toml)
 FIXTURE_PASSWORD = "fixture-passphrase-42".freeze
@@ -11,6 +12,12 @@ module ActiveSupport
   class TestCase
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)
+
+    # Every worker stores files in its own folder, emptied before each test and removed at the end
+    parallelize_setup { |worker| ActiveStorage::Blob.service.root += "-#{worker}" }
+    parallelize_teardown { FileUtils.rm_rf(ActiveStorage::Blob.service.root) }
+    Minitest.after_run { FileUtils.rm_rf(ActiveStorage::Blob.service.root) }
+    setup { FileUtils.rm_rf(ActiveStorage::Blob.service.root) }
 
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all

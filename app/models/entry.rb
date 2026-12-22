@@ -1,6 +1,9 @@
 class Entry < ApplicationRecord
   belongs_to :category
   belongs_to :recurring_entry, optional: true
+
+  # Set through Entry::Receipt.attach, which checks the file first
+  has_one_attached :receipt
   accepts_decimal_comma :amount
   validates :amount, presence: true, numericality: { greater_than: 0, less_than: AMOUNT_LIMIT }
   validates :date, presence: true

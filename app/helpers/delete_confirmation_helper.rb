@@ -8,13 +8,19 @@ module DeleteConfirmationHelper
 
   private
     def entry_confirmation(entry)
-      [ "Delete this entry?", %(Delete "#{entry.description}" (#{format_currency(entry.amount)}) from #{entry.date}? This can't be undone.) ]
+      [ "Delete this entry?", %(Delete "#{entry.description}" (#{format_currency(entry.amount)}) from #{entry.date}#{", with its receipt" if entry.receipt.attached?}? This can't be undone.) ]
+    end
+
+    # The only attachments in the app are entry receipts
+    def attachment_confirmation(receipt)
+      [ "Delete this receipt?", %(Delete the receipt of "#{receipt.record.description}"? The entry is kept. This can't be undone.) ]
     end
 
     # Counts can be passed in, so a list of categories doesn't run two queries per row
-    def category_confirmation(category, entries: category.entries.count, recurring_entries: category.recurring_entries.count, rules: category.categorization_rules.count)
+    def category_confirmation(category, entries: category.entries.count, receipts: category.entries.joins(:receipt_attachment).count, recurring_entries: category.recurring_entries.count, rules: category.categorization_rules.count)
       parts = []
       parts << pluralize(entries, "entry", "entries") if entries.positive?
+      parts << pluralize(receipts, "receipt") if receipts.positive?
       parts << pluralize(recurring_entries, "recurring entry", "recurring entries") if recurring_entries.positive?
       parts << pluralize(rules, "rule") if rules.positive?
       effect = parts.any? ? "This also deletes its #{parts.to_sentence}." : "It has no entries, recurring entries or rules."

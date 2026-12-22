@@ -11,6 +11,23 @@ class DeleteConfirmationHelperTest < ActionView::TestCase
     assert_equal %(Delete "Groceries" (25.50 €) from #{entry.date}? This can't be undone.), data[:turbo_confirm]
   end
 
+  test "entry and category say that receipts go too" do
+    attach_receipt(entries(:groceries))
+    entry = entries(:groceries)
+
+    assert_equal %(Delete "Groceries" (25.50 €) from #{entry.date}, with its receipt? This can't be undone.), delete_confirmation_for(entry)[:turbo_confirm]
+    assert_equal %(Delete "Food"? This also deletes its 1 entry, 1 receipt, 1 recurring entry, and 1 rule. This can't be undone.), delete_confirmation_for(categories(:food))[:turbo_confirm]
+    assert_match "2 receipts", delete_confirmation_for(categories(:food), entries: 3, receipts: 2)[:turbo_confirm]
+  end
+
+  test "receipt names the entry it belongs to" do
+    attach_receipt(entries(:groceries))
+    data = delete_confirmation_for(entries(:groceries).receipt_attachment)
+
+    assert_equal "Delete this receipt?", data[:confirm_title]
+    assert_equal %(Delete the receipt of "Groceries"? The entry is kept. This can't be undone.), data[:turbo_confirm]
+  end
+
   test "category counts its entries, recurring entries and rules" do
     data = delete_confirmation_for(categories(:food), entries: 3, recurring_entries: 1, rules: 2)
 

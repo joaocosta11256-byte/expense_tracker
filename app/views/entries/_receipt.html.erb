@@ -1,0 +1,20 @@
+<section class="bg-sand-50/80 backdrop-blur rounded-2xl p-6 border border-sand-200 shadow-[0_20px_40px_-20px_rgba(58,42,32,0.4)] my-6" aria-labelledby="receipt_title">
+  <h2 id="receipt_title" class="text-xl font-semibold text-bark-600">Receipt</h2>
+
+  <% if entry.receipt.attached? %>
+    <p class="mt-2 text-bark-600"><%= entry.receipt.filename.extension.upcase %>, <%= number_to_human_size(entry.receipt.byte_size) %></p>
+    <%# Not Turbo visits: Turbo would fetch the file (even on hover) before letting the browser open it %>
+    <div class="flex flex-wrap gap-2 mt-4">
+      <%= link_to "View receipt", entry_receipt_path(entry), target: "_blank", rel: "noopener", data: { turbo: false }, class: "rounded-full px-3.5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 inline-block font-medium" %>
+      <%= link_to "Download", entry_receipt_path(entry, download: 1), data: { turbo: false }, class: "rounded-full px-3.5 py-2.5 bg-sand-200 hover:bg-sand-100 text-bark-800 inline-block font-medium" %>
+      <%= button_to "Remove receipt", entry_receipt_path(entry), method: :delete, class: "rounded-full px-3.5 py-2.5 text-white bg-red-800 hover:bg-red-700 font-medium cursor-pointer", data: delete_confirmation_for(entry.receipt_attachment) %>
+    </div>
+  <% end %>
+
+  <%= form_with url: entry_receipt_path(entry), multipart: true, class: "mt-4" do |form| %>
+    <%= form.label :file, "File", class: "font-medium" %>
+    <%= form.file_field :file, accept: Entry::Receipt::ACCEPT, required: true, aria: { describedby: "receipt_help" }, class: "block w-full rounded-xl border border-sand-300 bg-white px-3 py-2 mt-2 shadow-sm" %>
+    <p id="receipt_help" class="mt-2 text-sm text-bark-600">A JPEG, PNG, WebP or PDF of at most 10 MB.<%= " It replaces the current receipt." if entry.receipt.attached? %></p>
+    <%= form.submit entry.receipt.attached? ? "Replace receipt" : "Attach receipt", class: "mt-4 rounded-full px-3.5 py-2.5 bg-pine-700 hover:bg-pine-500 shadow-md shadow-pine-900/30 text-white font-medium cursor-pointer" %>
+  <% end %>
+</section>

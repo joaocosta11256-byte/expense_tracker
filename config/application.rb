@@ -16,6 +16,13 @@ module ExpenseTracker
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    # Active Storage's own routes serve a file to anyone who has its URL: receipts go through ReceiptsController
+    config.active_storage.draw_routes = false
+    # Nothing opens an uploaded file on its own, and the checksums it logs stay out of the log
+    config.active_storage.analyzers = []
+    config.active_storage.previewers = []
+    config.active_storage.logger = Logger.new(nil)
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

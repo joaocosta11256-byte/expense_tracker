@@ -5,7 +5,7 @@ class EntriesController < ApplicationController
 
   # GET /entries or /entries.json or /entries.csv
   def index
-    @entries = Current.user.entries.in_month(params[:month]).includes(:category).order(date: :desc)
+    @entries = Current.user.entries.in_month(params[:month]).includes(:category, :receipt_attachment).order(date: :desc)
 
     respond_to do |format|
       format.html

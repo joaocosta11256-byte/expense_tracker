@@ -14,6 +14,7 @@ A personal finance management application built with Rails 8.1, featuring user a
 - [x] **Daily Expenses Chart:** Visual daily spending breakdown using column charts
 - [x] **EUR Formatting:** Proper currency display ("25.50 €")
 - [x] **Bank Statement Import:** Import CSV bank statements with categorization rules, a preview to review every row, and duplicate detection
+- [x] **Receipts:** Attach a photo or PDF to an entry, only ever served to its owner
 - [x] **Recurring Entries:** Monthly or yearly expenses and income (rent, salary, subscriptions) posted automatically by a Solid Queue job, with pause and resume
 - [x] **Savings Goals:** Deposits and withdrawals per goal, with a projected date from the pace of the last three months and the monthly amount a target date needs
 
@@ -111,10 +112,18 @@ Upload a CSV file under Import, say which columns hold the date, description and
 - **Formats:** `;`, `,` or tab as delimiter; UTF-8 or Windows-1252; dates as `yyyy-mm-dd` or day first (`dd/mm/yyyy`, `dd-mm-yyyy`, `dd.mm.yyyy`); `1.234,56` or `1,234.56`; one signed amount column or a debit and a credit column. These are common conventions chosen for this project, not checked against any bank's documentation.
 - **Left out by default:** rows already imported, and rows that look like something a recurring entry already posted (same amount and type, within 3 days). Either can be included by hand. Identical rows are counted, so two real purchases stay two. Entries you typed in by hand are not matched, so check the preview for purchases you have already recorded.
 
+## Receipts
+
+Every entry can have one receipt, attached on the entry's page. A new one replaces it, and deleting the entry or its category deletes it.
+
+- **Files:** JPEG, PNG, WebP or PDF, at most 10 MB, and 20 uploads per 10 minutes per user. The type is read from the content; the file's name and the type the browser sends are ignored. The original name is not kept.
+- **Access:** Active Storage's own routes serve a file to anyone who has its URL, so they are turned off (`draw_routes = false`). `ReceiptsController` is the only way to a receipt and looks it up through the signed-in user.
+- **Storage:** files are kept unencrypted in `storage/`, like the entries in the database, so protecting a stolen disk is up to disk encryption. Photos are kept as uploaded, including any location saved in them.
+
 ## Project Structure
 
 - `app/models/` - Active Record models (User, Session, Category, Entry, RecurringEntry, SavingsGoal, SavingsContribution, CategorizationRule, Import, ImportRow, RecoveryCode), plain Ruby objects (Dashboard, SavingsProjection, the `Statement` parsers, the import preview and confirmation) and the password policy and two-factor concerns
-- `app/controllers/` - Controllers for entries, categories and the dashboard, plus sign in, sign up, password reset, emailed sign-in links and two-factor authentication
+- `app/controllers/` - Controllers for entries, receipts, categories and the dashboard, plus sign in, sign up, password reset, emailed sign-in links and two-factor authentication
 - `app/jobs/` - Background jobs; `config/recurring.yml` has their schedule
 - `app/views/` - ERB templates styled with Tailwind
 - `app/javascript/` - JavaScript entry point (Turbo, Stimulus controllers and Chart.js via importmap)
@@ -126,7 +135,7 @@ Upload a CSV file under Import, say which columns hold the date, description and
 - [ ] Richer Hotwire interactions and an English-only interface
 - [x] Recurring entries with background jobs
 - [x] Bank statement (CSV) import with categorization rules
-- [ ] Receipt attachments
+- [x] Receipt attachments
 - [x] Savings goals
 - [ ] Spending insights
 
