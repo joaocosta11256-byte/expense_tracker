@@ -1,0 +1,39 @@
+<% in_use = category_colors_in_use(category) %>
+<% suggested = category.color.in?(Category::Color::SUGGESTED.values) %>
+<% current = suggested ? category.color : custom_category_color(category) %>
+<% option = "relative flex min-h-11 items-center gap-2.5 rounded-md border border-surface-300 bg-surface-50 px-2.5 py-1.5 has-checked:border-primary-900 has-checked:font-semibold has-checked:ring-1 has-checked:ring-primary-900" %>
+<% focus = "has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary-500" %>
+<div class="my-5" data-controller="category-color" data-action="change->category-color#update"
+     data-category-color-in-use-value="<%= in_use.to_json %>"
+     data-category-color-background-value="<%= Category::Color::BACKGROUND %>"
+     data-category-color-min-contrast-value="<%= Category::Color::MIN_CONTRAST %>">
+  <fieldset>
+    <legend>Colour</legend>
+    <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <% Category::Color::SUGGESTED.each do |name, color| %>
+        <label class="group <%= option %> <%= focus %> cursor-pointer">
+          <%= form.radio_button :color, color, class: "sr-only", data: { category_color_target: "option" } %>
+          <%= render "categories/color_chip", color: color %>
+          <%= name %>
+        </label>
+      <% end %>
+      <div class="<%= option %> col-span-full">
+        <label class="group <%= focus %> flex flex-1 cursor-pointer items-center gap-2.5 rounded-sm">
+          <%= form.radio_button :color, "other", checked: !suggested, class: "sr-only", data: { category_color_target: "option custom" } %>
+          <%= render "categories/color_chip", color: custom_category_color(category) %>
+          Other colour
+        </label>
+        <%= form.color_field :custom_color, value: custom_category_color(category), aria: { label: "Choose another colour" },
+              class: "h-8 w-16 cursor-pointer rounded-sm border border-surface-300 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
+              data: { category_color_target: "picker", action: "input->category-color#pick" } %>
+      </div>
+    </div>
+  </fieldset>
+
+  <div aria-live="polite" class="font-medium text-warning-800 wrap-anywhere">
+    <p class="mt-2.5 rounded-md bg-warning-50 px-3 py-2" data-category-color-target="used" <%= "hidden" unless in_use.key?(current) %>>
+      Already used by <span data-category-color-target="usedBy"><%= in_use[current] %></span>. You can still choose it.
+    </p>
+    <p class="mt-2.5 rounded-md bg-warning-50 px-3 py-2" data-category-color-target="faint" <%= "hidden" unless Category::Color.faint?(current) %>>Hard to see on this background. A darker colour stands out more.</p>
+  </div>
+</div>

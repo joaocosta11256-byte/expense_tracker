@@ -1,14 +1,17 @@
 food:
   name: Food
+  color: "#00549C"
   kind: expense
   user: one
 
 salary:
   name: Salary
+  color: "#9C780C"
   kind: income
   user: one
 
 rent:
   name: Rent
+  color: "#8A72F4"
   kind: expense
   user: two

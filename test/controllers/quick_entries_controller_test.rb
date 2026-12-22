@@ -17,7 +17,9 @@ class QuickEntriesControllerTest < ActionDispatch::IntegrationTest
     assert_turbo_stream action: "replace", target: "budgets" do
       assert_select "span", text: /50%/
     end
-    assert_turbo_stream action: "replace", target: "dashboard_charts"
+    assert_turbo_stream action: "replace", target: "dashboard_charts" do
+      assert_select "#category_totals li", text: /Food\s+50\.00 €/
+    end
     assert_turbo_stream action: "replace", target: "quick_entry_form" do
       assert_select "#error_explanation", count: 0
       assert_select "input#entry_description:not([value])"

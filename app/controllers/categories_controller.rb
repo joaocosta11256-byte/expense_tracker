@@ -16,7 +16,7 @@ class CategoriesController < ApplicationController
 
   # GET /categories/new
   def new
-    @category = Current.user.categories.build
+    @category = Current.user.categories.build(color: Current.user.categories.next_color)
   end
 
   # GET /categories/1/edit
@@ -29,7 +29,7 @@ class CategoriesController < ApplicationController
 
     respond_to do |format|
       if @category.save
-        format.html { redirect_to @category, notice: "Category was successfully created." }
+        format.html { redirect_to @category, notice: "Category was successfully created.", flash: { color_saved: true } }
         format.json { render :show, status: :created, location: @category }
       else
         format.html { render :new, status: :unprocessable_content }
@@ -42,7 +42,9 @@ class CategoriesController < ApplicationController
   def update
     respond_to do |format|
       if @category.update(category_params)
-        format.html { redirect_to @category, notice: "Category was successfully updated.", status: :see_other }
+        format.html do
+          redirect_to @category, notice: "Category was successfully updated.", status: :see_other, flash: { color_saved: @category.saved_change_to_color? }
+        end
         format.json { render :show, status: :ok, location: @category }
       else
         format.html { render :edit, status: :unprocessable_content }
@@ -69,6 +71,9 @@ class CategoriesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def category_params
-      params.expect(category: [ :name, :kind, :budget_limit ])
+      params.expect(category: [ :name, :kind, :budget_limit, :color, :custom_color ]).tap do |attrs|
+        custom_color = attrs.delete(:custom_color)
+        attrs[:color] = custom_color.to_s if attrs[:color] == "other"
+      end
     end
 end

@@ -50,6 +50,7 @@ class DashboardTest < ApplicationSystemTestCase
     assert_text "Entry was successfully created."
     assert_text "85.50 € / 100.00 € — 86%"
     assert_text "Close to the budget limit."
+    assert_selector "#category_totals li", text: /Food\s+85\.50 €/
     assert_selector "canvas", count: 2
     assert page_not_reloaded?
   end

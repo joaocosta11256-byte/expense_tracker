@@ -17,7 +17,8 @@ It is a portfolio project. It runs locally and is not deployed anywhere.
 ## Features
 
 - **Entries:** income and expenses by category, filtered by month, edited in place and exported to CSV.
-- **Dashboard:** expenses by category and by day, with a quick entry dialog that updates the page without a reload.
+- **Dashboard:** expenses by category, in the colour chosen for each, and by day, with a quick entry dialog that updates the page without a reload.
+- **Category colours:** every category gets one of twelve suggested colours, and any other can be chosen. The form warns when a colour is already used or hard to see, but accepts it.
 - **Budgets:** a monthly limit per category, green below 80%, amber from 80% and red from 100%.
 - **Recurring entries:** rent, salary or subscriptions posted every month or year by a background job, with pause and resume.
 - **Savings goals:** deposits and withdrawals, a projected date from the recent pace, and the monthly amount a target date needs.
@@ -95,8 +96,8 @@ A conventional server-rendered Rails monolith. Pages are ERB, Hotwire adds the p
   - `Entry::Receipt` checks an uploaded file, and `Entry::Receipt::Image` re-encodes it.
 - `app/controllers/`: thin controllers. Shared steps are concerns, such as `Authentication`, `PendingTwoFactor` and `ImportReview`.
 - `app/jobs/`: two jobs, scheduled in `config/recurring.yml`.
-- `app/javascript/controllers/`: five small Stimulus controllers, for dialogs, delete confirmations, password hints, filters that submit themselves and forms that must be sent once.
-- `app/assets/tailwind/application.css`: every colour, named by what it is for: `surface`, `primary` and `ink`, plus `good`, `warning` and `danger` for states. The charts have their own six in `DashboardHelper`. Text has a contrast of at least 4.5:1, and a state is never shown by colour alone.
+- `app/javascript/controllers/`: six small Stimulus controllers, for dialogs, delete confirmations, password hints, category colours, filters that submit themselves and forms that must be sent once.
+- `app/assets/tailwind/application.css`: every colour, named by what it is for: `surface`, `primary` and `ink`, plus `good`, `warning` and `danger` for states. The suggested category colours are in `Category::Color`, and the chart by day has its own in `DashboardHelper`. Text has a contrast of at least 4.5:1, and a state is never shown by colour alone.
 
 ### Data model
 
@@ -214,7 +215,7 @@ These were deliberate, and each has a cost.
 
 **In the browser**
 
-- **Inline styles are allowed.** The charts and budget bars need `style-src 'unsafe-inline'`. Injected CSS can't run code, and `script-src` stays strict.
+- **Inline styles are allowed.** The charts, budget bars and category colours need `style-src 'unsafe-inline'`. A category's colour is the only one that people type in, and the server only accepts `#` and six hexadecimal digits. Injected CSS can't run code, and `script-src` stays strict.
 - **Forms that start or end a session load the whole page.** The nonce changes at that moment, and Turbo would keep the old one.
 
 **Stored data**
@@ -264,7 +265,7 @@ Solid Cache, Solid Cable and Kamal are in the `Gemfile` because Rails includes t
 - "Today" is in UTC, so around midnight an entry can count for the day before or after.
 - Amounts are in euros only.
 - An entry accepts amounts below one cent, such as `0.001`.
-- Two categories with the same name are added together in the dashboard's chart.
+- Twelve colours can't all be easy to tell apart, above all for colour-blind readers, and nothing can be promised about colours people choose. That is why the chart comes with a list of names and amounts. From the 13th category on, the suggested colours repeat.
 - The budgets run several queries per category. That is fine for a personal account, but wouldn't be with hundreds of categories.
 - Deleting the last entry in the list leaves it blank, without the "No entries found" message, until the page is reloaded.
 - When importing, the header has to be in the first ten lines, and entries typed in by hand are not recognised as duplicates.

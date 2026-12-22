@@ -1,4 +1,6 @@
 module DashboardHelper
-  # Six hues, ordered so neighbouring slices (the last one touches the first) stay apart with colour blindness too
-  CHART_COLORS = [ "#A4771C", "#7E3C70", "#0D906D", "#9372C8", "#51600F", "#3153A0" ].freeze
+  DAY_CHART_COLOR = "#A4771C"
+
+  # surface-50, so the slices look apart from each other
+  SLICE_BORDER = { borderColor: "#F8F7F4", borderWidth: 2 }.freeze
 end

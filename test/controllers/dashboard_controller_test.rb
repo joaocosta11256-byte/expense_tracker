@@ -19,6 +19,28 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "#dashboard_charts script", text: /Food/
   end
 
+  test "the chart and its list use each category's own colour" do
+    categories(:food).update!(color: "#123456")
+    get root_url
+    assert_select "#dashboard_charts script", text: /"colors":\["#123456"\]/
+    assert_select "#category_totals li", count: 1
+    assert_select "#category_totals li", text: /Food\s+25\.50 €/
+    assert_select "#category_totals li [style*=?]", "#123456"
+  end
+
+  test "the chart pairs every category with its colour, and escapes the names in the list" do
+    categories(:food).update!(color: "#222222")
+    { "<i>Fun</i>" => [ "#333333", 900 ], "Books" => [ "#111111", 5 ] }.each do |name, (color, amount)|
+      users(:one).categories.create!(name: name, kind: "expense", color: color).entries.create!(amount: amount, date: Date.current, description: "Test")
+    end
+
+    get root_url
+    assert_select "#dashboard_charts script", text: /"colors":\["#333333","#222222","#111111"\]/
+    assert_select "#category_totals li span:nth-child(2)" do |names|
+      assert_equal [ "<i>Fun</i>", "Food", "Books" ], names.map(&:text)
+    end
+  end
+
   test "index filters by month param" do
     get root_url(month: 1.month.ago.strftime("%Y-%m"))
     assert_response :success
