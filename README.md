@@ -262,7 +262,7 @@ The production configuration is mostly what Rails generates, and it has never be
 - something to run the background jobs (`SOLID_QUEUE_IN_PUMA` or `bin/jobs`). Without it, emails aren't sent, recurring entries aren't posted on schedule and old statements aren't deleted;
 - a decision on the cache, which holds the rate limit counters. Production doesn't set a store, so Rails uses files in `tmp/cache`: they are shared by the processes on one machine, but not between machines, and are lost when a container is replaced. In development the counters are in memory and restart with the server;
 - a limit on the size of requests, as explained above;
-- a proxy that doesn't log query strings or the `Referer` header, where the tokens of emailed links are. Thruster 0.1.27 logs query strings unless `LOG_REQUESTS` is `false`;
+- a proxy that doesn't log query strings or the `Referer` header, where the tokens of emailed links are. Thruster 0.1.30 logs query strings unless `LOG_REQUESTS` is `false`;
 - the allowed host names (`config.hosts`).
 
 Solid Cache, Solid Cable and Kamal are in the `Gemfile` because Rails includes them. They are not set up. Nothing uses Action Cable, whose production configuration still expects a Redis gem that isn't installed.
