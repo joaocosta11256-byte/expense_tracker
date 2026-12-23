@@ -73,8 +73,13 @@ class DeleteConfirmationTest < ApplicationSystemTestCase
 
   test "the dialog works again after navigating to another page" do
     click_on "Entries"
+    assert_selector "h1", text: "Entries"
     click_on "Categories"
+    assert_selector "h1", text: "Categories"
     click_on "Entries"
+    assert_selector "h1", text: "Entries"
+    # Turbo shows its cached copy first, and a dialog opened there goes away with it
+    assert_no_selector "html[data-turbo-preview]"
 
     within("turbo-frame#entry_#{entries(:groceries).id}") { click_on "Destroy" }
 
