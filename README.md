@@ -36,7 +36,7 @@ You need Ruby 3.3.14 and libvips 8.13 or later (`apt install libvips` or `brew i
 ```bash
 git clone https://github.com/joaocosta11256-byte/expense_tracker.git
 cd expense_tracker
-bin/setup --skip-server        # gems, database and demo data
+bin/setup --skip-server        # gems and database
 bin/rails tailwindcss:build
 bin/dev
 ```
@@ -49,13 +49,20 @@ No Ruby needed. From the cloned folder:
 docker run --rm -it --name expense_tracker -p 127.0.0.1:3000:3000 -e BINDING=0.0.0.0 -v "${PWD}:/app" -w /app ruby:3.3.14 bash -c "apt-get update && apt-get install -y --no-install-recommends libvips && bin/setup --skip-server && bin/rails tailwindcss:build && bin/dev"
 ```
 
-The app only answers on your own machine, because the demo password is public and the development inbox has no sign in. The line works in bash, zsh and PowerShell. In Git Bash, put `MSYS_NO_PATHCONV=1` before it. The gems live in the container, so they are installed again each time it is created.
+The app only answers on your own machine, because the development inbox has no sign in. The line works in bash, zsh and PowerShell. In Git Bash, put `MSYS_NO_PATHCONV=1` before it. The gems live in the container, so they are installed again each time it is created.
 
-### Signing in
+### Creating an account
 
-Open `http://localhost:3000` and sign in with `demo@example.com` / `sunny-ledger-garden`, or create an account. The first sign in asks you to set up two-factor authentication: scan the QR code with any authenticator app and keep the recovery codes.
+Open `http://localhost:3000` and create an account; the email address doesn't have to exist. Then set up two-factor authentication: scan the QR code with any authenticator app and keep the recovery codes.
 
-- The demo account comes from the seeds, which only run in development.
+A new account is empty. To see it with data:
+
+1. Under Categories, create at least one for expenses and one for income.
+2. Under Import, upload the invented [`docs/sample-statement.csv`](docs/sample-statement.csv), check the columns and give the rows a category.
+3. Add the entries and choose March 2026 on the dashboard, because that is when they are from.
+
+Good to know:
+
 - Emails (password resets and sign-in links) are not sent in development. Read them at `http://localhost:3000/letter_opener`.
 - No API keys or secret files are needed. Rails creates a random secret in `tmp/local_secret.txt`, and the encryption keys derive from it. If you delete that file, the stored two-factor secrets can't be read any more: `bin/rails db:reset` starts over with a new database.
 - A database created before the app had user accounts can't be migrated if it already has categories. It needs `bin/rails db:reset` too.
@@ -69,7 +76,7 @@ bin/rails test:system    # in a real browser: needs Chrome or Chromium
 
 With the Docker command above running, use `docker exec expense_tracker bin/rails test` from another terminal. The system tests don't run in that container: it has no browser, and Chrome's sandbox doesn't start as root.
 
-`bin/ci` runs the setup (which clears the local logs), RuboCop, bundler-audit, importmap audit, Brakeman and the unit tests in one go. Its last step, Rails' default check of the seeds, does nothing here, because the seeds only run in development. GitHub Actions runs the same checks and tests, plus the system tests, on every pull request and on every push to `main`.
+`bin/ci` runs the setup (which clears the local logs), RuboCop, bundler-audit, importmap audit, Brakeman and the unit tests in one go. GitHub Actions runs the same checks and tests, plus the system tests, on every pull request and on every push to `main`.
 
 The app was developed test first. For the main security features, the protections were also removed on purpose to confirm that a test fails without them.
 
