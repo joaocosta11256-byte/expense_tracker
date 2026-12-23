@@ -15,11 +15,14 @@ module ActiveSupport
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)
 
+    # Loaded here: Rails drops the connections before the teardown hook, and loading Blob then fails
+    storage = ActiveStorage::Blob.service
+
     # Every worker stores files in its own folder, emptied before each test and removed at the end
-    parallelize_setup { |worker| ActiveStorage::Blob.service.root += "-#{worker}" }
-    parallelize_teardown { FileUtils.rm_rf(ActiveStorage::Blob.service.root) }
-    Minitest.after_run { FileUtils.rm_rf(ActiveStorage::Blob.service.root) }
-    setup { FileUtils.rm_rf(ActiveStorage::Blob.service.root) }
+    parallelize_setup { |worker| storage.root += "-#{worker}" }
+    parallelize_teardown { FileUtils.rm_rf(storage.root) }
+    Minitest.after_run { FileUtils.rm_rf(storage.root) }
+    setup { FileUtils.rm_rf(storage.root) }
 
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
