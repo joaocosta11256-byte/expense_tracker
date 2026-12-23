@@ -2,11 +2,11 @@ require "capybara"
 require "capybara/selenium/driver"
 require "capybara/selenium/driver_specializations/chrome_driver"
 
-# Workarounds for Capybara 3.40 on Chrome 158+. Remove both once a fixed Capybara is released.
+# Workarounds for Capybara 3.40 on Chrome 158+. Each one has its own condition for being removed.
 
 # Capybara clears browser data between tests with Storage.clearDataForOrigin("*"), which Chrome 158+
 # rejects (teamcapybara/capybara#2865). Fall back to clearing cookies, which is all this app keeps
-# (it doesn't use localStorage).
+# (it doesn't use localStorage). Remove once a Capybara release includes teamcapybara/capybara#2868.
 module ChromeResetOriginWorkaround
   def reset!
     super
@@ -21,6 +21,8 @@ Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetOriginWorkaround)
 # Chrome 158 reports any command on a node that a full page load just replaced (text, visibility,
 # attributes...) as an UnknownError instead of a stale element, so Capybara gives up instead of
 # retrying the query against the new page. Every element command goes through Bridge#execute.
+# teamcapybara/capybara#2864 proposes a fix for text and visibility only, so check what a release
+# covers before removing this.
 module ChromeDetachedNodeWorkaround
   private
     def execute(...)
