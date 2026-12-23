@@ -4,13 +4,13 @@ A personal finance app built with Rails 8.1: record income and expenses, set mon
 
 It is a portfolio project. It runs locally and is not deployed anywhere.
 
-![Dashboard with charts of the month's expenses and the budget bars](docs/images/dashboard.png)
+![A short tour: a quick entry updates the charts and budgets, a bank statement is imported with rules that choose the categories, and the insights page compares the month with the ones before](docs/images/tour.gif)
 
 | Spending insights | Reviewing a bank statement |
 |---|---|
 | ![A month compared with the average of the months before](docs/images/insights.png) | ![Rows of a statement with their category and status](docs/images/import-preview.png) |
 
-*The data in the screenshots is invented.*
+*The data in the tour and the screenshots is invented.*
 
 **Contents:** [Features](#features) · [Getting started](#getting-started) · [Tests](#tests) · [Architecture](#architecture) · [Security](#security) · [Known limitations](#known-limitations) · [License](#license)
 
