@@ -55,6 +55,25 @@ class DashboardTest < ApplicationSystemTestCase
     assert page_not_reloaded?
   end
 
+  test "quick entries leave no replaced chart behind" do
+    sign_in_through_form(users(:one))
+    assert_selector "canvas", count: 2
+
+    [ "35.50 €", "45.50 €" ].each do |total|
+      click_on "Quick entry"
+      within("dialog#quick_entry_dialog") do
+        fill_in "Amount", with: "10"
+        fill_in "Description", with: "Snack"
+        select "Food", from: "Category"
+        click_on "Add entry"
+      end
+      assert_selector "#category_totals li", text: /Food\s+#{total}/
+    end
+
+    assert_selector "canvas", count: 2
+    assert_equal [ true, true ], evaluate_script("Object.values(Chart.instances).map(chart => chart.canvas.isConnected)")
+  end
+
   test "quick entry keeps the dialog open and shows errors when invalid" do
     sign_in_through_form(users(:one))
 
