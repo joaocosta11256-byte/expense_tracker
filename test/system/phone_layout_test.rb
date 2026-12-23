@@ -22,6 +22,17 @@ class PhoneLayoutTest < ApplicationSystemTestCase
     assert_fits_a_phone "Savings goals", links: [ "New goal" ]
   end
 
+  test "the import page fits, with the preview scrolling inside its own box" do
+    users(:one).categories.create!(name: "Household maintenance and repairs, garden and pool", kind: "expense")
+    visit new_import_url
+    attach_file "CSV file", file_fixture("statements/utf8_bom_signed.csv").to_s
+    click_on "Upload"
+    click_on "Show preview"
+    assert_selector "#preview tbody tr", count: 3
+    assert_fits_a_phone "Check the columns", links: [ "All imports" ]
+    assert find("#preview .overflow-x-auto").evaluate_script("this.scrollWidth > this.clientWidth"), "the table is cut off instead of scrolling"
+  end
+
   private
     def assert_fits_a_phone(title, links:)
       assert_selector "h1", text: title
