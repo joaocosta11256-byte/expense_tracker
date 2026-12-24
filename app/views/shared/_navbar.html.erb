@@ -1,20 +1,35 @@
-<nav class="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-primary-900/90 text-surface-50 shadow-lg shadow-ink-800/30">
-  <div class="container mx-auto px-5 flex items-center justify-between h-16">
-    <%= link_to root_path, class: "shrink-0 font-bold text-lg tracking-wide flex items-center gap-2" do %>
-      <span class="inline-block w-2.5 h-2.5 rounded-full bg-primary-300 shadow-glow"></span>
-      Expense Tracker
+<nav aria-label="Main" data-controller="menu" data-action="focusout->menu#leave" class="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-primary-900/90 text-surface-50 shadow-lg shadow-ink-800/30">
+  <div class="container mx-auto px-5 flex items-center justify-between max-xl:gap-3 h-16">
+    <%= link_to root_path, class: "min-w-0 xl:shrink-0 font-bold text-lg tracking-wide flex items-center gap-2" do %>
+      <span class="shrink-0 inline-block w-2.5 h-2.5 rounded-full bg-primary-300 shadow-glow"></span>
+      <span class="truncate">Expense Tracker</span>
     <% end %>
     <% if authenticated? %>
-      <div class="flex items-center gap-1 min-w-0 py-1 overflow-x-auto">
+      <%# A native popover, so it opens without JavaScript. From xl it is the full bar, also if the window grows while it is open (xl:open). %>
+      <button type="button" popovertarget="main_menu" class="group xl:hidden shrink-0 flex items-center gap-2.5 min-h-11 rounded-full px-4 font-medium border border-primary-500 hover:bg-primary-700 has-[+:popover-open]:bg-primary-500 cursor-pointer">
+        <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path class="group-has-[+:popover-open]:hidden" d="M1 4h14M1 8h14M1 12h14" />
+          <path class="hidden group-has-[+:popover-open]:inline" d="M3 3l10 10M13 3L3 13" />
+        </svg>
+        Menu
+      </button>
+      <div id="main_menu" popover data-menu-target="popover" class="text-surface-50 xl:static xl:flex xl:items-center xl:gap-1 xl:min-w-0 xl:w-auto xl:py-1 xl:overflow-visible xl:bg-transparent xl:open:fixed xl:inset-auto xl:top-1.75 xl:right-[max(1.25rem,50%-38.75rem)] 2xl:right-[max(1.25rem,50%-46.75rem)] xl:open:max-w-[min(67rem,100%-13rem)] 2xl:open:max-w-[min(83rem,100%-13rem)]
+          max-xl:inset-x-0 max-xl:top-16 max-xl:w-full max-xl:max-h-[calc(100dvh-4rem)] max-xl:overscroll-contain max-xl:scheme-dark max-xl:pt-2 max-xl:bg-primary-900 max-xl:shadow-dialog
+          sm:max-xl:left-auto sm:max-xl:top-18 sm:max-xl:w-80 sm:max-xl:max-h-[calc(100dvh-5.5rem)] sm:max-xl:rounded-2xl
+          sm:max-md:right-[max(1.25rem,50%-18.75rem)] md:max-lg:right-[max(1.25rem,50%-22.75rem)] lg:max-xl:right-[max(1.25rem,50%-30.75rem)]">
         <% [ [ "Dashboard", root_path ], [ "Entries", entries_path ], [ "Recurring", recurring_entries_path ], [ "Goals", savings_goals_path ], [ "Categories", categories_path ], [ "Rules", categorization_rules_path ], [ "Import", imports_path ], [ "Security", recovery_codes_path ] ].each do |label, path| %>
-          <%= link_to label, path, class: [
-                "rounded-full px-4 py-2 font-medium transition-all duration-200 hover:bg-primary-700 hover:-translate-y-0.5",
-                current_page?(path) ? "bg-primary-500 shadow-inner" : ""
+          <% current = current_page?(path) %>
+          <%= link_to label, path, aria: { current: ("page" if current) }, class: [
+                "font-medium hover:bg-primary-700 max-xl:flex max-xl:items-center max-xl:min-h-11.5 max-xl:px-5 max-xl:border-l-4 max-xl:focus-visible:-outline-offset-2",
+                "xl:rounded-full xl:px-4 xl:py-2 xl:transition-all xl:duration-200 xl:hover:-translate-y-0.5",
+                current ? "max-xl:border-primary-300 max-xl:bg-primary-700 xl:bg-primary-500 xl:shadow-inner" : "max-xl:border-transparent"
               ] %>
         <% end %>
-        <span class="hidden md:inline ml-3 text-sm text-surface-200" id="current_user_email"><%= Current.user.email_address %></span>
-        <%= button_to "Sign out", session_path, method: :delete, form: { data: { turbo: false } },
-              class: "ml-1 whitespace-nowrap rounded-full px-4 py-2 font-medium border border-primary-500 transition-all duration-200 hover:bg-primary-700 cursor-pointer" %>
+        <div class="xl:contents max-xl:flex max-xl:items-center max-xl:justify-between max-xl:gap-4 max-xl:px-5 max-xl:py-4 max-xl:border-t max-xl:border-primary-500">
+          <span class="min-w-0 text-sm text-surface-200 max-xl:wrap-anywhere xl:ml-3 xl:truncate" id="current_user_email" title="<%= Current.user.email_address %>"><%= Current.user.email_address %></span>
+          <%= button_to "Sign out", session_path, method: :delete, form: { data: { turbo: false } },
+                class: "xl:ml-1 whitespace-nowrap rounded-full px-4 py-2 font-medium border border-primary-500 transition-all duration-200 hover:bg-primary-700 cursor-pointer" %>
+        </div>
       </div>
     <% end %>
   </div>

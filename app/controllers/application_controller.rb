@@ -1,7 +1,7 @@
 class ApplicationController < ActionController::Base
   include Authentication
-  # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
-  allow_browser versions: :modern
+  # Rails' :modern set, with a newer Firefox: the menu needs popover (125) and Tailwind 4 needs 128
+  allow_browser versions: { safari: 17.2, chrome: 120, firefox: 128, opera: 106, ie: false }
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes

@@ -103,7 +103,8 @@ A conventional server-rendered Rails monolith. Pages are ERB, Hotwire adds the p
   - `Entry::Receipt` checks an uploaded file, and `Entry::Receipt::Image` re-encodes it.
 - `app/controllers/`: thin controllers. Shared steps are concerns, such as `Authentication`, `PendingTwoFactor` and `ImportReview`.
 - `app/jobs/`: two jobs, scheduled in `config/recurring.yml`.
-- `app/javascript/controllers/`: seven small Stimulus controllers, for dialogs, chart cleanup, delete confirmations, password hints, category colours, filters that submit themselves and forms that must be sent once.
+- `app/javascript/controllers/`: eight small Stimulus controllers, for dialogs, the menu, chart cleanup, delete confirmations, password hints, category colours, filters that submit themselves and forms that must be sent once.
+- `app/views/shared/_navbar.html.erb`: the navigation, a full bar from 1280 px and a menu below. The menu is a native `popover`, so the browser handles Esc and the open state, and it opens without JavaScript.
 - `app/assets/tailwind/application.css`: every colour, named by what it is for: `surface`, `primary` and `ink`, plus `good`, `warning` and `danger` for states. The suggested category colours are in `Category::Color`, and the chart by day has its own in `DashboardHelper`. Text has a contrast of at least 4.5:1, and a state is never shown by colour alone.
 
 ### Data model
@@ -276,7 +277,6 @@ Solid Cache, Solid Cable and Kamal are in the `Gemfile` because Rails includes t
 - The budgets run several queries per category. That is fine for a personal account, but wouldn't be with hundreds of categories.
 - Deleting the last entry in the list leaves it blank, without the "No entries found" message, until the page is reloaded.
 - When importing, the header has to be in the first ten lines, and entries typed in by hand are not recognised as duplicates.
-- On a phone, the navigation bar scrolls sideways instead of opening a menu.
 
 ## License
 
