@@ -92,4 +92,22 @@ class EntryTest < ActiveSupport::TestCase
     entry.amount = "99999999.99"
     assert entry.valid?
   end
+
+  test "an entry saved with more decimals can be edited while its amount stays the same" do
+    entry = entries(:groceries)
+    entry.update_columns(amount: "0.001")
+
+    assert entry.reload.update(description: "Market")
+    assert entry.update(amount: "0.001", description: "Local market")
+    assert_not entry.update(amount: "0.002")
+    assert entry.reload.update(amount: "0.01")
+  end
+
+  test "an old amount with more digits than a decimal is read with can be edited too" do
+    entry = entries(:groceries)
+    entry.update_columns(amount: "12345.12345678901234")
+
+    assert entry.reload.update(description: "Market")
+    assert entry.update(amount: entry.amount.to_s, description: "Local market")
+  end
 end

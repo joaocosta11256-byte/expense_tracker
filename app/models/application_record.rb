@@ -13,4 +13,17 @@ class ApplicationRecord < ActiveRecord::Base
       end
     end
   end
+
+  # Checks what was typed: by the time a decimal(10, 2) attribute is read, 12.345 has been rounded to 12.35.
+  # An amount that stays as it was saved is let through, so older records can still be edited.
+  def self.validates_two_decimals(*attributes, **options)
+    validates_each(*attributes, **options) do |record, attribute, _value|
+      next unless record.public_send(:"#{attribute}_came_from_user?")
+
+      typed = BigDecimal(record.public_send(:"#{attribute}_before_type_cast").to_s, exception: false)
+      next if typed.nil? || typed.scale <= 2 || typed == record.attribute_in_database(attribute)
+
+      record.errors.add(attribute, "must have at most two decimals")
+    end
+  end
 end

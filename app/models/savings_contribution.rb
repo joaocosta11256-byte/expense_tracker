@@ -8,6 +8,7 @@ class SavingsContribution < ApplicationRecord
   attribute :withdrawal, :boolean, default: false
 
   validates :amount, numericality: { greater_than: 0, less_than: AMOUNT_LIMIT }, on: :create
+  validates_two_decimals :amount, on: :create
   validates :date, comparison: { less_than_or_equal_to: -> { Date.current } }
   validate :goal_has_enough, on: :create, if: :withdrawal
 

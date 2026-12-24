@@ -11,6 +11,7 @@ class Category < ApplicationRecord
   validates :color, format: { with: Color::FORMAT, message: "must be six digits, like #00549C" }
   validates :kind, inclusion: { in: %w[expense income], message: "%{value} is not a valid kind" }
   validates :budget_limit, numericality: { greater_than: 0, less_than: AMOUNT_LIMIT }, allow_nil: true
+  validates_two_decimals :budget_limit
 
   # The first suggested colour that is free or, with all of them taken, the least used
   def self.next_color

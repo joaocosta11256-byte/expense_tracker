@@ -25,6 +25,13 @@ class CategoriesControllerTest < ActionDispatch::IntegrationTest
     assert_equal users(:one), Category.last.user
   end
 
+  test "a budget with more than two decimals is refused instead of rounded" do
+    patch category_url(@category), params: { category: { budget_limit: "100.005" } }
+    assert_response :unprocessable_content
+    assert_match "Budget limit must have at most two decimals", response.body
+    assert_nil @category.reload.budget_limit
+  end
+
   test "should show category" do
     get category_url(@category)
     assert_response :success

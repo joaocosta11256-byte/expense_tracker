@@ -157,6 +157,7 @@ An hourly job posts everything that is due, catching up on days when the app was
 ### Amounts
 
 - Every amount field accepts `12.50` and `12,50`. `1,000` is rejected, because the comma could be a decimal or a thousands separator.
+- More than two decimals (`12.345`, `0.001`) are refused, not rounded, so what is saved is what was typed. An amount saved before this rule doesn't stop the rest of its record from being edited.
 - SQLite doesn't enforce a column's precision, so every amount has an upper limit in the model.
 - CSV exports put a `'` before descriptions and category names that start with a character a spreadsheet would run as a formula.
 
@@ -272,7 +273,6 @@ Solid Cache, Solid Cable and Kamal are in the `Gemfile` because Rails includes t
 
 - "Today" is in UTC, so around midnight an entry can count for the day before or after.
 - Amounts are in euros only.
-- An entry accepts amounts below one cent, such as `0.001`.
 - Twelve colours can't all be easy to tell apart, above all for colour-blind readers, and nothing can be promised about colours people choose. That is why the chart comes with a list of names and amounts. From the 13th category on, the suggested colours repeat.
 - The budgets run several queries per category. That is fine for a personal account, but wouldn't be with hundreds of categories.
 - Deleting the last entry in the list leaves it blank, without the "No entries found" message, until the page is reloaded.

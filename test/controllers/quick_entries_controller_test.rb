@@ -51,6 +51,12 @@ class QuickEntriesControllerTest < ActionDispatch::IntegrationTest
     assert_turbo_stream action: "update", target: "flash", status: :unprocessable_content
   end
 
+  test "an amount with more than two decimals is refused" do
+    assert_no_difference("Entry.count") { post quick_entry_url, params: quick_params(amount: "0.001"), headers: STREAM }
+    assert_response :unprocessable_content
+    assert_select "#error_explanation li", "Amount must have at most two decimals"
+  end
+
   test "cannot create an entry in another user's category" do
     assert_no_difference("Entry.count") do
       post quick_entry_url, params: quick_params(category_id: categories(:rent).id), headers: STREAM

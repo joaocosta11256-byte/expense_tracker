@@ -38,6 +38,15 @@ class SavingsGoalsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
+  test "amounts with more than two decimals are refused instead of rounded" do
+    assert_no_difference("SavingsGoal.count") do
+      post savings_goals_url, params: { savings_goal: { name: "Laptop", target_amount: "1200.005", starting_amount: "0.001" } }
+    end
+    assert_response :unprocessable_content
+    assert_match "Target amount must have at most two decimals", response.body
+    assert_match "Starting amount must have at most two decimals", response.body
+  end
+
   test "updates and deletes a goal" do
     patch savings_goal_url(@goal), params: { savings_goal: { name: "Long holiday" } }
     assert_redirected_to savings_goal_url(@goal)

@@ -25,6 +25,14 @@ class SavingsContributionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "an amount with more than two decimals is refused by both buttons" do
+    [ nil, "1" ].each do |withdraw|
+      assert_no_difference("SavingsContribution.count") { contribute(amount: "12.345", withdraw: withdraw) }
+      assert_response :unprocessable_content
+      assert_match "Amount must have at most two decimals", response.body
+    end
+  end
+
   test "withdrawing more than was saved shows the error and the amount as typed" do
     assert_no_difference("SavingsContribution.count") { contribute(amount: 500, withdraw: "1") }
     assert_response :unprocessable_content

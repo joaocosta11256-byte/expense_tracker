@@ -34,6 +34,14 @@ class RecurringEntriesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
+  test "an amount with more than two decimals is refused instead of rounded" do
+    assert_no_difference("RecurringEntry.count") do
+      post recurring_entries_url, params: { recurring_entry: valid_params.merge(amount: "12.345") }
+    end
+    assert_response :unprocessable_content
+    assert_match "Amount must have at most two decimals", response.body
+  end
+
   test "can be paused" do
     patch recurring_entry_url(@recurring_entry), params: { recurring_entry: { active: "0" } }
     assert_redirected_to recurring_entries_url

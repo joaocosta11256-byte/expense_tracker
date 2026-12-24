@@ -24,4 +24,28 @@ class DecimalCommaTest < ActiveSupport::TestCase
       end
     end
   end
+
+  test "more than two decimals are refused instead of rounded" do
+    FIELDS.each do |model, field|
+      [ "0.001", "0.005", "12.345", "1e-3", 12.345 ].each do |typed|
+        record = model.new(field => typed)
+        record.validate
+        assert_includes record.errors[field], "must have at most two decimals", "#{model}##{field} #{typed}"
+      end
+
+      [ "0.01", "12.340", "1e2", 0.07 ].each do |typed|
+        record = model.new(field => typed)
+        record.validate
+        assert_empty record.errors[field], "#{model}##{field} #{typed}"
+      end
+    end
+  end
+
+  test "saved amounts are checked against what was typed, not against what it rounds to" do
+    [ recurring_entries(:gym), savings_goals(:holiday), categories(:food) ].zip(%i[amount target_amount budget_limit]).each do |record, field|
+      record.update!(field => "12.35")
+      assert_not record.reload.update(field => "12.345"), record.class.name
+      assert_equal [ "must have at most two decimals" ], record.errors[field]
+    end
+  end
 end

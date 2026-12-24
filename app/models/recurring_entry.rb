@@ -8,6 +8,7 @@ class RecurringEntry < ApplicationRecord
   accepts_decimal_comma :amount
 
   validates :amount, numericality: { greater_than: 0, less_than: AMOUNT_LIMIT }
+  validates_two_decimals :amount
   validates :description, :starts_on, presence: true
   validates :frequency, inclusion: { in: MONTHS_BETWEEN.keys }
   validates :active, inclusion: [ true, false ]

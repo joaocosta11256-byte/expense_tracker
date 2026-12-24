@@ -8,6 +8,7 @@ class Entry < ApplicationRecord
   end
   accepts_decimal_comma :amount
   validates :amount, presence: true, numericality: { greater_than: 0, less_than: AMOUNT_LIMIT }
+  validates_two_decimals :amount
   validates :date, presence: true
   validates :description, presence: true
 

@@ -27,6 +27,19 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to entry_url(Entry.last)
   end
 
+  test "an amount with more than two decimals is refused and shown as typed" do
+    assert_no_difference("Entry.count") do
+      post entries_url, params: { entry: { amount: "0.001", category_id: @entry.category_id, date: @entry.date, description: "Gum" } }
+    end
+    assert_response :unprocessable_content
+    assert_select "#error_explanation li", "Amount must have at most two decimals"
+    assert_select "input[name='entry[amount]'][value='0.001']"
+
+    patch entry_url(@entry), params: { entry: { amount: "12.345" } }
+    assert_response :unprocessable_content
+    assert_equal 25.5, @entry.reload.amount
+  end
+
   test "should show entry" do
     get entry_url(@entry)
     assert_response :success

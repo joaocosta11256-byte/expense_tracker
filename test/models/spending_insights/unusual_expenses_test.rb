@@ -135,8 +135,10 @@ class SpendingInsights::UnusualExpensesTest < ActiveSupport::TestCase
     assert_equal [ 550, 610, 100 ], list.map { |unusual| unusual.entry.amount }
   end
 
+  # Only entries saved before amounts were limited to two decimals can have them
   test "amounts below a cent don't divide by zero" do
-    usual 0.001, 0.001, 0.001, 0.001, 0.001
+    usual 1, 1, 1, 1, 1
+    @food.entries.where(date: "2026-11-05").update_all(amount: 0.001)
     spend "2026-12-05", 50
 
     assert_equal 50_000, list.sole.times
