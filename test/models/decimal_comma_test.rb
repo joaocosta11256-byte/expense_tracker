@@ -25,6 +25,16 @@ class DecimalCommaTest < ActiveSupport::TestCase
     end
   end
 
+  test "hexadecimal is refused, also after a space" do
+    FIELDS.each do |model, field|
+      [ "0x10", " 0x10", "\n-0x10" ].each do |typed|
+        record = model.new(field => typed)
+        record.validate
+        assert_includes record.errors[field], "is not a number", "#{model}##{field} #{typed.inspect}"
+      end
+    end
+  end
+
   test "more than two decimals are refused instead of rounded" do
     FIELDS.each do |model, field|
       [ "0.001", "0.005", "12.345", "1e-3", 12.345 ].each do |typed|
