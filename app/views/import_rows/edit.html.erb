@@ -4,9 +4,9 @@
   <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Correct row <%= @row.position - @import.header_row %></h1>
   <p class="mt-2 text-ink-600">Expenses are negative, income positive. A blank field goes back to what the file says.</p>
 
-  <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 text-sm text-ink-600">
+  <dl class="mt-4 grid grid-cols-[fit-content(50%)_1fr] gap-x-4 text-sm text-ink-600">
     <% @import.headers.zip(@row.cells).each do |header, cell| %>
-      <dt class="font-medium"><%= header.truncate(40) %></dt>
+      <dt class="font-medium wrap-anywhere"><%= header.truncate(40) %></dt>
       <dd class="break-all"><%= cell.to_s.truncate(300) %></dd>
     <% end %>
   </dl>

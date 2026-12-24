@@ -6,8 +6,8 @@
       <% unusual_expenses.each do |unusual| %>
         <li class="flex flex-col sm:flex-row sm:justify-between gap-1 text-ink-800">
           <div class="min-w-0">
-            <p class="font-medium break-words"><%= link_to unusual.entry.description, entry_path(unusual.entry), class: "hover:underline" %></p>
-            <p class="text-sm text-ink-600 break-words"><%= unusual.entry.date %>, <%= number_with_delimiter(unusual.times) %> times the median in <%= unusual.entry.category.name %> (<%= format_currency(unusual.median) %>)</p>
+            <p class="font-medium wrap-anywhere"><%= link_to unusual.entry.description, entry_path(unusual.entry), class: "hover:underline" %></p>
+            <p class="text-sm text-ink-600 wrap-anywhere"><%= unusual.entry.date %>, <%= number_with_delimiter(unusual.times) %> times the median in <%= unusual.entry.category.name %> (<%= format_currency(unusual.median) %>)</p>
           </div>
           <p class="shrink-0 font-medium text-warning-700"><%= format_currency(unusual.entry.amount) %></p>
         </li>

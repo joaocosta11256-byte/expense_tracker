@@ -1,6 +1,6 @@
 <%# One row of the entries list. Its frame is what Edit, Cancel and Destroy swap in place. %>
 <%= turbo_frame_tag entry, class: "block" do %>
-  <div class="flex flex-col sm:flex-row justify-between items-center pb-5 sm:pb-0">
+  <div class="flex flex-col sm:flex-row justify-between items-center sm:gap-4 pb-5 sm:pb-0">
     <%= render "entries/details", entry: entry %>
     <div class="w-full sm:w-auto flex flex-col sm:flex-row space-x-2 space-y-2">
       <% if entry.receipt.attached? %>

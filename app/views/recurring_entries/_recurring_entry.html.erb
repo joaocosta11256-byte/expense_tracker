@@ -1,5 +1,5 @@
 <div id="<%= dom_id recurring_entry %>" class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 py-5">
-  <div>
+  <div class="wrap-anywhere">
     <p class="font-semibold text-ink-800"><%= recurring_entry.description %></p>
     <p class="text-sm text-ink-600">
       <span class="font-semibold text-primary-900"><%= format_currency(recurring_entry.amount) %></span>

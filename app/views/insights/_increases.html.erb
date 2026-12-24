@@ -9,7 +9,7 @@
       <% insights.increases.each do |increase| %>
         <li class="flex flex-col sm:flex-row sm:justify-between gap-1 text-ink-800">
           <div class="min-w-0">
-            <p class="font-medium break-words"><%= increase.category.name %></p>
+            <p class="font-medium wrap-anywhere"><%= increase.category.name %></p>
             <p class="text-sm text-ink-600">
               <%= format_currency(increase.spent) %>,
               <% if increase.percentage %>
