@@ -2,7 +2,6 @@ module Statement
   class DateParser
     DAY_FIRST = %r{\A(\d{1,2})([-/.])(\d{1,2})\2(\d{4})\z}
     YEAR_FIRST = /\A(\d{4})-(\d{2})-(\d{2})\z/
-    FIRST_YEAR = 1970
 
     def self.parse(text)
       raise Error, "Unrecognised date." unless Statement.text?(text)
@@ -19,11 +18,12 @@ module Statement
 
     def self.build(year, month, day)
       year, month, day = Integer(year, 10), Integer(month, 10), Integer(day, 10)
-      unless year.between?(FIRST_YEAR, Date.current.year + 1) && Date.valid_date?(year, month, day)
+      date = Date.new(year, month, day) if Date.valid_date?(year, month, day)
+      unless date&.between?(ApplicationRecord::EARLIEST_DATE, ApplicationRecord.latest_date)
         raise Error, "Unrecognised date."
       end
 
-      Date.new(year, month, day)
+      date
     end
     private_class_method :build
   end

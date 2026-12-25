@@ -33,6 +33,14 @@ class SavingsContributionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a date before 1970 is refused by both buttons" do
+    [ nil, "1" ].each do |withdraw|
+      assert_no_difference("SavingsContribution.count") { contribute(amount: 5, date: "0026-03-05", withdraw: withdraw) }
+      assert_response :unprocessable_content
+      assert_match "Date must be greater than or equal to 1970-01-01", response.body
+    end
+  end
+
   test "withdrawing more than was saved shows the error and the amount as typed" do
     assert_no_difference("SavingsContribution.count") { contribute(amount: 500, withdraw: "1") }
     assert_response :unprocessable_content
@@ -84,8 +92,8 @@ class SavingsContributionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
-    def contribute(amount:, withdraw: nil)
+    def contribute(amount:, date: Date.current, withdraw: nil)
       post savings_goal_contributions_url(@goal),
-           params: { savings_contribution: { amount: amount, date: Date.current }, withdraw: withdraw }.compact
+           params: { savings_contribution: { amount: amount, date: date }, withdraw: withdraw }.compact
     end
 end

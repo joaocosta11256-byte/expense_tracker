@@ -40,6 +40,18 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 25.5, @entry.reload.amount
   end
 
+  test "a date out of range is refused" do
+    assert_no_difference("Entry.count") do
+      post entries_url, params: { entry: { amount: 5, category_id: @entry.category_id, date: "0026-03-05", description: "Gum" } }
+    end
+    assert_response :unprocessable_content
+    assert_select "#error_explanation li", "Date must be greater than or equal to 1970-01-01"
+
+    patch entry_url(@entry), params: { entry: { date: "20266-03-05" } }
+    assert_response :unprocessable_content
+    assert_equal Date.current, @entry.reload.date
+  end
+
   test "should show entry" do
     get entry_url(@entry)
     assert_response :success

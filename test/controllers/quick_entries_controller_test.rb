@@ -57,6 +57,12 @@ class QuickEntriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#error_explanation li", "Amount must have at most two decimals"
   end
 
+  test "a date out of range is refused" do
+    assert_no_difference("Entry.count") { post quick_entry_url, params: quick_params(date: "0026-03-05"), headers: STREAM }
+    assert_response :unprocessable_content
+    assert_select "#error_explanation li", "Date must be greater than or equal to 1970-01-01"
+  end
+
   test "cannot create an entry in another user's category" do
     assert_no_difference("Entry.count") do
       post quick_entry_url, params: quick_params(category_id: categories(:rent).id), headers: STREAM

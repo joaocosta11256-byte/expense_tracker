@@ -42,6 +42,14 @@ class RecurringEntriesControllerTest < ActionDispatch::IntegrationTest
     assert_match "Amount must have at most two decimals", response.body
   end
 
+  test "a start date out of range is refused" do
+    assert_no_difference("RecurringEntry.count") do
+      post recurring_entries_url, params: { recurring_entry: valid_params.merge(starts_on: "0026-03-05") }
+    end
+    assert_response :unprocessable_content
+    assert_match "Starts on must be greater than or equal to 1970-01-01", response.body
+  end
+
   test "can be paused" do
     patch recurring_entry_url(@recurring_entry), params: { recurring_entry: { active: "0" } }
     assert_redirected_to recurring_entries_url

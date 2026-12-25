@@ -9,7 +9,7 @@ class SavingsContribution < ApplicationRecord
 
   validates :amount, numericality: { greater_than: 0, less_than: AMOUNT_LIMIT }, on: :create
   validates_two_decimals :amount, on: :create
-  validates :date, comparison: { less_than_or_equal_to: -> { Date.current } }
+  validates :date, comparison: { greater_than_or_equal_to: EARLIEST_DATE, less_than_or_equal_to: -> { Date.current } }
   validate :goal_has_enough, on: :create, if: :withdrawal
 
   # After validation, so the check sees the amount as it was typed

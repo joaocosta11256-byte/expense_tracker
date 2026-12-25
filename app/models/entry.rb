@@ -10,6 +10,7 @@ class Entry < ApplicationRecord
   validates :amount, presence: true, numericality: { greater_than: 0, less_than: AMOUNT_LIMIT }
   validates_two_decimals :amount
   validates :date, presence: true
+  validates_date_range :date
   validates :description, presence: true
 
   scope :in_month, ->(month_param) {

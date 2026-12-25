@@ -4,6 +4,16 @@ class ApplicationRecord < ActiveRecord::Base
   # What a decimal(10, 2) column holds. SQLite doesn't enforce it, and "1e400" would be stored as Infinity.
   AMOUNT_LIMIT = 100_000_000
 
+  # Dates outside these are typing mistakes, such as the year 0026. Imported statements use the same ones.
+  EARLIEST_DATE = Date.new(1970, 1, 1)
+  def self.latest_date = Date.current.next_year.end_of_year
+
+  # Only when it changes: older records can still be edited, and an old recurring entry still gets posted
+  def self.validates_date_range(attribute)
+    validates attribute, comparison: { greater_than_or_equal_to: EARLIEST_DATE, less_than_or_equal_to: ->(_) { latest_date } },
+                         allow_nil: true, if: :"#{attribute}_changed?"
+  end
+
   # Reads "12,50" as 12.50. Only with one or two decimals: in "1,000" the comma could separate thousands,
   # so it's left as typed and fails validation. Stripped because Rails only refuses "0x10" at the very start.
   def self.accepts_decimal_comma(*attributes)

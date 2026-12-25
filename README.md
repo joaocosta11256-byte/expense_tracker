@@ -154,11 +154,12 @@ An hourly job posts everything that is due, catching up on days when the app was
 - Dates always count from the start date, so an entry on the 31st falls on 28 February and returns to 31 March.
 - Editing a recurring entry first posts what was already due on the old terms.
 
-### Amounts
+### Amounts and dates
 
 - Every amount field accepts `12.50` and `12,50`. `1,000` is rejected, because the comma could be a decimal or a thousands separator.
 - More than two decimals (`12.345`, `0.001`) are refused, not rounded, so what is saved is what was typed. An amount saved before this rule doesn't stop the rest of its record from being edited.
 - SQLite doesn't enforce a column's precision, so every amount has an upper limit in the model.
+- Entries and the start of recurring entries take dates from 1970 to the end of next year, the same as imported statements, so a year typed as `0026` is refused. Deposits and withdrawals can't be dated before 1970 or in the future, and a goal's target date can be up to 100 years away. As with amounts, a date saved before this rule can stay as it is.
 - CSV exports put a `'` before descriptions and category names that start with a character a spreadsheet would run as a formula.
 
 ## Security

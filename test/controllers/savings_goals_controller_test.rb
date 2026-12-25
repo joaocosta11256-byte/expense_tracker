@@ -47,6 +47,12 @@ class SavingsGoalsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Starting amount must have at most two decimals", response.body
   end
 
+  test "a target date more than a hundred years away is refused" do
+    patch savings_goal_url(@goal), params: { savings_goal: { target_date: "20266-01-01" } }
+    assert_response :unprocessable_content
+    assert_match "Target date must be less than or equal to", response.body
+  end
+
   test "updates and deletes a goal" do
     patch savings_goal_url(@goal), params: { savings_goal: { name: "Long holiday" } }
     assert_redirected_to savings_goal_url(@goal)

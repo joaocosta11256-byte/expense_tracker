@@ -21,6 +21,13 @@ class Entry::ReceiptTest < ActiveSupport::TestCase
     assert_predicate @entry.reload.receipt, :attached?
   end
 
+  test "accepts a receipt for an entry saved with a date out of range" do
+    @entry.update_columns(date: "0026-03-05")
+    Entry::Receipt.attach(@entry.reload, receipt_upload("receipt.pdf"))
+
+    assert_predicate @entry.reload.receipt, :attached?
+  end
+
   test "the content decides the type, not the name or the browser's header" do
     Entry::Receipt.attach(@entry, receipt_upload("receipt.pdf", type: "image/png", as: "photo.png"))
 

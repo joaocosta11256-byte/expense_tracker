@@ -10,6 +10,7 @@ class RecurringEntry < ApplicationRecord
   validates :amount, numericality: { greater_than: 0, less_than: AMOUNT_LIMIT }
   validates_two_decimals :amount
   validates :description, :starts_on, presence: true
+  validates_date_range :starts_on
   validates :frequency, inclusion: { in: MONTHS_BETWEEN.keys }
   validates :active, inclusion: [ true, false ]
 

@@ -9,7 +9,7 @@ class SavingsGoal < ApplicationRecord
   validates :starting_amount, numericality: { greater_than_or_equal_to: 0, less_than: AMOUNT_LIMIT }
   validates_two_decimals :target_amount, :starting_amount
   # Only when it changes, so a goal past its date can still be edited
-  validates :target_date, comparison: { greater_than: -> { Date.current } }, allow_nil: true, if: :target_date_changed?
+  validates :target_date, comparison: { greater_than: -> { Date.current }, less_than_or_equal_to: -> { Date.current.next_year(100) } }, allow_nil: true, if: :target_date_changed?
   validate :starting_amount_covers_withdrawals, if: -> { starting_amount_changed? && persisted? }
 
   def saved_amount
