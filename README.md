@@ -34,7 +34,7 @@ It is a portfolio project. It runs locally and is not deployed anywhere.
 You need Ruby 3.3.14 and libvips 8.13 or later (`apt install libvips` or `brew install vips`). Without libvips the app still runs, but receipts can only be PDFs and some tests fail.
 
 ```bash
-git clone https://github.com/joaocosta11256-byte/expense_tracker.git
+git clone https://github.com/joaosousacosta/expense_tracker.git
 cd expense_tracker
 bin/setup --skip-server        # gems and database
 bin/rails tailwindcss:build
