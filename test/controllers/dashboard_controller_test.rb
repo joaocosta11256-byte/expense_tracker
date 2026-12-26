@@ -88,6 +88,19 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", "Over budget!"
   end
 
+  test "index shows a budget without spending at zero" do
+    users(:one).categories.create!(name: "Books", kind: "expense", budget_limit: 50)
+    get root_url
+    assert_select "#budgets span", "0.00 € / 50.00 € — 0%"
+  end
+
+  test "index asks for the same queries whatever the number of budgets" do
+    categories(:food).update!(budget_limit: 100)
+    get root_url
+    assert_no_difference(-> { count_queries { get root_url } }) { add_budgets(3) }
+    assert_select "#budgets span", text: /%/, count: 4
+  end
+
   test "only shows the current user's expenses and budgets" do
     categories(:rent).update!(budget_limit: 1000)
     get root_url

@@ -1,6 +1,9 @@
 # The numbers behind the dashboard for one user and month, shared by the page and the quick entry streams.
 class Dashboard
-  CategoryTotal = Data.define(:name, :color, :total)
+  CategoryTotal = Data.define(:id, :name, :color, :total)
+  Budget = Data.define(:name, :limit, :spent) do
+    def percentage = (spent / limit * 100).round
+  end
 
   attr_reader :month
 
@@ -11,7 +14,7 @@ class Dashboard
 
   def expenses_by_category
     @expenses_by_category ||= expenses.group("categories.id", "categories.name", "categories.color").sum(:amount)
-      .map { |(_, name, color), total| CategoryTotal.new(name: name, color: color, total: total) }
+      .map { |(id, name, color), total| CategoryTotal.new(id: id, name: name, color: color, total: total) }
       .sort_by { |category| [ -category.total, category.name ] }
   end
 
@@ -19,8 +22,10 @@ class Dashboard
     expenses.group_by_day(:date).sum(:amount)
   end
 
-  def budget_categories
+  def budgets
+    spent = expenses_by_category.to_h { |category| [ category.id, category.total ] }
     @user.categories.where(kind: "expense").where.not(budget_limit: nil).order(:name)
+      .map { |category| Budget.new(name: category.name, limit: category.budget_limit, spent: spent.fetch(category.id, 0)) }
   end
 
   private

@@ -4,6 +4,7 @@ require "rails/test_help"
 require_relative "test_helpers/session_test_helper"
 require_relative "test_helpers/statement_upload_helper"
 require_relative "test_helpers/receipt_helper"
+require_relative "test_helpers/budget_query_helper"
 
 # The fixture users' password (test-only value, allowlisted for secret scanners in .gitleaks.toml)
 FIXTURE_PASSWORD = "fixture-passphrase-42".freeze

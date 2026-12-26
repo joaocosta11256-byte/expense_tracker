@@ -29,6 +29,13 @@ class QuickEntriesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a quick entry asks for the same queries whatever the number of budgets" do
+    create = -> { post quick_entry_url, params: quick_params, headers: STREAM }
+    create.call
+    assert_no_difference(-> { count_queries(&create) }) { add_budgets(3) }
+    assert_select "#budgets span", text: /%/, count: 4
+  end
+
   test "budgets in the response follow the month shown on the dashboard" do
     last_month = 1.month.ago.to_date
     post quick_entry_url, params: quick_params(amount: 10, date: last_month, month: last_month.strftime("%Y-%m")), headers: STREAM

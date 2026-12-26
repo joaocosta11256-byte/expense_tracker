@@ -22,13 +22,4 @@ class Category < ApplicationRecord
   def names_with_same_color
     user.categories.where(color: color).where.not(id: id).order(:name).pluck(:name)
   end
-
-  def spent_in(month_param)
-    entries.in_month(month_param).sum(:amount)
-  end
-
-  def budget_percentage(month_param)
-    return nil if budget_limit.blank?
-    (spent_in(month_param) / budget_limit * 100).round
-  end
 end
