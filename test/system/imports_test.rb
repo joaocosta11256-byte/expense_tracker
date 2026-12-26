@@ -142,6 +142,30 @@ class ImportsTest < ApplicationSystemTestCase
     assert_equal 1, Entry.where(description: "Bus").count
   end
 
+  test "a purchase typed in by hand is left out, and can be included" do
+    Entry.create!(category: categories(:food), amount: 3.5, description: "Coffee with Ana", date: Date.new(2026, 3, 1))
+    with_csv("Date,Description,Amount\n2026-03-02,CAFE CENTRAL,-3.50\n2026-03-09,CAFE CENTRAL,-3.50\n") do |path|
+      click_on "Upload a statement"
+      attach_file "CSV file", path
+      click_on "Upload"
+      select "1,234.56 (dot for decimals)", from: "Number format"
+      click_on "Show preview"
+
+      assert_selector "#preview_summary", text: "1 need a category · 0 with errors · 0 skipped · 1 maybe already recorded"
+      within("#preview tbody tr:nth-child(1)") do
+        assert_text "Coffee with Ana, 2026-03-01"
+        click_on "Include anyway"
+        assert_button "Leave out"
+      end
+      select categories(:food).name, from: "Category for the rows without one"
+      click_on "Apply to all uncategorised"
+      click_on "Add 2 entries"
+      assert_text "2 entries added."
+    end
+
+    assert_equal 2, Entry.where(description: "CAFE CENTRAL").count
+  end
+
   private
     def with_csv(content)
       Tempfile.create([ "statement", ".csv" ]) do |file|

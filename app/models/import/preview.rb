@@ -1,10 +1,13 @@
 # What each row of an import would become, worked out from the stored cells, the mapping, the user's choices
 # and rules each time it is shown. Nothing is stored here and nothing is written to entries.
 class Import::Preview
-  RECURRING_WINDOW = 3
+  NEAR_DAYS = 3
 
-  Row = Data.define(:record, :number, :date, :description, :amount, :kind, :category, :status, :error, :import_key, :import_occurrence, :flag) do
-    def initialize(import_key: nil, import_occurrence: nil, flag: nil, **rest) = super(import_key:, import_occurrence:, flag:, **rest)
+  # The entry a row looks like
+  Match = Data.define(:date, :description)
+
+  Row = Data.define(:record, :number, :date, :description, :amount, :kind, :category, :status, :error, :import_key, :import_occurrence, :flag, :match) do
+    def initialize(import_key: nil, import_occurrence: nil, flag: nil, match: nil, **rest) = super(import_key:, import_occurrence:, flag:, match:, **rest)
   end
 
   # `rules` are the user's, ordered and loaded by the caller (see CategorizationRule.category_for).
@@ -14,7 +17,7 @@ class Import::Preview
   end
 
   def rows(limit: nil)
-    all = (@all ||= number_entries(flag_recurring(flag_duplicates(data_rows.each_with_index.map { |record, index| build(record, index + 1) }))))
+    all = (@all ||= number_entries(flag_lookalikes(flag_duplicates(data_rows.each_with_index.map { |record, index| build(record, index + 1) }))))
     limit ? all.first(limit) : all
   end
 
@@ -36,9 +39,9 @@ class Import::Preview
       "description" => file_description(cells) }
   end
 
-  def problems = rows.select { |row| row.status.in?(%i[needs_category error duplicate recurring]) }
+  def problems = rows.select { |row| row.status.in?(%i[needs_category error duplicate recurring recorded]) }
 
-  def counts = { ready: 0, needs_category: 0, error: 0, skipped: 0, duplicate: 0, recurring: 0 }.merge(rows.map(&:status).tally)
+  def counts = { ready: 0, needs_category: 0, error: 0, skipped: 0, duplicate: 0, recurring: 0, recorded: 0 }.merge(rows.map(&:status).tally)
 
   private
     # The key is what the file says, so correcting a row doesn't hide it from the next upload. A row the file
@@ -77,26 +80,44 @@ class Import::Preview
       end
     end
 
-    # A soft warning: the same amount and kind, a few days from something a recurring entry posted
-    def flag_recurring(built)
-      dates = built.filter_map(&:date)
-      return built if dates.empty?
+    # Soft warnings: the same amount and kind, a few days from something a recurring entry posted or that was
+    # typed in by hand. A row already accounted for leaves the entry typed in by hand to another row.
+    def flag_lookalikes(built)
+      entries = @import.user.entries
+      posted = closest_rows(built, entries.where.not(recurring_entry_id: nil))
+      others = built.reject { |row| row.flag || posted.key?(row.number) }
+      recorded = closest_rows(others, entries.where(recurring_entry_id: nil, import_key: nil), reaches: 0..NEAR_DAYS)
 
-      posted = @import.user.entries.where.not(recurring_entry_id: nil)
-                      .where(date: (dates.min - RECURRING_WINDOW)..(dates.max + RECURRING_WINDOW))
-                      .pluck(:date, :amount, "categories.kind")
-      near = posted_rows(built, posted)
-      built.map { |row| near.include?(row.number) && row.flag.nil? ? flagged(row, :recurring) : row }
+      built.map do |row|
+        next row if row.flag
+        next flagged(row, :recurring) if posted.key?(row.number)
+
+        match = recorded[row.number]
+        match ? flagged(row.with(match: match), :recorded) : row
+      end
     end
 
-    # Each posting accounts for one row at most, the closest in date. Skipped and already imported rows still
-    # take theirs, so the warning doesn't move to a neighbour.
-    def posted_rows(built, posted)
-      open_rows = built.select { |row| row.date && row.amount }
-      posted.sort_by(&:first).each_with_object(Set.new) do |(date, amount, kind), taken|
-        match = open_rows.select { |row| !taken.include?(row.number) && row.amount.abs == amount && row.kind == kind && (row.date - date).abs <= RECURRING_WINDOW }
-                         .min_by { |row| [ (row.date - date).abs, row.number ] }
-        taken << match.number if match
+    # Row numbers with the entry each one looks like. An entry accounts for one row at most, the closest in
+    # date. Skipped rows still take theirs, so the warning doesn't move to a neighbour. With growing `reaches`
+    # the closest pairs are made first; with one, the entries choose in date order.
+    def closest_rows(built, entries, reaches: [ NEAR_DAYS ])
+      dated = built.select { |row| row.date && row.amount }
+      return {} if dated.empty?
+
+      first, last = dated.map(&:date).minmax
+      free = dated.group_by { |row| [ row.date, row.amount.abs, row.kind ] }
+      found = entries.where(date: (first - NEAR_DAYS)..(last + NEAR_DAYS)).order(:date, :id)
+                     .pluck(:date, :amount, "categories.kind", :description)
+
+      reaches.each_with_object({}) do |reach, taken|
+        found.reject! do |date, amount, kind, description|
+          row = ((date - reach)..(date + reach)).filter_map { |day| free[[ day, amount, kind ]]&.first }
+                                                .min_by { |near| [ (near.date - date).abs, near.number ] }
+          next unless row
+
+          free[[ row.date, amount, kind ]].shift
+          taken[row.number] = Match.new(date, description)
+        end
       end
     end
 

@@ -32,5 +32,6 @@ A rule gives a category to every description that contains its text. Case, accen
 
 - **Already imported.** Rows are recognised by date, amount and description. Identical rows are counted, so two real purchases stay two.
 - **Possibly recurring.** Rows with the same amount and kind as something a recurring entry posted within 3 days. This is a guess: it can miss a row, or mark the wrong one when there are several alike.
+- **Maybe already recorded.** Rows with the same amount and kind as an entry typed in by hand within 3 days. The row shows that entry's description and date. The descriptions are not compared, because a bank's text is rarely what a person types. This is a guess too: a different purchase of the same amount is also left out. Each entry marks one row at most, and the closest dates are paired first, so one coffee typed in doesn't mark a week of them. What a recurring entry posted before it was deleted counts as typed in by hand.
 
-Either can be included by hand. Entries typed in by hand are not matched, so check the preview for purchases already recorded.
+Any of them can be included by hand. A row gets the first of these that fits, in this order.

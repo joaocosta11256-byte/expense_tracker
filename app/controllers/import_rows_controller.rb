@@ -37,7 +37,7 @@ class ImportRowsController < ApplicationController
         @row.category = category
       end
       @row.skipped = choice[:skipped] == "true" if choice.key?(:skipped)
-      @row.included_flag = choice[:included_flag].presence_in(%w[ duplicate recurring ]) if choice.key?(:included_flag)
+      @row.included_flag = choice[:included_flag].presence_in(%w[ duplicate recurring recorded ]) if choice.key?(:included_flag)
       @row.save!
       back_to_preview
     end

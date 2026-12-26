@@ -1,4 +1,12 @@
 module ImportsHelper
+  IMPORT_FLAGS = {
+    duplicate: "Already imported",
+    recurring: "Maybe posted by a recurring entry",
+    recorded: "Maybe already recorded"
+  }.freeze
+
+  def import_flag_label(flag) = IMPORT_FLAGS.fetch(flag)
+
   # The header cells are the statement's text: they are only ever output through ERB (escaped).
   def import_column_options(import)
     import.headers.each_with_index.map { |header, index| [ (header.presence || "Column #{index + 1}").truncate(40), index ] }

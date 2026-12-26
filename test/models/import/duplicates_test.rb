@@ -13,6 +13,12 @@ class Import::DuplicatesTest < ActiveSupport::TestCase
 
   def confirm(import) = Import::Confirmation.new(import).call(Import.find(import.id).preview.digest)
 
+  def record(description, day, amount: 19.99, category: categories(:food))
+    Entry.create!(category: category, amount: amount, description: description, date: Date.new(2026, 3, day))
+  end
+
+  def gym_rows(*days) = "Date,Description,Amount\n" + days.map { "2026-03-#{_1.to_s.rjust(2, '0')},Sports club,-19.99\n" }.join
+
   def statuses(import) = Import.find(import.id).preview.rows.map(&:status)
 
   test "rows of a statement that was already imported are flagged and left out" do
@@ -75,8 +81,8 @@ class Import::DuplicatesTest < ActiveSupport::TestCase
     assert_equal :ready, statuses(import).first
   end
 
-  test "an ordinary entry or another user's recurring one flags nothing" do
-    Entry.create!(category: categories(:food), amount: 19.99, description: "Gym", date: Date.new(2026, 3, 10))
+  test "another user's entries flag nothing, posted or typed in" do
+    record("Office", 10, category: categories(:rent))
     recurring_entries(:office).entries.create!(category: categories(:rent), amount: 19.99, description: "Office", date: Date.new(2026, 3, 10), recurring_on: Date.new(2026, 3, 10))
 
     assert_equal [ :needs_category ], statuses(mapped_import("Date,Description,Amount\n2026-03-10,Sports club,-19.99\n"))
@@ -181,5 +187,111 @@ class Import::DuplicatesTest < ActiveSupport::TestCase
     confirm(import)
 
     assert_equal [ :duplicate, :needs_category ], statuses(mapped_import(gym + "2026-03-12,Cinema,-19.99\n"))
+  end
+
+  test "a row close to an entry typed in by hand is flagged, says which one and is left out" do
+    [ 7, 13 ].each do |day|
+      entry = record("Swimming", 10)
+      import = mapped_import(gym_rows(day))
+      row = import.preview.rows.first
+
+      assert_equal [ :recorded, :recorded ], [ row.status, row.flag ], "three days either way"
+      assert_equal [ "Swimming", Date.new(2026, 3, 10) ], [ row.match.description, row.match.date ]
+      assert_equal [ row ], import.preview.problems
+      assert_equal 1, import.preview.counts[:recorded]
+      assert_no_difference("Entry.count") { assert_equal :nothing, confirm(import).status }
+      entry.destroy!
+    end
+  end
+
+  test "an entry four days away, of another amount or of the other kind flags nothing" do
+    record("Swimming", 10)
+    content = gym_rows(6, 14) + "2026-03-10,Sports club,-19.98\n2026-03-10,Sports club,19.99\n"
+    rows = mapped_import(content).preview.rows
+
+    assert_equal [ :needs_category ] * 4, rows.map(&:status)
+    assert_equal [ nil ], rows.map(&:match).uniq
+  end
+
+  test "an income typed in by hand flags an income" do
+    record("Refund", 10, category: categories(:salary))
+    assert_equal [ :needs_category, :recorded ], statuses(mapped_import(gym_rows(10) + "2026-03-10,Sports club,19.99\n"))
+  end
+
+  test "an entry typed in by hand flags one row, the closest in date, and skipping it does not move the warning" do
+    record("Swimming", 11)
+    import = mapped_import(gym_rows(9, 10, 11, 12))
+    assert_equal [ :needs_category, :needs_category, :recorded, :needs_category ], statuses(import)
+
+    import.rows.where(position: 3).update_all(skipped: true)
+    assert_equal [ :needs_category, :needs_category, :skipped, :needs_category ], statuses(import)
+  end
+
+  test "two entries typed in by hand flag two rows" do
+    record("Swimming", 10)
+    record("Yoga", 10)
+    rows = mapped_import(gym_rows(10, 10, 10)).preview.rows
+
+    assert_equal [ :recorded, :recorded, :needs_category ], rows.map(&:status)
+    assert_equal %w[Swimming Yoga], rows.first(2).map { _1.match.description }
+  end
+
+  test "with several entries typed in by hand, the closest pairs come first" do
+    record("Swimming", 10)
+    record("Yoga", 12)
+
+    { [ 12 ] => [ "Yoga" ], [ 12, 15 ] => [ "Yoga", nil ], [ 12, 8 ] => [ "Yoga", "Swimming" ], [ 11, 13 ] => [ "Swimming", "Yoga" ] }.each do |days, expected|
+      # Discarded each time, because only three statements can wait
+      import = mapped_import(gym_rows(*days))
+      assert_equal expected, import.preview.rows.map { _1.match&.description }, days.inspect
+      import.destroy!
+    end
+
+    record("Pilates", 11)
+    assert_equal "Pilates", mapped_import(gym_rows(11)).preview.rows.first.match.description, "the same day comes before the day after"
+  end
+
+  test "recurring postings choose their rows in date order" do
+    [ 10, 12 ].each { |day| recurring_entries(:gym).entries.create!(category: categories(:food), amount: 19.99, description: "Gym", date: Date.new(2026, 3, day), recurring_on: Date.new(2026, 3, day)) }
+
+    assert_equal [ :recurring, :recurring ], statuses(mapped_import(gym_rows(12, 15)))
+  end
+
+  test "an imported entry is not taken for one typed in by hand" do
+    confirm(mapped_import(COFFEE))
+    assert_equal [ :ready ], statuses(mapped_import("Date,Description,Amount\n2026-03-03,Local Market,-45.30\n"))
+  end
+
+  test "a row that is already imported leaves the entry typed in by hand to the next one" do
+    confirm(mapped_import(COFFEE))
+    record("Groceries", 2, amount: 45.30)
+
+    assert_equal [ :duplicate, :recorded ], statuses(mapped_import)
+  end
+
+  test "a row near a recurring posting leaves the entry typed in by hand to the next one" do
+    recurring_entries(:gym).entries.create!(category: categories(:food), amount: 19.99, description: "Gym", date: Date.new(2026, 3, 10), recurring_on: Date.new(2026, 3, 10))
+    record("Swimming", 10)
+
+    assert_equal [ :recurring, :recorded, :needs_category ], statuses(mapped_import(gym_rows(10, 10, 10)))
+  end
+
+  test "a row like an entry typed in by hand can be included, and is then known to later statements" do
+    record("Groceries", 2, amount: 45.30)
+    import = mapped_import(COFFEE)
+    import.rows.second.update!(included_flag: "recorded")
+
+    assert_equal [ :ready ], statuses(import)
+    assert_difference("Entry.count", 1) { assert_equal :added, confirm(import).status }
+    assert_equal [ :duplicate ], statuses(mapped_import(COFFEE))
+  end
+
+  test "an entry typed in after the preview was opened stops the confirmation" do
+    import = mapped_import
+    seen = import.preview.digest
+    record("Groceries", 2, amount: 45.30)
+
+    assert_no_difference("Entry.count") { assert_equal :changed, Import::Confirmation.new(Import.find(import.id)).call(seen).status }
+    assert_equal [ :recorded, :ready ], statuses(import)
   end
 end

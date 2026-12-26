@@ -358,4 +358,25 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#preview tbody tr:nth-child(1)", text: /Needs a category.*Maybe posted by a recurring entry/m
   end
+
+  test "a row like an entry typed in by hand says which one, escaped and cut, and offers to include it" do
+    Entry.create!(category: categories(:food), amount: 19.99, description: "<b>Swimming</b> #{'x' * 100}", date: Date.new(2026, 3, 10))
+    import = create_import("Date,Description,Amount\n2026-03-11,Sports club,-19.99\n")
+    patch import_path(import), params: mapping
+    get import_path(import)
+
+    assert_select "#preview_summary", text: /1 maybe already recorded/
+    assert_select "#preview tbody tr:nth-child(1)" do
+      assert_select "td", text: /Maybe already recorded/
+      assert_select "td", text: /<b>Swimming<\/b> x+\.\.\., 2026-03-10/
+      assert_select "b", count: 0
+      assert_select "button", text: "Include anyway"
+    end
+    assert_no_match "x" * 60, response.body
+
+    import.rows.second.update!(included_flag: "recorded")
+    get import_path(import)
+    assert_select "#preview tbody tr:nth-child(1)", text: /Needs a category.*Maybe already recorded.*2026-03-10/m
+    assert_select "#preview tbody tr:nth-child(1) button", text: "Leave out"
+  end
 end

@@ -26,17 +26,18 @@
       <span class="text-good-700 font-medium">Ready</span>
     <% when :needs_category %>
       <span class="text-warning-700 font-medium">Needs a category</span>
-    <% when :duplicate %>
-      <span class="text-warning-700 font-medium">Already imported</span>
-    <% when :recurring %>
-      <span class="text-warning-700 font-medium">Maybe posted by a recurring entry</span>
+    <% when *ImportsHelper::IMPORT_FLAGS.keys %>
+      <span class="text-warning-700 font-medium"><%= import_flag_label(row.status) %></span>
     <% when :skipped %>
       <span class="font-medium">Skipped</span>
     <% else %>
       <span class="text-danger-700 font-medium"><%= row.error %></span>
     <% end %>
     <% if row.flag && row.status != row.flag %>
-      <span class="block text-sm text-warning-700"><%= row.flag == :duplicate ? "Already imported" : "Maybe posted by a recurring entry" %></span>
+      <span class="block text-sm text-warning-700"><%= import_flag_label(row.flag) %></span>
+    <% end %>
+    <% if row.match %>
+      <span class="block min-w-48 text-sm text-ink-600 wrap-anywhere"><%= truncate(row.match.description, length: 60) %>, <span class="whitespace-nowrap"><%= row.match.date %></span></span>
     <% end %>
   </td>
   <td class="px-4 py-2 whitespace-nowrap">
