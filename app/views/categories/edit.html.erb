@@ -1,10 +1,10 @@
 <% content_for :title, "Editing category" %>
 
 <div class="md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl">Editing category</h1>
+  <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Editing category</h1>
 
   <%= render "form", category: @category %>
 
-  <%= link_to "Show this category", @category, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-surface-50 hover:bg-white inline-block font-medium" %>
-  <%= link_to "Back to categories", categories_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-surface-50 hover:bg-white inline-block font-medium" %>
+  <%= link_to "Show this category", @category, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:mr-2 sm:mb-2 rounded-full px-5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
+  <%= link_to "Back to categories", categories_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:mr-2 sm:mb-2 rounded-full px-5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
 </div>

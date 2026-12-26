@@ -1,9 +1,9 @@
 <% content_for :title, "New entry" %>
 
 <div class="md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl">New entry</h1>
+  <h1 class="font-bold text-4xl text-primary-900 tracking-tight">New entry</h1>
 
   <%= render "form", entry: @entry %>
 
-  <%= link_to "Back to entries", entries_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-surface-50 hover:bg-white inline-block font-medium" %>
+  <%= link_to "Back to entries", entries_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 rounded-full px-5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
 </div>

@@ -13,22 +13,22 @@
 
   <div class="my-5">
     <%= form.label :name %>
-    <%= form.text_field :name, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-surface-300 focus:outline-primary-500": category.errors[:name].none?, "border-danger-400 focus:outline-danger-700": category.errors[:name].any?}] %>
+    <%= form.text_field :name, class: entry_field_class(category, :name) %>
   </div>
 
   <div class="my-5">
     <%= form.label :kind , style: "display: block" %>
-    <%= form.select :kind, ['income', 'expense'], {}, { class: "block shadow rounded-md border border-surface-300 outline-none px-3 py-2 mt-2 w-full" } %>  </div>
+    <%= form.select :kind, ['income', 'expense'], {}, { class: entry_field_class(category, :kind) } %>  </div>
 
   <div class="my-5">
     <%= form.label :budget_limit, "Budget limit (monthly, expenses only)" %>
     <%= form.text_field :budget_limit, inputmode: "decimal",
-          class: "block shadow-sm rounded-md border border-surface-300 focus:outline-primary-500 px-3 py-2 mt-2 w-full" %>
+          class: entry_field_class(category, :budget_limit) %>
   </div>
 
   <%= render "categories/color_picker", form: form, category: category %>
 
   <div class="inline">
-    <%= form.submit class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 bg-primary-700 hover:bg-primary-500 text-white inline-block font-medium cursor-pointer" %>
+    <%= form.submit class: "w-full sm:w-auto sm:mr-2 rounded-full px-5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white font-medium cursor-pointer" %>
   </div>
 <% end %>

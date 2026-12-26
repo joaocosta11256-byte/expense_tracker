@@ -16,13 +16,15 @@
     <% end %>
   <% end %>
 
-  <h1 class="font-bold text-4xl">Showing category</h1>
+  <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Showing category</h1>
 
   <div class="my-5 px-6 bg-surface-50/80 backdrop-blur rounded-2xl border border-surface-200 shadow-card">
     <%= render @category %>
   </div>
 
-  <%= link_to "Edit this category", edit_category_path(@category), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-surface-50 hover:bg-white inline-block font-medium" %>
-  <%= link_to "Back to categories", categories_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-surface-50 hover:bg-white inline-block font-medium" %>
-  <%= button_to "Destroy this category", @category, method: :delete, form_class: "sm:inline-block mt-2 sm:mt-0 sm:ml-2", class: "w-full rounded-md px-3.5 py-2.5 text-white bg-danger-800 hover:bg-danger-700 font-medium cursor-pointer", data: delete_confirmation_for(@category) %>
+  <div class="flex flex-wrap gap-2">
+    <%= link_to "Edit this category", edit_category_path(@category), class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
+    <%= link_to "Back to categories", categories_path, class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
+    <%= button_to "Destroy this category", @category, method: :delete, form_class: "w-full sm:w-auto", class: "w-full rounded-full px-3.5 py-2.5 text-white bg-danger-800 hover:bg-danger-700 font-medium cursor-pointer", data: delete_confirmation_for(@category) %>
+  </div>
 </div>

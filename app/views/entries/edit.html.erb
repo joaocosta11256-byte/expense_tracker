@@ -1,18 +1,18 @@
 <% content_for :title, "Editing entry" %>
 
 <div class="md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl">Editing entry</h1>
+  <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Editing entry</h1>
 
   <%# Only the list's inline edit gets a frame: inside one, Turbo would submit the full page's form as a frame request too %>
   <% if turbo_frame_request? %>
     <%= turbo_frame_tag @entry, class: "block py-5" do %>
       <%= render "form", entry: @entry %>
-      <%= link_to "Cancel", entry_path(@entry), class: "ml-2 text-sm text-ink-600 underline hover:no-underline" %>
+      <%= link_to "Cancel", entry_path(@entry), class: "ml-2 sm:ml-0 text-sm text-ink-600 underline hover:no-underline" %>
     <% end %>
   <% else %>
     <%= render "form", entry: @entry %>
   <% end %>
 
-  <%= link_to "Show this entry", @entry, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-surface-50 hover:bg-white inline-block font-medium" %>
-  <%= link_to "Back to entries", entries_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-surface-50 hover:bg-white inline-block font-medium" %>
+  <%= link_to "Show this entry", @entry, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:mr-2 sm:mb-2 rounded-full px-5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
+  <%= link_to "Back to entries", entries_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:mr-2 sm:mb-2 rounded-full px-5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
 </div>
