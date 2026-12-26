@@ -75,4 +75,59 @@ class EntriesTest < ApplicationSystemTestCase
     assert_current_path entries_path
     assert page_not_reloaded?
   end
+
+  test "deleting the only entry of the month says the list is empty" do
+    visit_this_month
+    assert_no_text "No entries found."
+
+    destroy_entry entries(:groceries)
+
+    assert_text "No entries found."
+    assert page_not_reloaded?
+  end
+
+  test "deleting the only entry of the month after cancelling an edit says the list is empty" do
+    visit_this_month
+    within("turbo-frame#entry_#{entries(:groceries).id}") do
+      click_on "Edit"
+      click_on "Cancel"
+      assert_no_button "Update Entry"
+    end
+
+    destroy_entry entries(:groceries)
+
+    assert_text "No entries found."
+    assert page_not_reloaded?
+  end
+
+  test "the list only says it is empty once every entry is deleted" do
+    sign_in_through_form(users(:one))
+    click_on "Entries"
+    assert_selector "h1", text: "Entries"
+    mark_page
+
+    destroy_entry entries(:groceries)
+    assert_text "Paycheck"
+    assert_no_text "No entries found."
+
+    destroy_entry entries(:paycheck)
+    assert_text "No entries found."
+    assert page_not_reloaded?
+  end
+
+  private
+    def visit_this_month
+      sign_in_through_form(users(:one))
+      visit entries_url(month: Date.current.strftime("%Y-%m"))
+      assert_text "Groceries"
+      assert_no_text "Paycheck"
+      mark_page
+    end
+
+    def destroy_entry(entry)
+      row = "turbo-frame#entry_#{entry.id}"
+      within(row) { click_on "Destroy" }
+      within("dialog[open]") { click_on "Delete" }
+      assert_no_selector row
+    end
 end

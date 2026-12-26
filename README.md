@@ -142,7 +142,7 @@ The two scheduled jobs are the exception to rule 2, because they work for every 
 
 ### Updating in place
 
-- **Entry list:** each row is a Turbo Frame, so editing, cancelling and deleting replace that row only. The same URLs still work as full pages.
+- **Entry list:** each row is a Turbo Frame, so editing, cancelling and deleting replace that row only. The "No entries found" message is always in the page and CSS shows it when no rows are left, so deleting doesn't need to know which month is on screen. The same URLs still work as full pages.
 - **Quick entry:** it answers with Turbo Streams that replace the charts, budgets, form and message. It has its own `QuickEntriesController` because Turbo accepts streams on every form submission: if `EntriesController#create` could answer with one, the normal form would stop redirecting.
 - **Deleting:** one shared `<dialog>` replaces the browser's confirmation. Its text contains names typed by users, so it is set as text, never as HTML.
 
@@ -276,7 +276,6 @@ Solid Cache, Solid Cable and Kamal are in the `Gemfile` because Rails includes t
 - Amounts are in euros only.
 - Twelve colours can't all be easy to tell apart, above all for colour-blind readers, and nothing can be promised about colours people choose. That is why the chart comes with a list of names and amounts. From the 13th category on, the suggested colours repeat.
 - The budgets run several queries per category. That is fine for a personal account, but wouldn't be with hundreds of categories.
-- Deleting the last entry in the list leaves it blank, without the "No entries found" message, until the page is reloaded.
 - When importing, the header has to be in the first ten lines, and entries typed in by hand are not recognised as duplicates.
 
 ## License
