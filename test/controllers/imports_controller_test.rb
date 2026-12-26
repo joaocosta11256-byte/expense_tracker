@@ -180,6 +180,39 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_not import.mapped?
   end
 
+  test "a header found below a long introduction is selected, and its columns can be saved" do
+    import = create_import((1..12).map { "Info #{_1}\n" }.join + CSV_TEXT + "2026-03-07,Last,-1.00\n" * 10)
+    get import_path(import)
+
+    assert_select "#import_header_row option[selected]", text: /\ARow 13: Date, Description, Amount/
+    assert_equal (12..25).map(&:to_s), css_select("#import_header_row option").map { _1["value"] }, "only lines that can be a header"
+
+    patch import_path(import), params: mapping(header_row: css_select("#import_header_row option[selected]").first["value"])
+    assert import.reload.mapped?
+  end
+
+  test "a header below lines as wide as the data can be chosen, and thirty lines are offered" do
+    import = create_import((1..29).map { "Info #{_1},,\n" }.join + CSV_TEXT + "2026-03-04,Last,-1.00\n" * 5)
+    get import_path(import)
+    assert_equal (0..29).map(&:to_s), css_select("#import_header_row option").map { _1["value"] }
+
+    patch import_path(import), params: mapping(header_row: 29)
+    assert_equal 29, import.reload.header_row
+    get import_path(import)
+    assert_select "#import_header_row option", count: 30
+    assert_select "#import_header_row option[value='0']", { count: 1 }, "an earlier line can still be chosen"
+    assert_select "#import_header_row option[selected]", text: /\ARow 30: Date/
+  end
+
+  test "the current header row is offered even when it is past the others" do
+    import = create_import("Info,,\n" * 35 + CSV_TEXT)
+    patch import_path(import), params: mapping(header_row: 35)
+    get import_path(import)
+
+    assert_select "#import_header_row option", count: 31
+    assert_select "#import_header_row option[selected]", text: /\ARow 36: Date/
+  end
+
   test "the preview is limited to 100 rows and can be reduced to the problems" do
     rows = (1..150).map { |i| "2026-03-02,#{i.even? ? 'Local Market' : 'Corner bakery'} #{i},-1.00\n" }.join
     import = create_import("Date,Description,Amount\n" + rows)

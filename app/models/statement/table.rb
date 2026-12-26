@@ -27,6 +27,12 @@ module Statement
       new(delimiter, header_row, records[header_row], rows, records)
     end
 
+    # The first line that can be the header: from there on, every line has the same number of columns.
+    def self.first_header_row(records)
+      width = records.last.size
+      (records.rindex { |cells| cells.size != width } || -1) + 1
+    end
+
     def initialize(delimiter, header_row, headers, rows, records)
       @delimiter, @header_row, @headers, @rows, @records = delimiter, header_row, headers, rows, records
     end

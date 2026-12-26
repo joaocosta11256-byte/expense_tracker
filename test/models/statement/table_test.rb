@@ -23,6 +23,15 @@ class Statement::TableTest < ActiveSupport::TestCase
     assert_equal 2, table.header_row
   end
 
+  test "the first possible header row is where every line starts having the same number of columns" do
+    assert_equal 0, Statement::Table.first_header_row([ %w[a b], %w[1 2] ])
+    assert_equal 3, Statement::Table.first_header_row([ %w[x], %w[a b], %w[x], %w[a b], %w[1 2] ])
+
+    records = [ %w[Info], %w[Date Text Amount], %w[1 2 3], %w[4 5 6] ]
+    accepted = records.each_index.select { |row| Statement::Table.from_records(records, delimiter: ",", header_row: row) rescue false }
+    assert_equal accepted.first, Statement::Table.first_header_row(records)
+  end
+
   test "the header row can be chosen by hand" do
     text = "Period;01/03/2026;31/03/2026\nDate;Text;Amount\n01/03/2026;Shop;5,00\n"
     assert_equal %w[Period 01/03/2026 31/03/2026], Statement::Table.parse(text).headers

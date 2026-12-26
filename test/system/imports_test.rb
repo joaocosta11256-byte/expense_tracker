@@ -48,6 +48,21 @@ class ImportsTest < ApplicationSystemTestCase
     end
   end
 
+  test "a statement with a long introduction can be mapped" do
+    with_csv((1..12).map { "Info #{_1}\n" }.join + "Date,Description,Amount\n" + "2026-03-02,Coffee,-3.50\n" * 15) do |path|
+      click_on "Upload a statement"
+      attach_file "CSV file", path
+      click_on "Upload"
+      assert_equal "Row 13: Date, Description, Amount", find_field("Header row").find("option[selected]").text
+
+      select "1,234.56 (dot for decimals)", from: "Number format"
+      click_on "Show preview"
+
+      assert_text "Mapping saved."
+      assert_selector "#preview tbody tr", count: 15
+    end
+  end
+
   test "a refused file explains why and keeps nothing" do
     with_csv("a,b,c\n1,2\n") do |path|
       click_on "Upload a statement"

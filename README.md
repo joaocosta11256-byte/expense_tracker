@@ -275,7 +275,6 @@ Solid Cache, Solid Cable and Kamal are in the `Gemfile` because Rails includes t
 - "Today" is in UTC, so around midnight an entry can count for the day before or after.
 - Amounts are in euros only.
 - Twelve colours can't all be easy to tell apart, above all for colour-blind readers, and nothing can be promised about colours people choose. That is why the chart comes with a list of names and amounts. From the 13th category on, the suggested colours repeat.
-- When importing, the header has to be in the first ten lines.
 
 ## License
 

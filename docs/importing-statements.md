@@ -16,7 +16,7 @@ The number format is chosen once for the whole file. It is suggested when the va
 
 ## How it works
 
-1. **Upload.** The number of lines is checked before the file is parsed, because parsing a hostile file is slow. The header is the first line with the usual number of columns, and another one can be chosen. The rows are stored encrypted.
+1. **Upload.** The number of lines is checked before the file is parsed, because parsing a hostile file is slow. The header is the first line with the usual number of columns. If that is wrong, another can be chosen from the first 30 lines that fit, counted from the first one with as many columns as the data. Empty lines are not counted. A file is refused when more lines of its introduction share another number of columns than there are lines of data, counting the header. The rows are stored encrypted.
 2. **Mapping.** Columns are guessed from their names, in English and Portuguese, or taken from the last file with the same headers.
 3. **Preview.** Each row is worked out from the stored cells, the mapping and the rules every time the page is shown. A negative amount is an expense and a positive one is income.
 4. **Review.** Every row needs a category. It comes from the first [rule](#rules) that matches, or is chosen by hand, one row at a time or for all that are missing one. Dates, amounts and descriptions can be corrected, and rows can be skipped.

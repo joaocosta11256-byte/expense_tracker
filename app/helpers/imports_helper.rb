@@ -5,6 +5,8 @@ module ImportsHelper
     recorded: "Maybe already recorded"
   }.freeze
 
+  HEADER_ROW_CHOICES = 30
+
   def import_flag_label(flag) = IMPORT_FLAGS.fetch(flag)
 
   # The header cells are the statement's text: they are only ever output through ERB (escaped).
@@ -13,7 +15,9 @@ module ImportsHelper
   end
 
   def import_header_row_options(import)
-    import.records.first(10).each_with_index.map { |cells, index| [ "Row #{index + 1}: #{cells.join(', ').truncate(70)}", index ] }
+    first = Statement::Table.first_header_row(import.records)
+    rows = (first...import.records.size).first(HEADER_ROW_CHOICES) | [ import.header_row ]
+    rows.map { |index| [ "Row #{index + 1}: #{import.records[index].join(', ').truncate(70)}", index ] }
   end
 
   # A few values of the amount column(s), to help choose the number format
